@@ -140,7 +140,7 @@ jobs:
             url "https://github.com/rareram/NudgeLine/releases/download/v#{version}/NudgeLine.zip"
             name "NudgeLine"
             desc "Subtle macOS screen-edge timeline bar for today's calendar events"
-            homepage "https://github.com/rareram/NudgeLine"
+            homepage "https://nudgeline.web.app/"
 
             depends_on macos: :sequoia
 

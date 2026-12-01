@@ -232,7 +232,7 @@ extension L10n.Key {
         case .appDescription: return "Elen síla lúmenn' omentielvo — Lû-râd sí vi henn"
 
         // 17. 네이티브 앱 정보 윈도우 및 빌드별 릴리스 하이라이트
-        case .aboutViewRepo: return "GitHub Mîr"
+        case .officialWebsite: return "Lîn Mîr"
         case .aboutReleaseNotes: return "In-Aur Cîr"
         case .aboutFeedback: return "Estel a Galu (Support)"
 

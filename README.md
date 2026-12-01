@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Platform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift Version" />
   <img src="https://img.shields.io/badge/Architecture-Apple%20Silicon%20%2F%20Intel-success.svg" alt="Architecture" />
@@ -232,3 +233,5 @@ Change your language preference anytime in **Settings > General > Language**.
 - Inspired by the concept of PixelScheduler (2014-2015) by Andreas Katzian & ARTMIXTURE.
 - License: [MIT License](LICENSE).
 - Copyright: (c) 2026 rareram. All rights reserved.
+
+[![NudgeLine | AlternativeTo](https://alternativeto.net/static/badges/badge-compact-color.svg)](https://alternativeto.net/software/nudgeline/about/?utm_source=badge&utm_medium=referral)

@@ -232,7 +232,7 @@ extension L10n.Key {
         case .appDescription: return "Тихая шкала сегодняшнего дня на самом краю вашего экрана"
 
         // 17. 네이티브 앱 정보 윈도우 및 빌드별 릴리스 하이라이트
-        case .aboutViewRepo: return "Репозиторий GitHub"
+        case .officialWebsite: return "Веб-сайт"
         case .aboutReleaseNotes: return "Заметки о выпуске"
         case .aboutFeedback: return "Отзывы и поддержка"
 
@@ -478,7 +478,7 @@ extension L10n.Key {
         case .appDescription: return "Het schema van vandaag, rustig aan de rand van uw scherm"
 
         // 17. 네이티브 앱 정보 윈도우 및 빌드별 릴리스 하이라이트
-        case .aboutViewRepo: return "GitHub-opslagstructuur"
+        case .officialWebsite: return "Website"
         case .aboutReleaseNotes: return "Versienotities"
         case .aboutFeedback: return "Feedback en ondersteuning"
 
@@ -724,7 +724,7 @@ extension L10n.Key {
         case .appDescription: return "Le calendrier du jour, tout en douceur au bord de votre écran"
 
         // 17. 네이티브 앱 정보 윈도우 및 빌드별 릴리스 하이라이트
-        case .aboutViewRepo: return "Dépôt GitHub"
+        case .officialWebsite: return "Site web"
         case .aboutReleaseNotes: return "Notes de version"
         case .aboutFeedback: return "Commentaires et support"
 
@@ -970,7 +970,7 @@ extension L10n.Key {
         case .appDescription: return "Der heutige Zeitplan, dezent am Bildschirmrand"
 
         // 17. 네이티브 앱 정보 윈도우 및 빌드별 릴리스 하이라이트
-        case .aboutViewRepo: return "GitHub-Repository"
+        case .officialWebsite: return "Website"
         case .aboutReleaseNotes: return "Versionshinweise"
         case .aboutFeedback: return "Feedback & Support"
 
@@ -1216,7 +1216,7 @@ extension L10n.Key {
         case .appDescription: return "El horario de hoy, con calma en el borde de tu pantalla"
 
         // 17. 네이티브 앱 정보 윈도우 및 빌드별 릴리스 하이라이트
-        case .aboutViewRepo: return "Repositorio de GitHub"
+        case .officialWebsite: return "Sitio web"
         case .aboutReleaseNotes: return "Notas de la versión"
         case .aboutFeedback: return "Comentarios y soporte"
 

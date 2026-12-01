@@ -5,6 +5,7 @@ import AppKit
 public final class UpdateService: NSObject, ObservableObject, URLSessionDownloadDelegate, @unchecked Sendable {
     public static let shared = UpdateService()
 
+    public static let websiteURL = URL(string: "https://nudgeline.web.app/")!
     public static let repoURL = URL(string: "https://github.com/rareram/NudgeLine")!
     public static let releasesURL = URL(string: "https://github.com/rareram/NudgeLine/releases")!
     public static let latestReleaseAPI = URL(string: "https://api.github.com/repos/rareram/NudgeLine/releases/latest")!

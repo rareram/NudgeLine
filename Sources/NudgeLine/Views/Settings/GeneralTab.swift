@@ -182,8 +182,13 @@ struct GeneralTab: View {
 
             // 하단 크레딧 및 종료
             VStack(spacing: 6) {
-                Link(L10n.tr(.githubRepo, lang: settings.language), destination: UpdateService.repoURL)
-                    .font(.system(size: 11))
+                HStack(spacing: 6) {
+                    Link(L10n.tr(.officialWebsite, lang: settings.language), destination: UpdateService.websiteURL)
+                    Text("·")
+                        .foregroundStyle(.tertiary)
+                    Link(L10n.tr(.githubRepo, lang: settings.language), destination: UpdateService.repoURL)
+                }
+                .font(.system(size: 11))
 
                 Text(L10n.tr(.creditsOriginal, lang: settings.language))
                     .font(.system(size: 10))

@@ -335,7 +335,7 @@ public struct L10n {
         case appDescription
 
         // 앱 정보(About)
-        case aboutViewRepo
+        case officialWebsite
         case aboutReleaseNotes
         case aboutFeedback
 
@@ -562,7 +562,7 @@ extension L10n.Key {
         case .canceledMeeting: return "취소된 회의"
         case .showDeclinedEventsLabel: return "거절/취소된 일정 로그 표시"
 
-        case .aboutViewRepo: return "GitHub 저장소"
+        case .officialWebsite: return "공식 웹사이트"
         case .aboutReleaseNotes: return "릴리스 노트"
         case .aboutFeedback: return "피드백 및 문의"
 
@@ -790,7 +790,7 @@ extension L10n.Key {
         case .canceledMeeting: return "Canceled Meeting"
         case .showDeclinedEventsLabel: return "Show Declined/Canceled Events"
 
-        case .aboutViewRepo: return "GitHub Repository"
+        case .officialWebsite: return "Website"
         case .aboutReleaseNotes: return "Release Notes"
         case .aboutFeedback: return "Feedback & Support"
 

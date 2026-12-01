@@ -232,7 +232,7 @@ extension L10n.Key {
         case .appDescription: return "画面の端にそっと寄り添う、今日のタイムライン"
 
         // 17. 네이티브 앱 정보 윈도우 및 빌드별 릴리스 하이라이트
-        case .aboutViewRepo: return "GitHub リポジトリ"
+        case .officialWebsite: return "ウェブサイト"
         case .aboutReleaseNotes: return "リリースノート"
         case .aboutFeedback: return "フィードバックとサポート"
 
@@ -477,7 +477,7 @@ extension L10n.Key {
         case .appDescription: return "静卧于屏幕边缘的今日时光线"
 
         // 17. 네이티브 앱 정보 윈도우 및 빌드별 릴리스 하이라이트
-        case .aboutViewRepo: return "GitHub 仓库"
+        case .officialWebsite: return "官方网站"
         case .aboutReleaseNotes: return "发行说明"
         case .aboutFeedback: return "反馈与支持"
 
@@ -722,7 +722,7 @@ extension L10n.Key {
         case .appDescription: return "靜臥於螢幕邊緣的今日時光線"
 
         // 17. 네이티브 앱 정보 윈도우 및 빌드별 릴리스 하이라이트
-        case .aboutViewRepo: return "GitHub 儲存庫"
+        case .officialWebsite: return "官方網站"
         case .aboutReleaseNotes: return "版本資訊"
         case .aboutFeedback: return "意見回饋與支援"
 

@@ -1444,8 +1444,9 @@ struct ReminderIntegrationTests {
         #expect(L10n.tr(.appDescription, lang: .ko) == "화면 모서리에 머무는 오늘의 타임라인")
         #expect(L10n.tr(.appDescription, lang: .en) == "Today's schedule, quietly resting at your screen edge.")
 
-        #expect(L10n.tr(.aboutViewRepo, lang: .ko) == "GitHub 저장소")
-        #expect(L10n.tr(.aboutViewRepo, lang: .en) == "GitHub Repository")
+        #expect(L10n.tr(.officialWebsite, lang: .ko) == "공식 웹사이트")
+        #expect(L10n.tr(.officialWebsite, lang: .en) == "Website")
+        #expect(UpdateService.websiteURL.absoluteString == "https://nudgeline.web.app/")
 
         #expect(L10n.tr(.aboutFeedback, lang: .ko) == "피드백 및 문의")
         #expect(L10n.tr(.aboutFeedback, lang: .en) == "Feedback & Support")

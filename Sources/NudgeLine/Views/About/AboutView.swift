@@ -48,8 +48,8 @@ public struct AboutView: View {
             // 외부 액션 링크 버튼군
             VStack(spacing: 8) {
                 HStack(spacing: 8) {
-                    Link(destination: UpdateService.repoURL) {
-                        Text(L10n.tr(.aboutViewRepo, lang: settings.language))
+                    Link(destination: UpdateService.websiteURL) {
+                        Text(L10n.tr(.officialWebsite, lang: settings.language))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)

@@ -32,6 +32,7 @@ NudgeLine requires macOS Calendar access (`NSCalendarsFullAccessUsageDescription
 ## 5. Contact & Inquiries (문의처)
 
 If you have any questions or feedback regarding this Privacy Policy, please open an issue at our official repository:
+- Official Website: [https://nudgeline.web.app/](https://nudgeline.web.app/)
 - GitHub Repository: [https://github.com/rareram/NudgeLine](https://github.com/rareram/NudgeLine)
 - Issue Tracker: [https://github.com/rareram/NudgeLine/issues](https://github.com/rareram/NudgeLine/issues)
 
