@@ -7,7 +7,7 @@ public struct AboutView: View {
     @ObservedObject private var settings = AppSettings.shared
 
     private var appVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.4"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.5"
     }
 
     private var buildNumber: String {

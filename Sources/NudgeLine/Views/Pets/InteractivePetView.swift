@@ -117,29 +117,29 @@ struct InteractivePetView: View {
         let isLeft = (settings.barPosition == .left)
         switch hideStyle {
         case .tailPeek:
-            return baseX + (isLeft ? -23.0 : 23.0)
+            return baseX + (isLeft ? -25.3 : 25.3)
         case .headPeek:
-            return baseX + (isLeft ? 6.0 : -6.0)
+            return baseX + (isLeft ? 6.6 : -6.6)
         case .pop, .vortex, .squish, .smoke:
             return baseX
         }
     }
 
-    // 하단 바(두더지 모션: 평상시 머리/꼬리 15px 빼꼼, 호버 시 바닥 아래로 스르륵 쏙 하강 은폐) vs 세로 바 고정 Y 오프셋
+    // 기본 펫 44x64pt(가로 38x55pt) 프레임에 맞춰 힌지 접촉점(0.267) 기준 비례 Y 오프셋 적용
     private func calculateOffsetY(isHovered: Bool, hideStyle: PetHideStyle) -> CGFloat {
         if isHorizontal {
-            let baseY: CGFloat = 27.0 // 바닥 베젤 뒤에서 머리 또는 꼬리 15px 빼꼼 노출 (+5px 보정)
+            let baseY: CGFloat = 29.5
             if !isHovered {
                 return baseY
             }
             switch hideStyle {
             case .headPeek, .tailPeek:
-                return 65.0 // 바닥(베젤) 아래로 스르륵 쏙 완전 하강 은폐
+                return 70.0
             case .pop, .vortex, .squish, .smoke:
                 return baseY
             }
         } else {
-            return -15.5
+            return -17.1
         }
     }
 
