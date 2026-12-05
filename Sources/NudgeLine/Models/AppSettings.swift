@@ -144,6 +144,34 @@ public enum EventTriggerEffectType: String, Codable, CaseIterable, Identifiable,
     }
 }
 
+public enum PreEventAlertStyle: String, Codable, CaseIterable, Identifiable, Sendable {
+    case timeline = "timeline"           // 타임라인 바 펄스
+    case speechBubble = "speechBubble"   // 펫 말풍선
+
+    public var id: String { rawValue }
+
+    public func title(lang: AppLanguage = .system) -> String {
+        switch self {
+        case .timeline:     return L10n.tr(.preEventAlertStyleTimeline, lang: lang)
+        case .speechBubble: return L10n.tr(.preEventAlertStyleBubble, lang: lang)
+        }
+    }
+}
+
+public enum PreEventAlertLevel: String, Codable, CaseIterable, Identifiable, Sendable {
+    case basic = "basic"         // 기본 (중요·회의)
+    case detailed = "detailed"   // 상세 (전체·3분 전 추가)
+
+    public var id: String { rawValue }
+
+    public func title(lang: AppLanguage = .system) -> String {
+        switch self {
+        case .basic:    return L10n.tr(.preEventAlertLevelBasic, lang: lang)
+        case .detailed: return L10n.tr(.preEventAlertLevelDetailed, lang: lang)
+        }
+    }
+}
+
 public enum BarStyleMode: String, Codable, CaseIterable, Identifiable, Sendable {
     case adaptive = "adaptive"       // 시스템 테마 (자동)
     case dark = "dark"               // 다크
@@ -305,6 +333,8 @@ public final class AppSettings: ObservableObject {
         static let enableIndicatorRim = "settings_enable_indicator_rim"
         static let enableIndicatorGlow = "settings_enable_indicator_glow"
         static let enablePreEventAlert = "settings_enable_pre_event_alert"
+        static let preEventAlertStyle = "settings_pre_event_alert_style"
+        static let preEventAlertLevel = "settings_pre_event_alert_level"
         static let preEventAlertMinutes = "settings_pre_event_alert_minutes"
         static let enableEventTriggerEffect = "settings_enable_event_trigger_effect"
         static let enableHourlyAlertEffect = "settings_enable_hourly_alert_effect"
@@ -506,6 +536,14 @@ public final class AppSettings: ObservableObject {
         didSet { defaults.set(enablePreEventAlert, forKey: Keys.enablePreEventAlert) }
     }
 
+    @Published public var preEventAlertStyle: PreEventAlertStyle {
+        didSet { defaults.set(preEventAlertStyle.rawValue, forKey: Keys.preEventAlertStyle) }
+    }
+
+    @Published public var preEventAlertLevel: PreEventAlertLevel {
+        didSet { defaults.set(preEventAlertLevel.rawValue, forKey: Keys.preEventAlertLevel) }
+    }
+
     @Published public var preEventAlertMinutes: Int {
         didSet { defaults.set(preEventAlertMinutes, forKey: Keys.preEventAlertMinutes) }
     }
@@ -549,22 +587,18 @@ public final class AppSettings: ObservableObject {
         didSet { syncSharedEventState() }
     }
 
-    // MARK: - 넛지 시리즈(NudgeSaver 등) 패밀리 앱 공유 인터페이스 (Series Bridge)
-    /// 넛지 시리즈 패밀리 앱 연동 전용 브릿지 네임스페이스입니다.
+    // MARK: - 넛지 시리즈 공유 인터페이스 (Series Bridge)
+    /// 패밀리 앱 연동 전용 브릿지 네임스페이스
     public var seriesBridge: NudgeSeriesBridge {
         NudgeSeriesBridge(settings: self)
     }
 
-    /// [NudgeSeries IPC Bridge]
-    /// 넛지 시리즈(NudgeSaver 등) 공유 상태 동기화 메서드입니다.
-    /// - Note: NudgeLine 내부 및 패밀리 앱 간 상태 공유를 위한 표준 규격 API입니다.
+    /// [NudgeSeries IPC Bridge] 패밀리 앱 공유 상태 동기화
     public func syncSharedEventState(at date: Date = Date()) {
         seriesBridge.syncSharedEventState(at: date)
     }
 
-    /// [NudgeSeries IPC Bridge]
-    /// NudgeSaver(화면보호기) 등 패밀리 앱에서 특정 일자의 특수 이벤트 활성화 여부를 질의하기 위한 공개 규격 API입니다.
-    /// - Note: NudgeLine 내부에서 직접 호출하지 않더라도 프로세스 간 연동 규격이므로 임의 삭제를 금지합니다.
+    /// [NudgeSeries IPC Bridge] 패밀리 앱 질의용 특수 이벤트 일자 판정
     public func isSpecialEventDay(on date: Date = Date()) -> Bool {
         return seriesBridge.isSpecialEventDay(on: date)
     }
@@ -754,6 +788,10 @@ public final class AppSettings: ObservableObject {
         self.dimPastEvents = defaults.object(forKey: Keys.dimPastEvents) != nil ? defaults.bool(forKey: Keys.dimPastEvents) : false
         self.showDeclinedEvents = defaults.object(forKey: Keys.showDeclinedEvents) != nil ? defaults.bool(forKey: Keys.showDeclinedEvents) : true
         self.enablePreEventAlert = defaults.object(forKey: Keys.enablePreEventAlert) != nil ? defaults.bool(forKey: Keys.enablePreEventAlert) : false
+        let savedPreAlertStyle = defaults.string(forKey: Keys.preEventAlertStyle) ?? PreEventAlertStyle.speechBubble.rawValue
+        self.preEventAlertStyle = PreEventAlertStyle(rawValue: savedPreAlertStyle) ?? .speechBubble
+        let savedPreAlertLevel = defaults.string(forKey: Keys.preEventAlertLevel) ?? PreEventAlertLevel.basic.rawValue
+        self.preEventAlertLevel = PreEventAlertLevel(rawValue: savedPreAlertLevel) ?? .basic
         self.preEventAlertMinutes = defaults.object(forKey: Keys.preEventAlertMinutes) != nil ? defaults.integer(forKey: Keys.preEventAlertMinutes) : 5
 
         self.enableReminders = defaults.bool(forKey: Keys.enableReminders)
@@ -894,26 +932,25 @@ public extension Color {
         return String(format: "#%02X%02X%02X", r, g, b)
     }
 
-    // ponytail: 다크 모드에서는 밝게(명도 상향/채도 최적화), 라이트 모드에서는 짙게(명도 톤다운) 자동 보정
+    // 다크/라이트 모드별 색상 명암 대비 보정
     func adjustedForContrast(isDark: Bool, factor: CGFloat = 0.72) -> Color {
         guard let nsColor = NSColor(self).usingColorSpace(.sRGB) else { return self }
         var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         nsColor.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
         if isDark {
-            // 다크 모드: 검은 배경 위에서 텍스트/아이콘이 묻히지 않도록 명도를 0.92 이상으로 끌어올리고 채도를 발광 틴트로 최적화
+            // 다크 모드: 어두운 배경 위 시인성 확보 (명도 상향)
             let darkB = max(0.92, min(1.0, b * 1.35))
             let darkS = max(0.35, min(0.65, s * 0.80))
             return Color(nsColor: NSColor(hue: h, saturation: darkS, brightness: darkB, alpha: a))
         } else {
-            // 라이트 모드: 흰 배경 위에서 날아가지 않도록 명도를 톤다운하고 채도 보존
+            // 라이트 모드: 밝은 배경 위 가독성 확보 (명도 톤다운)
             return Color(nsColor: NSColor(hue: h, saturation: min(1.0, s * 1.15), brightness: b * factor, alpha: a))
         }
     }
 }
 
 // MARK: - 6. 넛지 시리즈 패밀리 앱 연동 브릿지 (NudgeSeriesBridge)
-/// NudgeLine(본체)과 NudgeSaver(화면보호기) 간의 상태 및 이벤트 공유를 캡슐화한 전용 네임스페이스입니다.
-/// NudgeLine 내부 뷰 코드와의 결합도를 낮추고 외부 프로세스 연동 API임을 명시하여 오진 및 임의 삭제를 방지합니다.
+/// NudgeLine과 패밀리 앱 간 상태·이벤트 공유 네임스페이스
 public struct NudgeSeriesBridge {
     private let settings: AppSettings
 
@@ -921,14 +958,12 @@ public struct NudgeSeriesBridge {
         self.settings = settings
     }
 
-    /// [NudgeSeries IPC Bridge]
-    /// 지정된 일자가 특수 이벤트 묶음에 등록된 활성 일자인지 검사합니다.
+    /// [NudgeSeries IPC Bridge] 특정 일자의 특수 이벤트 활성 여부 판정
     public func isSpecialEventDay(on date: Date = Date()) -> Bool {
         SpecialEventManager.shared.isHiddenLanguageUnlocked(at: date)
     }
 
-    /// [NudgeSeries IPC Bridge]
-    /// NudgeLine의 현재 세션 및 이벤트 상태를 App Group 공유 컨테이너에 기록하고 Darwin Notification으로 브로드캐스트합니다.
+    /// [NudgeSeries IPC Bridge] App Group 기록 및 Darwin Notification 브로드캐스트
     public func syncSharedEventState(at date: Date = Date()) {
         let snapshot = SpecialEventManager.shared.createSharedSnapshot(
             at: date,
@@ -938,8 +973,7 @@ public struct NudgeSeriesBridge {
         SpecialEventManager.shared.broadcastSharedState(snapshot)
     }
 
-    /// [NudgeSeries IPC Bridge]
-    /// 현재 공유 상태 스냅샷을 즉시 조회합니다.
+    /// [NudgeSeries IPC Bridge] 현재 공유 상태 스냅샷 조회
     public func currentSharedSnapshot(at date: Date = Date()) -> NudgeSeriesSharedEventState {
         SpecialEventManager.shared.createSharedSnapshot(
             at: date,

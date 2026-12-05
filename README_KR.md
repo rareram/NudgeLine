@@ -31,7 +31,7 @@
 
 - **무간섭 앰비언트 타임라인 (Zero Interference)**: 화면 베젤을 따라 1~10px의 얇은 선 형태로 상주하여, 캘린더 창을 열지 않고도 오늘 하루의 시간 흐름을 자연스럽게 인지할 수 있습니다. 바 바깥 영역의 마우스 클릭과 스크롤은 100% 뒤쪽 창(브라우저, 개발 도구 등)으로 통과되어 현재 작업 흐름을 전혀 방해하지 않습니다.
 - **원클릭 생산성 연결 (1-Click Productivity Bridge)**: Google Meet, Zoom, Teams, FaceTime 등 11개 화상회의에 한 번의 클릭으로 즉시 입장할 수 있으며, 사내 보안 링크(Microsoft Defender SafeLinks, Google Redirects)는 깨끗한 원본 주소로 자동 복원합니다. 또한 미리알림 메모에 포함된 Notion, Slack, Things, Obsidian 등 10대 생산성 앱 딥링크를 전용 배지로 즉시 연결합니다.
-- **은은한 감각 피드백 (Calm Sensory Feedback)**: 회의 시작 5~20분 전 부드러운 바 펄스 애니메이션으로 집중을 깨지 않고 다가오는 일정을 리마인드합니다. 마우스 커서가 다가오면 화면 베젤 뒤로 쏙 숨는 귀여운 마스코트 펫(삼색고양이, 진도백구, 백호)이 함께 머물며, 필요할 땐 언제든 스누즈할 수 있습니다.
+- **은은한 감각 피드백 (Calm Sensory Feedback)**: 회의나 미리알림 시작 5~20분 전 펫의 짧은 만화 말풍선(또는 타임라인 바·마커 펄스)으로 집중을 깨지 않고 다가오는 일정을 환기합니다. 말풍선은 5초 뒤 사라지며 마우스를 스치면 구름 입자로 즉시 흩어집니다. 마우스 커서가 다가오면 화면 베젤 뒤로 쏙 숨는 마스코트 펫(삼색고양이, 진도백구, 백호)이 함께 머물며, 필요할 땐 언제든 스누즈할 수 있습니다.
 - **100% 순정 네이티브 & 프라이버시 (Zero Overhead & Absolute Privacy)**: 외부 서드파티 라이브러리 없이 순수 SwiftUI/AppKit/EventKit으로 구현되어 유휴 상태 메모리 25MB 미만의 극저전력으로 동작합니다. 외부 서버 통신은 0%이며, 모든 일정과 미리알림 데이터는 Mac 로컬 메모리에서만 안전하게 처리됩니다.
 
 <div align="center">
@@ -39,9 +39,9 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="167" title="숨기 (꼬리 살랑)" alt="숨기 (꼬리 살랑)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="167" title="숨기 (머리 빼꼼)" alt="숨기 (머리 빼꼼)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_pop.gif" width="130" height="167" title="사라지기 (퐁!)" alt="사라지기 (퐁!)" style="margin: 0 18px;" /><br>
+  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="숨기 (꼬리 살랑)" alt="숨기 (꼬리 살랑)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="숨기 (머리 빼꼼)" alt="숨기 (머리 빼꼼)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="사라지기 (쫀득)" alt="사라지기 (쫀득)" style="margin: 0 18px;" /><br>
   <em>마우스 커서 접근 시 베젤 뒤로 회피하거나 사라지는 마스코트 펫이 함께합니다 (6종 숨김 모션 지원).</em>
 </p>
 
@@ -108,7 +108,8 @@ NudgeLine은 현재 Mac App Store 등록 전 단계의 오픈소스 유틸리티
 - **타임라인 외 일정 스마트 요약**: 종일 일정 및 현재 표시 시간 범위 바깥의 일정을 명확하게 요약 (예: `종일: 워크샵 · 타임라인 외 2건 (21:00)`).
 
 ### 3. 마스코트 펫과 물리 인터랙션
-- **기본 내장 펫 3종**: 삼색고양이, 진도백구, 백호 (각 16프레임 핸드크래프트 픽셀 아트 애니메이션).
+- **기본 내장 펫 3종**: 삼색고양이, 진도백구, 백호 (각 3D 스타일 16프레임 애니메이션).
+- **펫 말풍선 및 사전 알림**: 일정·미리알림 시작 5~20분 전에 `말풍선`(기본) 또는 `타임라인`(바·마커 펄스) 방식으로 알림을 받을 수 있습니다. 말풍선은 1줄 핵심 정보와 2줄 국가별 펫 의성어(어흥·멍·야옹)를 5초간 표시하며 마우스 접근 시 구름 입자로 즉시 사라집니다. 기본(화상회의·우선순위 미리알림·새 버전) 외에 **상세 알림**을 켜면 일반 일정·미리알림·당일 첫 브리핑과 시작 3분 전 추가 알림까지 지원합니다.
 - **6가지 베젤 회피 모션**:
   - `tailPeek`: 상체는 베젤 뒤로 숨고 꼬리만 살랑살랑 흔들림.
   - `headPeek`: 몸통은 숨고 머리와 눈만 쏙 빼꼼 노출.
@@ -144,19 +145,19 @@ NudgeLine은 매일 사용하는 업무 도구들과 긴밀하게 연동됩니�
 - **생산성 & 노트 도구**: Notion (`notion://`), Slack (`slack://`), Things 3 (`things://`), Obsidian (`obsidian://`), Bear (`bear://`), Linear (`linear://`), Figma (`figma://`).
 - **Apple 순정 앱**: Apple Mail (`message://`), Apple Notes (`notes://`), Apple Reminders (`x-apple-reminderkit://`).
 - **일반 웹 링크**: 깔끔한 도메인 호스트명 배지 표시 (예: `github.com`, `docs.google.com`).
-- **3단계 안전 파서**: 악성 로컬 파일 실행이나 스크립트 주입 스킴(`file`, `javascript` 등)을 철저히 차단.
+- **3단계 안전 파서**: 악성 로컬 파일 실행이나 스크립트 주입 스킴(`file`, `javascript` 등)을 철저히 차단하며, 미검증 외부 앱 스킴 클릭 시 전체 URL을 보여주는 확인 경고창을 거쳐 안전하게 실행.
 
 ### 3. 지도 및 길찾기 서비스 5종
 일정에 입력된 장소를 선호하는 지도 서비스로 원클릭 조회합니다:
-- **지원 지도**: Apple 지도, Google 지도, OpenStreetMap, 네이버 지도, 카카오맵.
-- **설정 방법**: **설정 > 일반 > 선호하는 지도 서비스**에서 기본 서비스를 자유롭게 선택할 수 있습니다.
+- **지원 지도**: Apple 지도, Google 지도, OpenStreetMap, 네이버 지도, 카카오맵 (비한국어 환경은 글로벌 3종 제공).
+- **설정 방법**: **설정 > 일반 > 위치 열기**에서 기본 서비스를 자유롭게 선택할 수 있습니다.
 
 ---
 
 ## 단축어 및 메뉴바 제어
 
-- **메뉴바 상시 제어**: 설정 열기, 일정 즉시 새로고침, 업데이트 확인, NudgeLine 정보 창 열기 지원.
-- **네이티브 정보 창**: 버전 정보, 빌드별 주요 변경 사항 및 공식 GitHub/피드백 링크를 한눈에 볼 수 있는 320pt 컴팩트 창 제공.
+- **메뉴바 상시 제어**: 설정 열기, 일정 즉시 새로고침, 업데이트 확인(GitHub 릴리스 노트 연동), NudgeLine 정보 창 열기 지원.
+- **네이티브 정보 창**: 버전 정보, 공식 웹사이트, GitHub 릴리스 노트 및 피드백 링크를 한눈에 볼 수 있는 320pt 컴팩트 창 제공.
 - **macOS 단축어 (AppIntents) 지원**:
   - `NudgeLine 새로고침`: 오늘 일정을 백그라운드에서 즉시 재조회.
   - `NudgeLine 펫 토글`: 타임라인 바 위의 펫 표시 여부를 단축어로 전환.
@@ -187,7 +188,7 @@ open "build/NudgeLine.app"
 
 ### 단위 테스트 실행
 
-현지화 사전, 미리알림 파서, 일정 분할 알고리즘 및 보안 필터를 포괄하는 자동화 단위 테스트(8개 스위트 54개 테스트)를 직접 실행할 수 있습니다:
+현지화 사전, 미리알림 파서, 일정 분할 알고리즘, 말풍선 평가 엔진 및 보안 필터를 포괄하는 자동화 단위 테스트(10개 스위트 61개 테스트)를 직접 실행할 수 있습니다:
 
 ```bash
 ./scripts/run_tests.sh

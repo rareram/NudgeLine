@@ -48,7 +48,7 @@ struct InteractivePetView: View {
         )
     }
 
-    // 단일 힌지 피벗 (PET_SPEC_RULES §1.2, §2.1): 손 접촉 핀 고정 불변
+    // 단일 힌지 피벗 (손 접촉점 고정)
     private var gripPivotAnchor: UnitPoint {
         let centerY: CGFloat = 0.267
 
@@ -105,7 +105,7 @@ struct InteractivePetView: View {
         }
     }
 
-    // PET_SPEC_RULES §3: 노출량은 지정 오프셋(baseX - 8)과 회전 궤적으로만 제어
+    // 호버 숨김 모션별 X 오프셋 계산
     private func calculateOffsetX(isHovered: Bool, hideStyle: PetHideStyle) -> CGFloat {
         let baseX: CGFloat = isHorizontal ? -4 : (settings.barPosition == .left ? max(0, thickness - 2) : 0)
         guard isHovered else { return baseX }
@@ -125,7 +125,7 @@ struct InteractivePetView: View {
         }
     }
 
-    // 기본 펫 44x64pt(가로 38x55pt) 프레임에 맞춰 힌지 접촉점(0.267) 기준 비례 Y 오프셋 적용
+    // 힌지 접촉점(0.267) 기준 수직·수평 Y 오프셋 계산
     private func calculateOffsetY(isHovered: Bool, hideStyle: PetHideStyle) -> CGFloat {
         if isHorizontal {
             let baseY: CGFloat = 29.5
@@ -143,7 +143,7 @@ struct InteractivePetView: View {
         }
     }
 
-    // PET_SPEC_RULES §3 (Left Bar 기준): tailPeek -80° 위로 회전, headPeek +90° 아래로 회전, vortex 720°
+    // 호버 숨김 모션별 회전각 계산
     private func calculateRotationAngle(isHovered: Bool, hideStyle: PetHideStyle) -> Double {
         guard isHovered else { return 0.0 }
 

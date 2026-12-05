@@ -116,4 +116,5 @@ extension EventTriggerEffectView {
 extension Notification.Name {
     public static let previewEventContactEffect = Notification.Name("NudgeLine.previewEventContactEffect")
     public static let previewPreEventAlert = Notification.Name("NudgeLine.previewPreEventAlert")
+    public static let previewPetSpeechBubble = Notification.Name("NudgeLine.previewPetSpeechBubble")
 }

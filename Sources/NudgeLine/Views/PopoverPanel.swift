@@ -1977,12 +1977,27 @@ private struct ReminderPopoverCardView: View {
                 }
             }
 
-            // 5. 웹/앱 링크 (명시적 URL 또는 본문 링크 존재 시)
+            // 5. 웹/앱 링크 (미검증 외부 스킴은 확인 얼럿 후 실행)
             if let link = effectiveLinkInfo {
+                let linkTint: Color = link.isUnverified
+                    ? .orange
+                    : (isDarkTheme ? Color.accentColor : Color.blue.adjustedForContrast(isDark: false, factor: 0.78))
+
                 Button(action: {
-                    NSWorkspace.shared.open(link.url)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-                        PopoverPanel.shared.hide(delayed: false)
+                    PopoverPanel.shared.hide(delayed: false)
+                    if link.isUnverified {
+                        NSApp.activate(ignoringOtherApps: true)
+                        let alert = NSAlert()
+                        alert.alertStyle = .warning
+                        alert.messageText = L10n.tr(.unverifiedExternalLinkAlertTitle, lang: settings.language)
+                        alert.informativeText = L10n.tr(.unverifiedExternalLinkAlertMessage(link.url.absoluteString), lang: settings.language)
+                        alert.addButton(withTitle: L10n.tr(.openLinkButton, lang: settings.language))
+                        alert.addButton(withTitle: L10n.tr(.cancelButton, lang: settings.language))
+                        if alert.runModal() == .alertFirstButtonReturn {
+                            NSWorkspace.shared.open(link.url)
+                        }
+                    } else {
+                        NSWorkspace.shared.open(link.url)
                     }
                 }) {
                     HStack(spacing: 4) {
@@ -1991,11 +2006,11 @@ private struct ReminderPopoverCardView: View {
                         Text(link.displayText)
                             .font(.system(size: 9.5, weight: .medium))
                             .lineLimit(1)
-                            .underline(true, color: (isDarkTheme ? Color.white.opacity(0.35) : Color.blue.opacity(0.35)))
+                            .underline(true, color: linkTint.opacity(0.45))
                         Image(systemName: "arrow.up.forward")
                             .font(.system(size: 7.5, weight: .semibold))
                     }
-                    .foregroundStyle(isDarkTheme ? Color.accentColor : Color.blue.adjustedForContrast(isDark: false, factor: 0.78))
+                    .foregroundStyle(linkTint)
                     .padding(.vertical, 2)
                     .contentShape(Rectangle())
                 }

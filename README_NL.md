@@ -31,7 +31,7 @@ Het combineert het minimalistische tijdbalkconcept langs de schermrand van het o
 
 - **Omgevingsbewust & zonder onderbreking (Zero Interference)**: Een subtiele balk van 1–10 px langs de schermrand houdt u op de hoogte van uw dag zonder dat u een agenda-venster hoeft te openen. Muisklikken en scrollen buiten de balk gaan 100% door naar de actieve werkruimte (browsers, editors), zodat uw workflow intact blijft.
 - **Productiviteit in 1 klik (1-Click Productivity Bridge)**: Neem direct deel aan vergaderingen op 11 platforms (Google Meet, Zoom, Teams, FaceTime, etc.), ontkoppel zakelijke beveiligingslinks (SafeLinks, Google Redirects) automatisch en open taak-URL's (Notion, Slack, Things, Obsidian) met native badges.
-- **Rustgevende feedback (Calm Sensory Feedback)**: Een zachte pulserende balkanimatie 5–20 minuten voor aanvang herinnert u discreet aan de volgende afspraak. Geanimeerde mascottes (Lapjeskat, Jindo-hond, Witte tijger) verstoppen zich speels achter de rand zodra de cursor nadert.
+- **Rustgevende feedback (Calm Sensory Feedback)**: Ontvang 5–20 minuten voor afspraken en herinneringen een kort tekstwolkje van het huisdier (of een zachte balk- en markerpuls). Wolkjes verdwijnen na 5 seconden of lossen direct op in wolkdeeltjes bij muisnadering. Geanimeerde mascottes (Lapjeskat, Jindo-hond, Witte tijger) verstoppen zich achter de schermrand en kunnen op elk moment worden gepauzeerd.
 - **100% native en privacygericht (Zero Overhead & Absolute Privacy)**: Zonder externe bibliotheken gebouwd in pure SwiftUI, AppKit en EventKit met een geheugengebruik van minder dan 25 MB in rust. Volledig offline zonder externe netwerkcommunicatie: alle agendapunten en herinneringen worden uitsluitend in het lokale geheugen van uw Mac verwerkt.
 
 <div align="center">
@@ -39,9 +39,9 @@ Het combineert het minimalistische tijdbalkconcept langs de schermrand van het o
 </div>
 
 <p align="center">
-  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="167" title="Verstoppen (Kwispelende staart)" alt="Verstoppen (Kwispelende staart)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="167" title="Verstoppen (Glurend hoofd)" alt="Verstoppen (Glurend hoofd)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_pop.gif" width="130" height="167" title="Verdwijnen (Plop)" alt="Verdwijnen (Plop)" style="margin: 0 18px;" /><br>
+  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Verstoppen (Kwispelende staart)" alt="Verstoppen (Kwispelende staart)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Verstoppen (Glurend hoofd)" alt="Verstoppen (Glurend hoofd)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Verdwijnen (Pletten)" alt="Verdwijnen (Pletten)" style="margin: 0 18px;" /><br>
   <em>Geanimeerde mascottes vergezellen u tijdens uw werkdag en verstoppen zich achter de schermrand (6 verstopbewegingen ondersteund).</em>
 </p>
 
@@ -106,7 +106,8 @@ Omdat NudgeLine een open-sourceproject is en niet via de Mac App Store wordt ver
 - **Teller buiten het bereik**: Compact overzicht van dagactiviteiten en afspraken buiten het zichtbare venster (bijv. `3 buiten tijdlijn (21:00)`).
 
 ### 3. Geanimeerde mascottes en micro-interacties
-- **3 ingebouwde mascottes**: Lapjeskat, Jindo-hond en Witte tijger (handgemaakte pixelanimaties met 16 frames).
+- **3 ingebouwde mascottes**: Lapjeskat, Jindo-hond en Witte tijger (3D-stijl animaties met 16 frames).
+- **Tekstwolkjes & meldingen vooraf**: Kies **Wolkje** (standaard) of **Tijdlijn** (balk- en markerpuls) 5–20 minuten voor afspraken en herinneringen. Wolkjes tonen een korte melding met een gelokaliseerd dierengeluid (Grom, Woef, Miauw) gedurende 5 seconden en lossen bij muisnadering direct op in wolkdeeltjes. Met **Uitgebreid** worden naast vergaderingen, prioritaire herinneringen en updates ook alle reguliere afspraken, herinneringen, een dagoverzicht en een extra melding 3 minuten vooraf getoond.
 - **6 verstopbewegingen**:
   - `tailPeek`: Lichaam achter de schermrand, staart kwispelt.
   - `headPeek`: Lichaam verstopt, hoofd gluurt tevoorschijn.
@@ -140,10 +141,10 @@ Herkenbare badges voor taak- en project-URL's in notities en herinneringen:
 - **Notities en taakbeheer**: Notion (`notion://`), Slack (`slack://`), Things 3 (`things://`), Obsidian (`obsidian://`), Bear (`bear://`), Linear (`linear://`), Figma (`figma://`).
 - **Apple-systeemapps**: Mail (`message://`), Notities (`notes://`), Herinneringen (`x-apple-reminderkit://`).
 - **Webbestemmingen**: Duidelijke domeinbadges voor standaard internetlinks.
-- **Drietraps beveiligingsfilter**: Blokkeert onveilige schema's (`file`, `javascript`, etc.).
+- **Drietraps beveiligingsfilter**: Blokkeert onveilige schema's (`file`, `javascript`, etc.) en toont een bevestigingsdialoog met de volledige URL voordat niet-geverifieerde externe app-schema's worden geopend.
 
 ### 3. Kaartendiensten (5 diensten)
-Locaties openen in uw voorkeursdienst: Apple Maps, Google Maps, OpenStreetMap, Naver Map, Kakao Map.
+Locaties openen in uw voorkeursdienst: Apple Maps, Google Maps, OpenStreetMap (plus Naver Map en Kakao Map in het Koreaans).
 
 ---
 
@@ -171,7 +172,7 @@ open "build/NudgeLine.app"
 
 ### Unittests uitvoeren
 
-Voer de volledige geautomatiseerde testsuite uit (54 tests verdeeld over 8 suites) die lokalisatie, herinneringen, afspraaksegmentatie en beveiligingsfilters valideert:
+Voer de volledige geautomatiseerde testsuite uit (61 tests verdeeld over 10 suites) die lokalisatie, herinneringen, afspraaksegmentatie, wolkjes-evaluatie en beveiligingsfilters valideert:
 
 ```bash
 ./scripts/run_tests.sh

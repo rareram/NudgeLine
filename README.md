@@ -31,7 +31,7 @@ It inherits the original's minimal screen-edge timeline concept, but reimagines 
 
 - **Ambient & Zero Interference**: A slim 1–10px bar along your screen bezel keeps you aware of your day without opening a calendar window. Mouse clicks and scrolls pass right through outside the bar, so your active workspace (browsers, IDEs, editors) remains 100% uninterrupted.
 - **1-Click Productivity Bridge**: Instantly join meetings across 11 platforms (Google Meet, Zoom, Teams, FaceTime, etc.), automatically unwrap corporate security links (SafeLinks), and jump directly to task URLs (Notion, Slack, Things, Obsidian) with clean native badges.
-- **Calm Sensory Feedback**: Get a gentle bar pulse 5–20 minutes before a meeting starts. Enjoy subtle micro-mascots (Calico Cat, Jindo Dog, White Tiger) that playfully hide behind your screen bezel whenever your cursor approaches.
+- **Calm Sensory Feedback**: Get a brief pet comic speech bubble (or a gentle timeline bar/marker pulse) 5–20 minutes before meetings and reminders. Bubbles stay for 5 seconds and puff away into cloud particles on mouse proximity. Mascots (Calico Cat, White Jindo Dog, White Tiger) hide behind your screen bezel as your cursor approaches and can be snoozed anytime.
 - **100% Native & Private**: Zero external dependencies, pure SwiftUI/AppKit/EventKit architecture, under 25MB memory footprint, and absolutely zero external network telemetry. All your data stays strictly on your Mac.
 
 <div align="center">
@@ -39,9 +39,9 @@ It inherits the original's minimal screen-edge timeline concept, but reimagines 
 </div>
 
 <p align="center">
-  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="167" title="Hide - Tail Wag" alt="Hide - Tail Wag" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="167" title="Hide - Head Peek" alt="Hide - Head Peek" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_pop.gif" width="130" height="167" title="Disappear - Pop" alt="Disappear - Pop" style="margin: 0 18px;" /><br>
+  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Hide - Tail Wag" alt="Hide - Tail Wag" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Hide - Head Peek" alt="Hide - Head Peek" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Disappear - Squish" alt="Disappear - Squish" style="margin: 0 18px;" /><br>
   <em>Animated mascots quietly accompany your day and hide behind the bezel upon cursor proximity (6 motions supported).</em>
 </p>
 
@@ -106,7 +106,8 @@ Because NudgeLine is an open-source project and not yet distributed through the 
 - **Smart Outside-Timeline Counter**: Neatly summarizes all-day events and schedules falling outside your configured display window (e.g., `3 outside timeline (21:00)`).
 
 ### 3. Animated Mascots & Physical Interactions
-- **3 Built-in Mascots**: Calico Cat, White Jindo Dog, and White Tiger (16-frame handcrafted pixel animations).
+- **3 Built-in Mascots**: Calico Cat, White Jindo Dog, and White Tiger (16-frame 3D-style animations).
+- **Pet Speech Bubbles & Pre-event Alerts**: Choose **Bubble** (default) or **Timeline** (bar/marker pulse) 5–20 minutes before schedules and reminders. Bubbles show a short headline plus a localized pet sound (Roar, Woof, Meow) for 5 seconds and dissolve into cloud particles when your cursor nears. Enable **Detailed Alerts** to expand from key meetings, priority reminders, and updates to all events, regular reminders, a daily briefing, and an extra 3-minute reminder.
 - **6 Smooth Hide Motions**:
   - `tailPeek`: Hides body behind the bezel with tail wagging.
   - `headPeek`: Hides body with head peeking out.
@@ -142,19 +143,19 @@ Dedicated badges for task and project URLs in reminders and notes:
 - **Productivity & Notes**: Notion (`notion://`), Slack (`slack://`), Things 3 (`things://`), Obsidian (`obsidian://`), Bear (`bear://`), Linear (`linear://`), Figma (`figma://`).
 - **Apple System Apps**: Apple Mail (`message://`), Apple Notes (`notes://`), Apple Reminders (`x-apple-reminderkit://`).
 - **Web Destinations**: Clean domain hostname badges for standard URLs (e.g., `github.com`, `docs.google.com`).
-- **3-Tier Security Filter**: Blocks unsafe local file execution and script injection schemes (`file`, `javascript`, etc.).
+- **3-Tier Security Filter**: Blocks unsafe local file execution and script injection schemes (`file`, `javascript`, etc.), and prompts a confirmation alert showing the full URL before launching unverified external app schemes.
 
 ### 3. Maps & Directions (5 Services)
 Open event locations in your favorite map service:
-- **Supported Maps**: Apple Maps, Google Maps, OpenStreetMap, Naver Map, Kakao Map.
-- **Configurable**: Choose your default provider in **Settings > General > Preferred Map Service**.
+- **Supported Maps**: Apple Maps, Google Maps, OpenStreetMap, plus Naver Map and Kakao Map in Korean locale.
+- **Configurable**: Choose your default provider in **Settings > General > Open Location with**.
 
 ---
 
 ## Shortcuts & Menu Bar Controls
 
-- **Menu Bar Controls**: Quick access to Settings, Instant Refresh, Check for Updates, and About NudgeLine.
-- **Native About Window**: A compact 320pt window displaying version identity, release highlights, and direct repository links.
+- **Menu Bar Controls**: Quick access to Settings, Instant Refresh, Check for Updates (with GitHub Release Notes), and About NudgeLine.
+- **Native About Window**: A compact 320pt window displaying version identity, official website, GitHub release notes, and feedback links.
 - **macOS Shortcuts (AppIntents)**:
   - `Refresh Schedule`: Re-query EventKit and update timeline events.
   - `Toggle Mascot`: Toggle mascot visibility on the timeline bar.
@@ -185,7 +186,7 @@ open "build/NudgeLine.app"
 
 ### Running Unit Tests
 
-Run the full automated test suite (54 tests across 8 suites) covering localization, reminder parsing, event segmentation, and security filters:
+Run the full automated test suite (61 tests across 10 suites) covering localization, reminder parsing, event segmentation, speech-bubble evaluation, and security filters:
 
 ```bash
 ./scripts/run_tests.sh

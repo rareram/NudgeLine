@@ -41,6 +41,7 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
     }
 
     // 인앱 다운로드 진행 상태 UI 컴포넌트
+    private var activeDownloadSession: URLSession?
     private var activeDownloadTask: URLSessionDownloadTask?
     private var activeTaskId: Int?
     private var currentJobId: UUID?
@@ -108,7 +109,30 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         }.resume()
     }
 
-    // MARK: - 2. 시맨틱 버전 비교 유틸리티
+    // MARK: - 2. 시맨틱 버전 비교 및 릴리스 노트 추출 유틸리티
+    public static func localizedReleaseNotes(_ rawNotes: String, isKorean: Bool) -> String {
+        let trimmed = rawNotes.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return "" }
+
+        let targetHeaders = isKorean
+            ? ["주요 변경 사항", "[ko]"]
+            : ["What's New", "Key Highlights", "[en]"]
+
+        let sections = trimmed.components(separatedBy: "### ")
+        var extracted = ""
+
+        for header in targetHeaders {
+            if let matched = sections.first(where: { $0.hasPrefix(header) }) {
+                extracted = String(matched.dropFirst(header.count))
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                if !extracted.isEmpty { break }
+            }
+        }
+
+        let resolved = extracted.isEmpty ? trimmed : extracted
+        return resolved.replacingOccurrences(of: "**", with: "")
+    }
+
     public static func isNewerVersion(latest: String, current: String, currentBuild: String) -> Bool {
         let latestParts = latest.split(separator: ".").compactMap { Int($0) }
         var currentParts = current.split(separator: ".").compactMap { Int($0) }
@@ -137,12 +161,8 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
             return
         }
 
-        // 기존 진행 중인 다운로드 작업 취소 및 신규 작업 식별자 발급
-        if let existing = activeDownloadTask {
-            existing.cancel()
-            activeDownloadTask = nil
-        }
-        activeTaskId = nil
+        // 기존 진행 중인 다운로드 세션 및 작업 정리 후 신규 작업 식별자 발급
+        cleanupDownloadSession(cancelPending: true)
         let jobId = UUID()
         self.currentJobId = jobId
         self.isCancelled = false
@@ -155,6 +175,7 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         let sessionConfig = URLSessionConfiguration.default
         let session = URLSession(configuration: sessionConfig, delegate: self, delegateQueue: OperationQueue.main)
         let task = session.downloadTask(with: zipURL)
+        self.activeDownloadSession = session
         self.activeTaskId = task.taskIdentifier
         self.activeDownloadTask = task
         task.resume()
@@ -226,12 +247,23 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
     @objc private func cancelDownload() {
         isCancelled = true
         currentJobId = nil
-        activeTaskId = nil
-        activeDownloadTask?.cancel()
-        activeDownloadTask = nil
+        cleanupDownloadSession(cancelPending: true)
         progressWindow?.close()
         progressWindow = nil
         updateState = .idle
+    }
+
+    // 다운로드 세션 델리게이트 강한 참조 해제 및 상태 초기화
+    private func cleanupDownloadSession(cancelPending: Bool) {
+        if cancelPending {
+            activeDownloadTask?.cancel()
+            activeDownloadSession?.invalidateAndCancel()
+        } else {
+            activeDownloadSession?.finishTasksAndInvalidate()
+        }
+        activeDownloadTask = nil
+        activeTaskId = nil
+        activeDownloadSession = nil
     }
 
     // MARK: - 4. URLSessionDownloadDelegate 이벤트 수신
@@ -268,6 +300,7 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
             guard (200...299).contains(httpResponse.statusCode),
                   let finalURL = httpResponse.url,
                   Self.isTrustedDownloadHost(finalURL) else {
+                cleanupDownloadSession(cancelPending: false)
                 try? FileManager.default.removeItem(at: location)
                 DispatchQueue.main.async { [weak self] in
                     self?.progressWindow?.close()
@@ -279,13 +312,12 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         }
 
         let targetJobId = jobId
-        let targetTaskId = downloadTask.taskIdentifier
+        cleanupDownloadSession(cancelPending: false)
         let uniqueId = UUID().uuidString
         let tempZipURL = FileManager.default.temporaryDirectory.appendingPathComponent("nudgeline_pkg_\(uniqueId).zip")
         let extractDir = FileManager.default.temporaryDirectory.appendingPathComponent("nudgeline_extract_\(uniqueId)")
 
-        // Apple URLSessionDownloadDelegate 규격상 콜백 메서드가 반환되는 즉시 시스템이 location의 임시 파일을 삭제하므로,
-        // 비동기 큐 전환 전 동기 스코프에서 즉시 안전한 임시 경로로 이동(moveItem)하여 보존합니다.
+        // 콜백 반환 시 임시 파일이 삭제되므로 동기 스코프에서 안전한 경로로 즉시 이동
         do {
             if FileManager.default.fileExists(atPath: tempZipURL.path) {
                 try FileManager.default.removeItem(at: tempZipURL)
@@ -301,7 +333,7 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         }
 
         DispatchQueue.main.async { [weak self] in
-            guard let self = self, !self.isCancelled, self.currentJobId == targetJobId, self.activeTaskId == targetTaskId else {
+            guard let self = self, !self.isCancelled, self.currentJobId == targetJobId else {
                 try? FileManager.default.removeItem(at: tempZipURL)
                 return
             }
@@ -312,7 +344,7 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         }
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let self = self, !self.isCancelled, self.currentJobId == targetJobId, self.activeTaskId == targetTaskId else {
+            guard let self = self, !self.isCancelled, self.currentJobId == targetJobId else {
                 try? FileManager.default.removeItem(at: tempZipURL)
                 try? FileManager.default.removeItem(at: extractDir)
                 return
@@ -393,7 +425,7 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
                 """
 
                 DispatchQueue.main.async {
-                    guard !self.isCancelled, self.currentJobId == targetJobId, self.activeTaskId == targetTaskId else {
+                    guard !self.isCancelled, self.currentJobId == targetJobId else {
                         try? FileManager.default.removeItem(at: tempZipURL)
                         try? FileManager.default.removeItem(at: extractDir)
                         return
@@ -428,6 +460,9 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
     }
 
     public func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if task.taskIdentifier == activeTaskId {
+            cleanupDownloadSession(cancelPending: false)
+        }
         guard let error = error else { return }
         if (error as NSError).code == NSURLErrorCancelled { return }
 

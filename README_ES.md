@@ -31,7 +31,7 @@ Hereda el concepto minimalista de una línea de tiempo en el borde de la pantall
 
 - **Ambiente discreto y cero interferencias**: Una barra delgada de 1 a 10 px a lo largo del borde de la pantalla le mantiene al tanto de su jornada sin necesidad de abrir una ventana de calendario. Los clics y desplazamientos fuera de la barra pasan directamente a su espacio de trabajo activo (navegadores, editores de código), garantizando cero interrupciones en su flujo diario.
 - **Puente de productividad en 1 clic**: Únase al instante a reuniones en 11 plataformas (Google Meet, Zoom, Teams, FaceTime, etc.), elimine automáticamente los enlaces de seguridad corporativos (SafeLinks, redirecciones de Google) y abra directamente enlaces de tareas (Notion, Slack, Things, Obsidian) con insignias nativas.
-- **Retroalimentación sensorial sutil**: Una suave pulsación de la barra entre 5 y 20 minutos antes del inicio de una reunión le avisa discretamente. Pequeñas mascotas animadas (Gato calicó, Perro Jindo blanco, Tigre blanco) se ocultan juguetonamente detrás del borde de la pantalla cuando el cursor se acerca.
+- **Retroalimentación sensorial sutil**: Reciba un breve bocadillo de cómic de su mascota (o una suave pulsación en la barra y marcadores) entre 5 y 20 minutos antes de reuniones y recordatorios. Los bocadillos duran 5 segundos y se disipan en nubes al acercar el cursor. Las mascotas animadas (Gato calicó, Perro Jindo blanco, Tigre blanco) se ocultan tras el borde y pueden pausarse en cualquier momento.
 - **100% nativo y privacidad absoluta**: Construido sin dependencias externas en SwiftUI, AppKit y EventKit puros, con un consumo de memoria inferior a 25 MB en reposo. Sin telemetría de red externa: todos los datos del calendario y recordatorios se procesan exclusivamente en la memoria local de su Mac.
 
 <div align="center">
@@ -39,9 +39,9 @@ Hereda el concepto minimalista de una línea de tiempo en el borde de la pantall
 </div>
 
 <p align="center">
-  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="167" title="Ocultar (Mover cola)" alt="Ocultar (Mover cola)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="167" title="Ocultar (Asomar cabeza)" alt="Ocultar (Asomar cabeza)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_pop.gif" width="130" height="167" title="Desaparecer (¡Pop!)" alt="Desaparecer (¡Pop!)" style="margin: 0 18px;" /><br>
+  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Ocultar (Mover cola)" alt="Ocultar (Mover cola)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Ocultar (Asomar cabeza)" alt="Ocultar (Asomar cabeza)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Desaparecer (Aplastado)" alt="Desaparecer (Aplastado)" style="margin: 0 18px;" /><br>
   <em>Las mascotas animadas le acompañan con calma y se esconden tras el borde de la pantalla al acercarse el cursor (admite 6 movimientos).</em>
 </p>
 
@@ -106,7 +106,8 @@ Dado que NudgeLine es un proyecto de código abierto y aún no se distribuye a t
 - **Contador inteligente fuera de la barra**: Resume ordenadamente los eventos de todo el día y los que quedan fuera del rango horario configurado (ej.: `3 fuera de rango (21:00)`).
 
 ### 3. Mascotas animadas e interacciones físicas
-- **3 mascotas integradas**: Gato calicó, Perro Jindo blanco y Tigre blanco (animaciones pixeladas artesanales de 16 fotogramas).
+- **3 mascotas integradas**: Gato calicó, Perro Jindo blanco y Tigre blanco (animaciones de estilo 3D de 16 fotogramas).
+- **Bocadillos de mascota y avisos previos**: Elija **Bocadillo** (predeterminado) o **Línea** (pulsación de barra y marcador) entre 5 y 20 minutos antes de eventos y recordatorios. Los bocadillos muestran un aviso breve y el sonido localizado de la mascota (Grrr, Guau, Miau) durante 5 segundos y se disipan en nubes al acercar el cursor. Active **Detallado** para incluir, además de reuniones, recordatorios prioritarios y actualizaciones, todos los eventos, recordatorios normales, un resumen diario y un aviso extra 3 minutos antes.
 - **6 movimientos de ocultamiento fluidos**:
   - `tailPeek`: Oculta el cuerpo detrás del borde, moviendo la cola.
   - `headPeek`: Oculta el cuerpo, asomando la cabeza con curiosidad.
@@ -142,19 +143,19 @@ Insignias dedicadas para URL de proyectos y tareas en recordatorios y notas:
 - **Productividad y Notas**: Notion (`notion://`), Slack (`slack://`), Things 3 (`things://`), Obsidian (`obsidian://`), Bear (`bear://`), Linear (`linear://`), Figma (`figma://`).
 - **Apps del sistema Apple**: Apple Mail (`message://`), Notas (`notes://`), Recordatorios (`x-apple-reminderkit://`).
 - **Destinos Web**: Insignias limpias con el nombre de host para URL estándar (ej.: `github.com`, `docs.google.com`).
-- **Filtro de seguridad de 3 niveles**: Bloquea la ejecución peligrosa de archivos locales y scripts (`file`, `javascript`, etc.).
+- **Filtro de seguridad de 3 niveles**: Bloquea la ejecución peligrosa de archivos locales y scripts (`file`, `javascript`, etc.), y muestra un cuadro de confirmación con la URL completa antes de abrir esquemas externos no verificados.
 
 ### 3. Servicios de mapas (5 servicios)
 Abra la ubicación del evento en su servicio de mapas preferido:
-- **Servicios compatibles**: Apple Mapas, Google Maps, OpenStreetMap, Naver Map, Kakao Map.
+- **Servicios compatibles**: Apple Mapas, Google Maps, OpenStreetMap (más Naver Map y Kakao Map en coreano).
 - **Configurable**: Seleccione su proveedor predeterminado en **Ajustes > General > Servicio de mapas preferido**.
 
 ---
 
 ## Atajos y controles en la barra de menús
 
-- **Controles de la barra de menús**: Acceso rápido a Ajustes, Actualización instantánea, Buscar actualizaciones y Acerca de NudgeLine.
-- **Ventana Acerca de nativa**: Ventana compacta de 320 pt con información de la versión, novedades destacadas y enlaces oficiales al repositorio.
+- **Controles de la barra de menús**: Acceso rápido a Ajustes, Actualización instantánea, Buscar actualizaciones (con notas de versión de GitHub) y Acerca de NudgeLine.
+- **Ventana Acerca de nativa**: Ventana compacta de 320 pt con información de la versión, sitio web oficial, notas de versión de GitHub y enlaces de soporte.
 - **Atajos de macOS (AppIntents)**:
   - `Refresh Schedule`: Volver a consultar EventKit y actualizar la línea de tiempo.
   - `Toggle Mascot`: Alternar la visibilidad de la mascota en la barra.
@@ -185,7 +186,7 @@ open "build/NudgeLine.app"
 
 ### Ejecutar pruebas unitarias
 
-Ejecute la suite completa de pruebas automatizadas (54 pruebas en 8 suites) que cubren localización, procesamiento de recordatorios, segmentación de eventos y filtros de seguridad:
+Ejecute la suite completa de pruebas automatizadas (61 pruebas en 10 suites) que cubren localización, procesamiento de recordatorios, segmentación de eventos, evaluación de bocadillos y filtros de seguridad:
 
 ```bash
 ./scripts/run_tests.sh

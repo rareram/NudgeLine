@@ -31,7 +31,7 @@
 
 - **无感环境型时间线 (Zero Interference)**: 紧贴屏幕边框，以 1–10px 的极窄色彩线条安静呈现。无需打开笨重的日历窗口，即可自然感知一天中时间的流逝。线条以外区域的鼠标点击和滚动会 100% 穿透至下方的应用程序（浏览器、代码编辑器等），绝不打断您专注的工作流。
 - **一键生产力直达 (1-Click Productivity Bridge)**: 深度支持 Google Meet、Zoom、Microsoft Teams、FaceTime 等 11 大主流视频会议平台，一键瞬时入会；自动解构企业安全重定向链接（Microsoft Defender SafeLinks、Google Redirects）还原纯净直达链接；更无缝识别备忘中的 Notion、Slack、Things、Obsidian 等 10 大生产力应用深度链接，配以精致的原生专属徽标。
-- **温和优雅的感官反馈 (Calm Sensory Feedback)**: 日程开始前 5–20 分钟，时间线会以轻柔优雅的微脉冲呼吸动画提醒您即将到来的日程。鼠标靠近时，陪伴在屏幕边缘的可爱宠物（三花猫、白色珍岛犬、白虎）会自然躲入边框身后；在需要全神贯注时，只需点击即可开启小憩暂停（Snooze）。
+- **温和优雅的感官反馈 (Calm Sensory Feedback)**: 会议或提醒开始前 5–20 分钟，桌面宠物会通过简洁的漫画气泡（或时间轴脉冲与标记闪烁）温和提醒即将到来的日程。气泡显示 5 秒后自动淡出，鼠标靠近即化作云朵粒子消散。可爱宠物（三花猫、白色珍岛犬、白虎）会在鼠标接近时躲入边框，也可随时点击暂停小憩。
 - **100% 纯原生与极致隐私 (Zero Overhead & Absolute Privacy)**: 零第三方外部依赖库，基于纯正 SwiftUI、AppKit 和 EventKit 构建，闲置内存占用低于 25MB，能耗极低。零外部网络通信，您的所有日程与提醒事项均在 Mac 本地安全内存中完成处理。
 
 <div align="center">
@@ -39,9 +39,9 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="167" title="隐藏 (摇尾巴)" alt="隐藏 (摇尾巴)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="167" title="隐藏 (探出头)" alt="隐藏 (探出头)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_pop.gif" width="130" height="167" title="消失 (啵!)" alt="消失 (啵!)" style="margin: 0 18px;" /><br>
+  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="隐藏 (摇尾巴)" alt="隐藏 (摇尾巴)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="隐藏 (探出头)" alt="隐藏 (探出头)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="消失 (压扁)" alt="消失 (压扁)" style="margin: 0 18px;" /><br>
   <em>当鼠标指针靠近时，桌面宠物会机灵地躲至屏幕边框后或渐隐消失（支持 6 种躲避动作）。</em>
 </p>
 
@@ -108,7 +108,8 @@ NudgeLine 目前处于开源发布阶段，首次运行时需进行 macOS 标准
 - **智能汇整时间线外日程**: 精确提炼全天日程及超出设定工作时间范围的日程项（例如：`全天: 产品研讨会 · 时间线外 2 项 (21:00)`）。
 
 ### 3. 桌面宠物伴侣与物理微动效
-- **3 款精美内置宠物**: 三花猫、白色珍岛犬、白虎（均包含 16 帧手工像素逐帧动画）。
+- **3 款精美内置宠物**: 三花猫、白色珍岛犬、白虎（均采用 3D 风格 16 帧逐帧动画）。
+- **宠物气泡与日程前提醒**: 日程或提醒开始前 5–20 分钟可选**气泡**（默认）或**时间轴**（色块与标记脉冲）方式提醒。气泡以两行简洁文案（核心信息 + 本地化宠物拟声词）显示 5 秒，鼠标靠近时以云朵粒子即刻消散。勾选**详细提醒**后，除会议、高优先级提醒与新版本外，还将覆盖普通日程、普通提醒、每日首次概览及开始前 3 分钟的再次提醒。
 - **6 种灵动躲避动作**:
   - `tailPeek`: 身体隐蔽于边框后，仅俏皮地摇晃尾巴。
   - `headPeek`: 身体隐藏，仅探出小脑袋和双眼张望。
@@ -144,19 +145,19 @@ NudgeLine 目前处于开源发布阶段，首次运行时需进行 macOS 标准
 - **知识库与协作**: Notion (`notion://`)、Slack (`slack://`)、Things 3 (`things://`)、Obsidian (`obsidian://`)、Bear (`bear://`)、Linear (`linear://`)、Figma (`figma://`)。
 - **Apple 系统内置应用**: Apple 邮件 (`message://`)、备忘录 (`notes://`)、提醒事项 (`x-apple-reminderkit://`)。
 - **标准 Web 链接**: 自动提取并展示整洁的域名主机名徽标（如：`github.com`、`docs.google.com`）。
-- **三重安全防护**: 严格阻断恶意本地文件调用与脚本注入协议（`file`、`javascript` 等）。
+- **三重安全防护**: 严格阻断恶意本地文件调用与脚本注入协议（`file`、`javascript` 等），点击未验证的外部应用协议链接前弹出完整 URL 确认提示。
 
 ### 3. 地图定位与导航 5 种
 一键在您偏好的地图服务中查询日程地点：
-- **支持服务**: Apple 地图、Google 地图、OpenStreetMap、NAVER 地图、Kakao 地图。
+- **支持服务**: Apple 地图、Google 地图、OpenStreetMap（韩语环境下另提供 NAVER 地图与 Kakao 地图）。
 - **偏好设置**: 可在 **设置 > 通用 > 首选地图服务** 中自由切换。
 
 ---
 
 ## 快捷指令与菜单栏操作
 
-- **菜单栏常驻控制**: 打开设置、立即刷新日程、检查版本更新、查看关于 NudgeLine。
-- **原生信息面板**: 320pt 精巧卡片窗口，清晰展示版本信息、版本主要变更日志及官方支持链接。
+- **菜单栏常驻控制**: 打开设置、立即刷新日程、检查版本更新（同步展示 GitHub 发布说明）、查看关于 NudgeLine。
+- **原生信息面板**: 320pt 精巧卡片窗口，清晰展示版本信息、官方网站、GitHub 发布说明及反馈链接。
 - **macOS 快捷指令 (AppIntents) 支持**:
   - `刷新 NudgeLine 日程`: 在后台立即重新同步当天日历项。
   - `切换 NudgeLine 宠物`: 通过快捷指令快速显示或隐藏时间线上的桌面宠物。
@@ -187,7 +188,7 @@ open "build/NudgeLine.app"
 
 ### 运行自动化单元测试
 
-直接运行覆盖本地化字典、提醒解析器、日程切片算法及安全过滤器的完整单元测试套件（8 大测试套件，共 54 项测试）：
+直接运行覆盖本地化字典、提醒解析器、日程切片算法、气泡评估引擎及安全过滤器的完整单元测试套件（10 大测试套件，共 61 项测试）：
 
 ```bash
 ./scripts/run_tests.sh

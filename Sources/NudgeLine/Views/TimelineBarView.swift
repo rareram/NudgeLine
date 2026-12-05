@@ -15,6 +15,7 @@ public struct TimelineBarView: View {
     @ObservedObject var calendarService: CalendarService
     @ObservedObject var reminderService: ReminderService
     @ObservedObject var panelState: OverlayPanelState
+    @ObservedObject private var updateService = UpdateService.shared
 
     @State private var currentTime = Date()
     @State private var cachedSegments: [TimelineSegment] = []
@@ -28,7 +29,17 @@ public struct TimelineBarView: View {
     @State private var lastTriggeredEventDate: Date? = nil
     @State private var lastTriggeredHourlyDate: Date? = nil
     @State private var pulsingSegmentId: String? = nil
-    @State private var lastTriggeredPreAlertEventKey: String? = nil
+    @State private var pulsingReminderId: String? = nil
+    @State private var consumedPreAlertKeys: Set<String> = []
+    @State private var activeSpeechBubble: PetSpeechBubbleMessage? = nil
+    @State private var isSpeechBubblePuffDismissing: Bool = false
+    @State private var isSpeechBubbleAutoFading: Bool = false
+    @State private var speechBubbleGeneration: Int = 0
+    @State private var consumedSpeechKeys: Set<String> = []
+    @State private var lastSpeechDismissedAt: Date? = nil
+    @State private var hasShownDailyBriefingForDay: String? = nil
+    @State private var lastNotifiedUpdateVersion: String? = nil
+    @State private var appearedAt: Date = Date()
     @State private var isPreviewingMarker: Bool = false
     @State private var previewMarkerPositions: [PreviewMarkerPoint] = []
     @State private var previewGeneration: Int = 0
@@ -112,6 +123,7 @@ public struct TimelineBarView: View {
             }
         }
         .onAppear {
+            appearedAt = Date()
             updateSegments()
             checkFirstLaunchWelcomeEffect()
         }
@@ -126,6 +138,8 @@ public struct TimelineBarView: View {
         .onReceive(Self.clockPublisher) { input in
             let wasSameDay = Calendar.current.isDate(currentTime, inSameDayAs: input)
             if !wasSameDay {
+                consumedPreAlertKeys.removeAll()
+                consumedSpeechKeys.removeAll()
                 calendarService.fetchEvents(settings: settings)
                 if settings.enableReminders {
                     // 시스템 자정 알림 지연/누락 방어: 날짜 변경 감지 시 리마인더 목록 강제 동기화
@@ -160,9 +174,31 @@ public struct TimelineBarView: View {
         .onReceive(NotificationCenter.default.publisher(for: .previewPreEventAlert)) { _ in
             previewPreEventAlertPulse()
         }
+        .onReceive(NotificationCenter.default.publisher(for: .previewPetSpeechBubble)) { _ in
+            previewPetSpeechBubble()
+        }
+        .onReceive(panelState.$speechBubbleDismissSignal.dropFirst()) { _ in
+            dismissSpeechBubbleWithPuff()
+        }
+        .onReceive(panelState.$isOccludedByFullScreen) { occluded in
+            if occluded {
+                clearSpeechBubbleImmediately()
+            }
+        }
+        .onReceive(settings.$isPetEnabled) { enabled in
+            if !enabled {
+                clearSpeechBubbleImmediately()
+            }
+        }
+        .onReceive(settings.$snoozeUntil) { _ in
+            if settings.isPetSnoozed {
+                clearSpeechBubbleImmediately()
+            }
+        }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.activeSpaceDidChangeNotification)) { _ in
-            // 스페이스 전환 / 미션컨트롤 발생 시 재생 중이던 이펙트 즉시 소멸
+            // 스페이스 전환 시 진행 중인 이펙트·말풍선 정리
             activeEffectType = nil
+            clearSpeechBubbleImmediately()
         }
     }
 
@@ -252,6 +288,11 @@ public struct TimelineBarView: View {
                     onEffectComplete: {
                         activeEffectType = nil
                     },
+                    activeSpeechBubble: activeSpeechBubble,
+                    isSpeechBubblePuffDismissing: isSpeechBubblePuffDismissing,
+                    isSpeechBubbleAutoFading: isSpeechBubbleAutoFading,
+                    indicatorPos: pos,
+                    totalLength: totalLength,
                     isDark: isDark
                 )
                 .offset(
@@ -374,7 +415,8 @@ public struct TimelineBarView: View {
             let ratio = CGFloat(secFromStart / totalSec)
             let pos = round(ratio * totalLength)
             let isHovered = hoveredActiveId == "__REMINDER_\(reminder.id)__"
-            let isApproaching = reminder.isWithinVisibilityWindow(currentTime: currentTime, proximityMinutes: settings.reminderProximityMinutes)
+            let isPulsing = pulsingReminderId == reminder.id
+            let isApproaching = reminder.isWithinVisibilityWindow(currentTime: currentTime, proximityMinutes: settings.reminderProximityMinutes) || isPulsing
             let offsets = markerOffsets(pos: pos, isApproaching: isApproaching)
 
             ReminderMarkerView(
@@ -382,6 +424,7 @@ public struct TimelineBarView: View {
                 isApproaching: isApproaching,
                 isPast: isPast,
                 isHovered: isHovered,
+                isPulsing: isPulsing,
                 enableGlow: settings.enableReminderMarkerGlow,
                 markerStyle: settings.reminderMarkerStyle,
                 selectedPetType: settings.selectedPetType,
@@ -469,6 +512,9 @@ public struct TimelineBarView: View {
             }
 
             isBarHovered = true
+            if activeSpeechBubble != nil && !isSpeechBubblePuffDismissing {
+                dismissSpeechBubbleWithPuff()
+            }
             let cursorCoord = isHorizontal ? location.x : location.y
 
             // 현재 시각 인디케이터 인접 감지 (12px 이내)
@@ -824,24 +870,190 @@ public struct TimelineBarView: View {
         }
     }
 
-    // 일정 시작 전 알림 감지 (설정된 5/10/15/20분 전 1회 은은한 바 펄스 트리거)
+    // 일정 시작 전 알림 (바 펄스 / 펫 말풍선)
     private func checkPreEventAlert(at time: Date) {
         guard settings.enablePreEventAlert else { return }
-        let targetLeadSec = Double(settings.preEventAlertMinutes * 60)
 
-        for event in calendarService.events where !event.isAllDay {
-            let remainingSec = event.startDate.timeIntervalSince(time)
-            let eventKey = "pre_\(event.id)_\(Int(event.startDate.timeIntervalSince1970))"
-            guard abs(remainingSec - targetLeadSec) <= 2.5,
-                  lastTriggeredPreAlertEventKey != eventKey else { continue }
-
-            lastTriggeredPreAlertEventKey = eventKey
-            if let matchedSegment = cachedSegments.first(where: { $0.events.contains(where: { $0.id == event.id }) }) {
-                triggerSegmentPulse(segmentId: matchedSegment.id)
+        switch settings.preEventAlertStyle {
+        case .timeline:
+            guard let candidate = PetSpeechBubbleEvaluator.evaluatePreEventCandidate(
+                at: time,
+                events: calendarService.events,
+                reminders: reminderService.timedReminders,
+                enableReminders: settings.enableReminders,
+                baseLeadMinutes: settings.preEventAlertMinutes,
+                level: settings.preEventAlertLevel,
+                consumedKeys: consumedPreAlertKeys
+            ) else {
+                return
             }
-            return
+
+            consumedPreAlertKeys.insert(candidate.triggerKey)
+            if let matchedEventId = candidate.matchedEventId,
+               let matchedSegment = cachedSegments.first(where: { $0.events.contains(where: { $0.id == matchedEventId }) }) {
+                triggerSegmentPulse(segmentId: matchedSegment.id)
+            } else if let matchedReminderId = candidate.matchedReminderId {
+                triggerReminderPulse(reminderId: matchedReminderId)
+            }
+
+        case .speechBubble:
+            checkPetSpeechBubble(at: time)
         }
     }
+
+    // 펫 말풍선 트리거 평가 (사전 알림 > 업데이트 > 당일 브리핑)
+    private func checkPetSpeechBubble(at time: Date) {
+        guard settings.isPetEnabled,
+              !settings.isPetSnoozed,
+              !panelState.isOccludedByFullScreen,
+              activeSpeechBubble == nil else {
+            return
+        }
+
+        // 타임라인 표시 범위 밖 발동 차단
+        let dayStart = settings.startDate(for: time)
+        let dayEnd = settings.endDate(for: time)
+        guard time >= dayStart && time <= dayEnd else { return }
+
+        // 1순위: 일정·미리알림 사전 알림
+        if let candidate = PetSpeechBubbleEvaluator.evaluatePreEventCandidate(
+            at: time,
+            events: calendarService.events,
+            reminders: reminderService.timedReminders,
+            enableReminders: settings.enableReminders,
+            baseLeadMinutes: settings.preEventAlertMinutes,
+            level: settings.preEventAlertLevel,
+            consumedKeys: consumedSpeechKeys
+        ) {
+            consumedSpeechKeys.insert(candidate.triggerKey)
+            let message = PetSpeechBubbleEvaluator.makeMessage(
+                kind: candidate.kind,
+                petType: settings.selectedPetType,
+                language: settings.language,
+                triggerKey: candidate.triggerKey
+            )
+            presentSpeechBubble(message)
+            return
+        }
+
+        // 보조 알림 연속 노출 방지 (15초 쿨다운)
+        if let lastDismissed = lastSpeechDismissedAt, time.timeIntervalSince(lastDismissed) < 15.0 {
+            return
+        }
+
+        // 2순위: 새 버전 업데이트 감지 (버전당 1회)
+        #if !APP_STORE
+        if case .remoteAvailable(let version, _, _, _) = updateService.updateState,
+           lastNotifiedUpdateVersion != version {
+            lastNotifiedUpdateVersion = version
+            let message = PetSpeechBubbleEvaluator.makeMessage(
+                kind: .updateAvailable,
+                petType: settings.selectedPetType,
+                language: settings.language,
+                triggerKey: "update_\(version)"
+            )
+            presentSpeechBubble(message)
+            return
+        }
+        #endif
+
+        // 3순위: 당일 최초 1회 브리핑 (상세 레벨, 초기 로드 2.5초 후)
+        guard settings.preEventAlertLevel == .detailed,
+              calendarService.isAuthorized(),
+              time.timeIntervalSince(appearedAt) >= 2.5 else {
+            return
+        }
+
+        let todayKey = Self.dayKeyFormatter.string(from: time)
+        if let briefingKind = PetSpeechBubbleEvaluator.evaluateDailyBriefing(
+            at: time,
+            events: calendarService.events,
+            level: settings.preEventAlertLevel,
+            hasConsumedToday: hasShownDailyBriefingForDay == todayKey
+        ) {
+            hasShownDailyBriefingForDay = todayKey
+            let message = PetSpeechBubbleEvaluator.makeMessage(
+                kind: briefingKind,
+                petType: settings.selectedPetType,
+                language: settings.language,
+                triggerKey: "briefing_\(todayKey)"
+            )
+            presentSpeechBubble(message)
+        }
+    }
+
+    private func presentSpeechBubble(_ message: PetSpeechBubbleMessage) {
+        speechBubbleGeneration += 1
+        let currentGen = speechBubbleGeneration
+
+        isSpeechBubblePuffDismissing = false
+        isSpeechBubbleAutoFading = false
+        activeSpeechBubble = message
+        panelState.isSpeechBubbleActive = true
+
+        // 5초 표시 후 1회 자동 소멸
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4.72) {
+            guard self.speechBubbleGeneration == currentGen,
+                  self.activeSpeechBubble != nil,
+                  !self.isSpeechBubblePuffDismissing else {
+                return
+            }
+            self.isSpeechBubbleAutoFading = true
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+            guard self.speechBubbleGeneration == currentGen,
+                  !self.isSpeechBubblePuffDismissing else {
+                return
+            }
+            self.activeSpeechBubble = nil
+            self.isSpeechBubbleAutoFading = false
+            self.panelState.isSpeechBubbleActive = false
+            self.lastSpeechDismissedAt = Date()
+        }
+    }
+
+    private func dismissSpeechBubbleWithPuff() {
+        guard activeSpeechBubble != nil, !isSpeechBubblePuffDismissing else { return }
+
+        speechBubbleGeneration += 1
+        let currentGen = speechBubbleGeneration
+        isSpeechBubbleAutoFading = false
+        isSpeechBubblePuffDismissing = true
+        panelState.isSpeechBubbleActive = false
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.38) {
+            guard self.speechBubbleGeneration == currentGen else { return }
+            self.activeSpeechBubble = nil
+            self.isSpeechBubblePuffDismissing = false
+            self.lastSpeechDismissedAt = Date()
+        }
+    }
+
+    private func clearSpeechBubbleImmediately() {
+        speechBubbleGeneration += 1
+        activeSpeechBubble = nil
+        isSpeechBubblePuffDismissing = false
+        isSpeechBubbleAutoFading = false
+        panelState.isSpeechBubbleActive = false
+    }
+
+    private func previewPetSpeechBubble() {
+        guard settings.isPetEnabled else { return }
+        let sampleMessage = PetSpeechBubbleEvaluator.makeMessage(
+            kind: .meeting(minutes: settings.preEventAlertMinutes),
+            petType: settings.selectedPetType,
+            language: settings.language,
+            triggerKey: "preview_\(UUID().uuidString)"
+        )
+        presentSpeechBubble(sampleMessage)
+    }
+
+    private static let dayKeyFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
 
     private func triggerSegmentPulse(segmentId: String) {
         withAnimation(.easeInOut(duration: 0.75).repeatCount(2, autoreverses: true)) {
@@ -851,6 +1063,19 @@ public struct TimelineBarView: View {
             withAnimation(.easeOut(duration: 0.3)) {
                 if pulsingSegmentId == segmentId {
                     pulsingSegmentId = nil
+                }
+            }
+        }
+    }
+
+    private func triggerReminderPulse(reminderId: String) {
+        withAnimation(.easeInOut(duration: 0.75).repeatCount(2, autoreverses: true)) {
+            pulsingReminderId = reminderId
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.1) {
+            withAnimation(.easeOut(duration: 0.3)) {
+                if pulsingReminderId == reminderId {
+                    pulsingReminderId = nil
                 }
             }
         }
@@ -1115,6 +1340,11 @@ private struct CurrentTimeIndicatorView: View {
     let activeEffectType: EventTriggerEffectType?
     let activeEffectId: UUID
     let onEffectComplete: @MainActor () -> Void
+    let activeSpeechBubble: PetSpeechBubbleMessage?
+    let isSpeechBubblePuffDismissing: Bool
+    let isSpeechBubbleAutoFading: Bool
+    let indicatorPos: CGFloat
+    let totalLength: CGFloat
     let isDark: Bool
     @State private var isBreathing: Bool = false
 
@@ -1141,9 +1371,49 @@ private struct CurrentTimeIndicatorView: View {
             // 3. 대롱대롱 펫 마스코트
             if settings.isPetEnabled {
                 petCompanionView()
+
+                // 4. 펫 말풍선 (상단 72pt 미만 시 아래쪽 반전)
+                if let bubbleMessage = activeSpeechBubble {
+                    let isFlippedDown = !isHorizontal && indicatorPos < 72.0
+                    let tailDirection: SpeechBubbleTailDirection = isFlippedDown ? .up : .down
+                    PetSpeechBubbleView(
+                        message: bubbleMessage,
+                        barPosition: settings.barPosition,
+                        tailDirection: tailDirection,
+                        isPuffDismissing: isSpeechBubblePuffDismissing,
+                        isAutoFading: isSpeechBubbleAutoFading
+                    )
+                    .id(bubbleMessage.id)
+                    .offset(
+                        x: speechBubbleOffsetX,
+                        y: speechBubbleOffsetY(isFlippedDown: isFlippedDown)
+                    )
+                }
             }
         }
         .allowsHitTesting(false)
+    }
+
+    private var speechBubbleOffsetX: CGFloat {
+        switch settings.barPosition {
+        case .left:
+            return 6.0
+        case .right:
+            return -6.0
+        case .bottom:
+            // 하단 바 양 끝단 X 좌표 클램핑
+            let desiredOffset: CGFloat = -28.0
+            let minOffset = 6.0 - indicatorPos
+            let maxOffset = max(minOffset, (totalLength - 102.0) - indicatorPos)
+            return max(minOffset, min(maxOffset, desiredOffset))
+        }
+    }
+
+    private func speechBubbleOffsetY(isFlippedDown: Bool) -> CGFloat {
+        if isHorizontal {
+            return -32.0
+        }
+        return isFlippedDown ? 49.0 : -61.0
     }
 
     private var effectOffsetX: CGFloat {
@@ -1403,6 +1673,7 @@ private struct ReminderMarkerView: View {
     let isApproaching: Bool
     var isPast: Bool = false
     let isHovered: Bool
+    var isPulsing: Bool = false
     let enableGlow: Bool
     let markerStyle: ReminderMarkerStyle
     let selectedPetType: HangingPetType
@@ -1424,28 +1695,30 @@ private struct ReminderMarkerView: View {
             if markerStyle == .petItem {
                 Text(markerStyle.snackEmoji(for: selectedPetType))
                     .font(.system(size: 11.0))
-                    .shadow(color: enableGlow ? reminder.color.opacity(0.95) : Color.clear, radius: 2.5)
-                    .shadow(color: enableGlow ? reminder.color.opacity(0.7) : Color.clear, radius: 1.2)
+                    .shadow(color: (enableGlow || isPulsing) ? reminder.color.opacity(0.95) : Color.clear, radius: isPulsing ? 6.0 : 2.5)
+                    .shadow(color: (enableGlow || isPulsing) ? reminder.color.opacity(0.7) : Color.clear, radius: isPulsing ? 3.0 : 1.2)
                     .shadow(color: Color.black.opacity(isDark ? 0.6 : 0.3), radius: 0.6, x: 0, y: 0.5)
                     .rotationEffect(.degrees(rotationAngle))
                     .fixedSize()
                     .frame(width: 8, height: 8)
-                    .scaleEffect(isHovered ? 1.25 : 1.0)
+                    .scaleEffect(isPulsing ? 1.65 : (isHovered ? 1.25 : 1.0))
                     .animation(.spring(response: 0.35, dampingFraction: 0.65), value: isApproaching)
                     .animation(.easeInOut(duration: 0.15), value: isHovered)
+                    .animation(.easeInOut(duration: 0.35), value: isPulsing)
                     .allowsHitTesting(false)
             } else {
                 Image(systemName: markerStyle.symbolName)
                     .font(.system(size: 8.0, weight: .bold))
                     .foregroundStyle(reminder.color)
-                    .shadow(color: enableGlow ? reminder.color.opacity(0.95) : Color.clear, radius: 2.5)
-                    .shadow(color: enableGlow ? reminder.color.opacity(0.7) : Color.clear, radius: 1.2)
+                    .shadow(color: (enableGlow || isPulsing) ? reminder.color.opacity(0.95) : Color.clear, radius: isPulsing ? 6.0 : 2.5)
+                    .shadow(color: (enableGlow || isPulsing) ? reminder.color.opacity(0.7) : Color.clear, radius: isPulsing ? 3.0 : 1.2)
                     .shadow(color: Color.black.opacity(isDark ? 0.7 : 0.4), radius: 0.6, x: 0, y: 0.5)
                     .rotationEffect(.degrees(rotationAngle))
                     .frame(width: 8, height: 8)
-                    .scaleEffect(isHovered ? 1.25 : 1.0)
+                    .scaleEffect(isPulsing ? 1.65 : (isHovered ? 1.25 : 1.0))
                     .animation(.spring(response: 0.35, dampingFraction: 0.65), value: isApproaching)
                     .animation(.easeInOut(duration: 0.15), value: isHovered)
+                    .animation(.easeInOut(duration: 0.35), value: isPulsing)
                     .allowsHitTesting(false)
             }
         } else {

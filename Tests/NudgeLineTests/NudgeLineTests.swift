@@ -714,6 +714,29 @@ struct VersionComparisonTests {
         #expect(UpdateService.isTrustedDownloadHost(URL(string: "https://github.com.attacker.com/NudgeLine.zip")!) == false)
         #expect(UpdateService.isTrustedDownloadHost(URL(string: "https://evilgithub.com/NudgeLine.zip")!) == false)
     }
+
+    @Test("릴리스 노트 언어별 섹션 추출(신규 헤더 및 레거시 태그 호환) 검증")
+    func testLocalizedReleaseNotesSlicing() {
+        let modernNotes = """
+        ### What's New
+        - Pet Speech Bubbles
+
+        ### 주요 변경 사항
+        - 펫 말풍선 알림
+        """
+        #expect(UpdateService.localizedReleaseNotes(modernNotes, isKorean: true) == "- 펫 말풍선 알림")
+        #expect(UpdateService.localizedReleaseNotes(modernNotes, isKorean: false) == "- Pet Speech Bubbles")
+
+        let legacyNotes = """
+        ### [ko]
+        • 한글 변경 사항
+
+        ### [en]
+        • English changes
+        """
+        #expect(UpdateService.localizedReleaseNotes(legacyNotes, isKorean: true) == "• 한글 변경 사항")
+        #expect(UpdateService.localizedReleaseNotes(legacyNotes, isKorean: false) == "• English changes")
+    }
 }
 
 @Suite("Meeting Integration and Inactive Event Tests")
@@ -1493,5 +1516,207 @@ struct NudgeSeriesSharedIPCContractTests {
         // 2) 동기화 파이프라인 무결성 검증 (크래시 및 예외 없는 안전한 브로드캐스트)
         settings.seriesBridge.syncSharedEventState()
         settings.syncSharedEventState()
+    }
+}
+
+// MARK: - 10. 펫 만화 말풍선 및 사전 알림 레벨 엔진 검증
+@Suite("Pet Speech Bubble and Pre-Event Alert Tests")
+struct PetSpeechBubbleTests {
+    @Test("기본/상세 레벨별 화상회의, 미검증 링크, 취소·거절 일정 필터링 검증")
+    func testEventFilteringByLevel() {
+        let now = Date()
+        let meetingEvent = CalendarEvent(
+            id: "evt-meet",
+            rawTitle: "주간 싱크",
+            startDate: now.addingTimeInterval(300),
+            endDate: now.addingTimeInterval(2100),
+            notes: "https://meet.google.com/abc-defg-hij"
+        )
+        let unverifiedLinkEvent = CalendarEvent(
+            id: "evt-link",
+            rawTitle: "문서 리뷰",
+            startDate: now.addingTimeInterval(300),
+            endDate: now.addingTimeInterval(2100),
+            notes: "https://example.com/spec"
+        )
+        let plainEvent = CalendarEvent(
+            id: "evt-plain",
+            rawTitle: "집중 업무",
+            startDate: now.addingTimeInterval(300),
+            endDate: now.addingTimeInterval(2100)
+        )
+        let declinedMeeting = CalendarEvent(
+            id: "evt-declined",
+            rawTitle: "거절한 회의",
+            startDate: now.addingTimeInterval(300),
+            endDate: now.addingTimeInterval(2100),
+            notes: "https://zoom.us/j/123456789",
+            isDeclined: true
+        )
+
+        #expect(PetSpeechBubbleEvaluator.isImportantMeeting(meetingEvent) == true)
+        #expect(PetSpeechBubbleEvaluator.isImportantMeeting(unverifiedLinkEvent) == false)
+        #expect(PetSpeechBubbleEvaluator.isImportantMeeting(declinedMeeting) == false)
+
+        #expect(PetSpeechBubbleEvaluator.shouldAlertEvent(meetingEvent, level: .basic) == true)
+        #expect(PetSpeechBubbleEvaluator.shouldAlertEvent(unverifiedLinkEvent, level: .basic) == false)
+        #expect(PetSpeechBubbleEvaluator.shouldAlertEvent(plainEvent, level: .basic) == false)
+        #expect(PetSpeechBubbleEvaluator.shouldAlertEvent(declinedMeeting, level: .basic) == false)
+
+        #expect(PetSpeechBubbleEvaluator.shouldAlertEvent(unverifiedLinkEvent, level: .detailed) == true)
+        #expect(PetSpeechBubbleEvaluator.shouldAlertEvent(plainEvent, level: .detailed) == true)
+        #expect(PetSpeechBubbleEvaluator.shouldAlertEvent(declinedMeeting, level: .detailed) == false)
+    }
+
+    @Test("기본/상세 레벨별 미리알림 우선순위 필터링 및 3분 전 추가 리드타임 검증")
+    func testReminderFilteringAndLeadMinutes() {
+        let now = Date()
+        let highReminder = ReminderItem(
+            id: "rem-high",
+            title: "긴급 배포 확인",
+            dueDate: now.addingTimeInterval(180),
+            priority: 1
+        )
+        let normalReminder = ReminderItem(
+            id: "rem-normal",
+            title: "일반 메모",
+            dueDate: now.addingTimeInterval(180),
+            priority: 0
+        )
+
+        #expect(PetSpeechBubbleEvaluator.shouldAlertReminder(highReminder, level: .basic) == true)
+        #expect(PetSpeechBubbleEvaluator.shouldAlertReminder(normalReminder, level: .basic) == false)
+        #expect(PetSpeechBubbleEvaluator.shouldAlertReminder(normalReminder, level: .detailed) == true)
+
+        #expect(PetSpeechBubbleEvaluator.alertLeadMinutes(baseMinutes: 10, level: .basic) == [10])
+        #expect(PetSpeechBubbleEvaluator.alertLeadMinutes(baseMinutes: 10, level: .detailed) == [10, 3])
+
+        // 3분 전 시점에 상세 레벨에서 추가 알림이 발동하고, 소비 후에는 재발동하지 않는지 검증
+        let firstCandidate = PetSpeechBubbleEvaluator.evaluatePreEventCandidate(
+            at: now,
+            events: [],
+            reminders: [normalReminder, highReminder],
+            enableReminders: true,
+            baseLeadMinutes: 10,
+            level: .detailed,
+            consumedKeys: []
+        )
+        #expect(firstCandidate?.kind == .reminder(minutes: 3))
+        #expect(firstCandidate?.matchedReminderId == "rem-high")
+        #expect(firstCandidate?.triggerKey.contains("rem-high") == true)
+
+        var consumed: Set<String> = []
+        if let key = firstCandidate?.triggerKey {
+            consumed.insert(key)
+        }
+        let secondCandidate = PetSpeechBubbleEvaluator.evaluatePreEventCandidate(
+            at: now,
+            events: [],
+            reminders: [highReminder],
+            enableReminders: true,
+            baseLeadMinutes: 10,
+            level: .detailed,
+            consumedKeys: consumed
+        )
+        #expect(secondCandidate == nil)
+    }
+
+    @Test("상세 레벨 당일 첫 브리핑 시간대 및 일정 유무 분기 검증")
+    func testDailyBriefingEvaluation() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 9 * 3600) ?? .current
+
+        let morning = calendar.date(from: DateComponents(year: 2026, month: 12, day: 5, hour: 9, minute: 10))!
+        let afternoon = calendar.date(from: DateComponents(year: 2026, month: 12, day: 5, hour: 14, minute: 0))!
+
+        let upcomingEvent = CalendarEvent(
+            id: "evt-1",
+            rawTitle: "오후 회의",
+            startDate: afternoon,
+            endDate: afternoon.addingTimeInterval(1800)
+        )
+
+        #expect(
+            PetSpeechBubbleEvaluator.evaluateDailyBriefing(
+                at: morning,
+                events: [upcomingEvent],
+                level: .detailed,
+                hasConsumedToday: false,
+                calendar: calendar
+            ) == .dailySummary(count: 1)
+        )
+        #expect(
+            PetSpeechBubbleEvaluator.evaluateDailyBriefing(
+                at: morning,
+                events: [],
+                level: .detailed,
+                hasConsumedToday: false,
+                calendar: calendar
+            ) == .goodMorning
+        )
+        #expect(
+            PetSpeechBubbleEvaluator.evaluateDailyBriefing(
+                at: afternoon,
+                events: [],
+                level: .detailed,
+                hasConsumedToday: false,
+                calendar: calendar
+            ) == nil
+        )
+        #expect(
+            PetSpeechBubbleEvaluator.evaluateDailyBriefing(
+                at: morning,
+                events: [upcomingEvent],
+                level: .basic,
+                hasConsumedToday: false,
+                calendar: calendar
+            ) == nil
+        )
+    }
+
+    @Test("말풍선 2줄 조합(무느낌표 핵심 정보 + 국가별 의성어) 및 커스텀 펫 생략 검증")
+    func testSpeechBubbleMessageCompositionAndLocalization() {
+        let tigerKo = PetSpeechBubbleEvaluator.makeMessage(
+            kind: .meeting(minutes: 5),
+            petType: .whiteTiger,
+            language: .ko,
+            triggerKey: "k1"
+        )
+        #expect(tigerKo.primaryText == "5분 후 미팅")
+        #expect(tigerKo.soundText == "어흥")
+        #expect(!tigerKo.primaryText.contains("!"))
+
+        let dogEn = PetSpeechBubbleEvaluator.makeMessage(
+            kind: .dailySummary(count: 3),
+            petType: .jindoDog,
+            language: .en,
+            triggerKey: "k2"
+        )
+        #expect(dogEn.primaryText == "3 today")
+        #expect(dogEn.soundText == "Woof")
+
+        let customJa = PetSpeechBubbleEvaluator.makeMessage(
+            kind: .updateAvailable,
+            petType: .custom,
+            language: .ja,
+            triggerKey: "k3"
+        )
+        #expect(customJa.primaryText == "新バージョン")
+        #expect(customJa.soundText == nil)
+
+        for lang in AppLanguage.allCases {
+            #expect(!PreEventAlertStyle.timeline.title(lang: lang).isEmpty)
+            #expect(!PreEventAlertStyle.speechBubble.title(lang: lang).isEmpty)
+            #expect(!PreEventAlertLevel.basic.title(lang: lang).isEmpty)
+            #expect(!PreEventAlertLevel.detailed.title(lang: lang).isEmpty)
+            #expect(!L10n.tr(.preEventAlertDetailedLabel, lang: lang).isEmpty)
+            #expect(!L10n.tr(.preEventAlertDetailedHelp, lang: lang).isEmpty)
+            #expect(!L10n.tr(.unverifiedExternalLinkAlertTitle, lang: lang).isEmpty)
+            #expect(!L10n.tr(.unverifiedExternalLinkAlertMessage("customapp://open"), lang: lang).isEmpty)
+            #expect(!L10n.tr(.openLinkButton, lang: lang).isEmpty)
+            #expect(!L10n.tr(.petSoundTiger, lang: lang).isEmpty)
+            #expect(!L10n.tr(.petSoundDog, lang: lang).isEmpty)
+            #expect(!L10n.tr(.petSoundCat, lang: lang).isEmpty)
+        }
     }
 }

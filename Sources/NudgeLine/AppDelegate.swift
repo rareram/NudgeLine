@@ -204,7 +204,7 @@ extension AppDelegate {
             let symbolRect = NSRect(x: symbolX, y: symbolY, width: symbolSize.width, height: symbolSize.height)
             tintedSymbol.draw(in: symbolRect, from: .zero, operation: .sourceOver, fraction: 1.0)
 
-            // 2. 우상단 대형 다이아몬드(마름모) 뱃지 패스 생성 (대각선 길이: 8.8px, 기존 5.6px 대비 157% 확대)
+            // 2. 우상단 다이아몬드 뱃지 경로 (8.8px)
             let diamondRadius: CGFloat = 4.4
             let centerX = canvasWidth - diamondRadius - 0.8
             let centerY = canvasHeight - diamondRadius - 0.8
@@ -216,7 +216,7 @@ extension AppDelegate {
             diamondPath.line(to: NSPoint(x: centerX - diamondRadius, y: centerY))
             diamondPath.close()
 
-            // 3. 베이스 플레이트 및 심볼과의 분리를 위한 녹아웃 클리어링 (3.6px 폭으로 뒤쪽 칩 투명 처리)
+            // 3. 뱃지 외곽 클리어링 (3.6px)
             if let ctx = NSGraphicsContext.current {
                 ctx.saveGraphicsState()
                 ctx.compositingOperation = .clear
@@ -225,12 +225,12 @@ extension AppDelegate {
                 ctx.restoreGraphicsState()
             }
 
-            // 4. 고채도 밝은 네온 스카이블루 본체 채우기 (Electric Sky Blue)
+            // 4. 뱃지 본체 채우기 (스카이블루)
             let vibrantBlue = NSColor(displayP3Red: 0.12, green: 0.68, blue: 1.0, alpha: 1.0)
             vibrantBlue.setFill()
             diamondPath.fill()
 
-            // 5. BTT 스타일 굵은 순백색 외곽 테두리 스트로크 (1.5px)
+            // 5. 외곽 테두리 스트로크 (1.5px)
             NSColor.white.setStroke()
             diamondPath.lineWidth = 1.5
             diamondPath.stroke()
@@ -404,18 +404,7 @@ extension AppDelegate {
 
                 var details = ""
                 if let rawNotes = release.releaseNotes, !rawNotes.isEmpty {
-                    let langTag = settings.language.isKorean ? "[ko]" : "[en]"
-                    if rawNotes.contains(langTag) {
-                        let sections = rawNotes.components(separatedBy: "### ")
-                        if let matched = sections.first(where: { $0.hasPrefix(langTag) }) {
-                            details = matched.replacingOccurrences(of: langTag, with: "")
-                                .trimmingCharacters(in: .whitespacesAndNewlines)
-                        }
-                    }
-                    if details.isEmpty {
-                        details = rawNotes
-                    }
-                    details = details.replacingOccurrences(of: "**", with: "")
+                    details = UpdateService.localizedReleaseNotes(rawNotes, isKorean: settings.language.isKorean)
                 }
 
                 if details.isEmpty {

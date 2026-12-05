@@ -31,7 +31,7 @@ Il reprend le concept original d'une ligne de temps discrète au bord de l'écra
 
 - **Présence ambiante & Zéro interférence** : Une fine barre de 1 à 10 px le long du bord de l'écran vous permet de suivre votre journée sans ouvrir de fenêtre de calendrier. Les clics de souris et les défilements en dehors de la barre traversent directement l'espace de travail (navigateurs, éditeurs de code), sans jamais interrompre votre flux de travail.
 - **Pont de productivité en 1 clic** : Rejoignez instantanément vos réunions sur 11 plateformes (Google Meet, Zoom, Teams, FaceTime, etc.), déballez automatiquement les liens de sécurité d'entreprise (SafeLinks, redirections Google) et ouvrez directement vos liens de tâches (Notion, Slack, Things, Obsidian) grâce à des badges natifs.
-- **Rappels sensoriels discrets** : Une douce pulsation de la barre 5 à 20 minutes avant le début d'un événement attire délicatement votre attention. De petites mascottes animées (Chat calico, Chien Jindo blanc, Tigre blanc) se cachent facétieusement derrière le bord de l'écran lorsque votre curseur s'approche.
+- **Rappels sensoriels discrets** : Recevez une courte bulle de bande dessinée de votre compagnon (ou une douce pulsation de la barre et des marqueurs) 5 à 20 minutes avant vos réunions et rappels. Les bulles disparaissent après 5 secondes ou se dissipent en nuages à l'approche du curseur. Les mascottes animées (Chat calico, Chien Jindo blanc, Tigre blanc) se cachent derrière le bord de l'écran et peuvent être mises en pause à tout moment.
 - **100% natif & Confidentialité totale** : Développé sans dépendance externe en pur SwiftUI, AppKit et EventKit, avec une empreinte mémoire inférieure à 25 Mo en veille. Zéro télémétrie réseau externe : tous vos événements de calendrier et rappels sont traités exclusivement en mémoire locale sur votre Mac.
 
 <div align="center">
@@ -39,9 +39,9 @@ Il reprend le concept original d'une ligne de temps discrète au bord de l'écra
 </div>
 
 <p align="center">
-  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="167" title="Se cacher (Queue remuante)" alt="Se cacher (Queue remuante)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="167" title="Se cacher (Tête curieuse)" alt="Se cacher (Tête curieuse)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_pop.gif" width="130" height="167" title="Disparaître (Pop)" alt="Disparaître (Pop)" style="margin: 0 18px;" /><br>
+  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Se cacher (Queue remuante)" alt="Se cacher (Queue remuante)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Se cacher (Tête curieuse)" alt="Se cacher (Tête curieuse)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Disparaître (Écrasé)" alt="Disparaître (Écrasé)" style="margin: 0 18px;" /><br>
   <em>Les mascottes animées vous accompagnent discrètement et s'effacent derrière le bord de l'écran à l'approche du curseur (6 mouvements pris en charge).</em>
 </p>
 
@@ -106,7 +106,8 @@ NudgeLine étant un projet open-source non distribué sur le Mac App Store, macO
 - **Compteur hors chronologie** : Résume proprement les événements de la journée entière et ceux situés hors de la plage horaire définie (ex. : `3 hors plage (21:00)`).
 
 ### 3. Mascottes animées & Interactions physiques
-- **3 mascottes intégrées** : Chat calico, Chien Jindo blanc et Tigre blanc (animations pixelisées artisanales de 16 images).
+- **3 mascottes intégrées** : Chat calico, Chien Jindo blanc et Tigre blanc (animations de style 3D en 16 images).
+- **Bulles du compagnon & rappels anticipés** : Choisissez **Bulle** (par défaut) ou **Chronologie** (pulsation de barre/marqueur) 5 à 20 minutes avant vos événements et rappels. Les bulles affichent un message court suivi du cri localisé du compagnon (Grrr, Ouaf, Miaou) pendant 5 secondes et se dissipent en nuages à l'approche du curseur. Cochez **Mode détaillé** pour inclure, en plus des réunions, rappels prioritaires et mises à jour, tous les événements, rappels ordinaires, un résumé quotidien et un rappel supplémentaire 3 minutes avant.
 - **6 mouvements de dissimulation fluides** :
   - `tailPeek` : Corps caché derrière le bord, remuant la queue.
   - `headPeek` : Corps caché, tête curieuse jetant un coup d'œil.
@@ -142,19 +143,19 @@ Badges dédiés pour les URL de tâches et projets dans les rappels et notes :
 - **Productivité & Notes** : Notion (`notion://`), Slack (`slack://`), Things 3 (`things://`), Obsidian (`obsidian://`), Bear (`bear://`), Linear (`linear://`), Figma (`figma://`).
 - **Applications système Apple** : Apple Mail (`message://`), Notes (`notes://`), Rappels (`x-apple-reminderkit://`).
 - **Destinations Web** : Badges de domaine épurés pour les URL standards (ex. : `github.com`, `docs.google.com`).
-- **Sécurité à 3 niveaux** : Bloque l'exécution de fichiers locaux dangereux et les injections de scripts (`file`, `javascript`, etc.).
+- **Sécurité à 3 niveaux** : Bloque l'exécution de fichiers locaux dangereux et les injections de scripts (`file`, `javascript`, etc.), et affiche une alerte de confirmation avec l'URL complète avant d'ouvrir tout schéma d'application externe non vérifié.
 
 ### 3. Services de cartographie (5 services)
 Ouvrez le lieu d'un événement dans votre service de cartes favori :
-- **Services pris en charge** : Apple Plans, Google Maps, OpenStreetMap, Naver Map, Kakao Map.
+- **Services pris en charge** : Apple Plans, Google Maps, OpenStreetMap (plus Naver Map et Kakao Map en coréen).
 - **Configurable** : Choisissez votre service par défaut dans **Réglages > Général > Service de cartes préféré**.
 
 ---
 
 ## Raccourcis & Barre des menus
 
-- **Contrôles de la barre des menus** : Accès rapide aux Réglages, à l'Actualisation instantanée, à la Recherche de mises à jour et À propos de NudgeLine.
-- **Fenêtre À propos native** : Une fenêtre épurée de 320 pt présentant la version, les nouveautés marquantes et les liens vers le dépôt officiel.
+- **Contrôles de la barre des menus** : Accès rapide aux Réglages, à l'Actualisation instantanée, à la Recherche de mises à jour (avec notes de version GitHub) et À propos de NudgeLine.
+- **Fenêtre À propos native** : Une fenêtre épurée de 320 pt présentant la version, le site officiel, les notes de version GitHub et les liens de support.
 - **Raccourcis macOS (AppIntents)** :
   - `Refresh Schedule` : Actualiser les événements et interroger EventKit.
   - `Toggle Mascot` : Basculer la visibilité de la mascotte sur la chronologie.
@@ -185,7 +186,7 @@ open "build/NudgeLine.app"
 
 ### Exécuter les tests unitaires
 
-Exécutez la suite de tests automatisés (54 tests répartis en 8 suites) couvrant la localisation, l'analyse des rappels, la segmentation des événements et les filtres de sécurité :
+Exécutez la suite de tests automatisés (61 tests répartis en 10 suites) couvrant la localisation, l'analyse des rappels, la segmentation des événements, les bulles d'alerte et les filtres de sécurité :
 
 ```bash
 ./scripts/run_tests.sh

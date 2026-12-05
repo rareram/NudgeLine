@@ -2,7 +2,6 @@
 import Foundation
 
 // MARK: - 1. 스케줄 활성 시간 범위 규격 (Schedule Time Window)
-// 단일 날짜 종일, 야간 윈도우(19:00~익일 07:00), 연말-연초(Cross-Year) 날짜 범위 등 다채로운 스케줄 윈도우를 정의합니다.
 public enum SpecialEventScheduleWindow: Sendable, Equatable {
     /// 특정 월/일 종일 (00:00:00 ~ 23:59:59)
     case allDay(month: Int, day: Int)
@@ -13,7 +12,7 @@ public enum SpecialEventScheduleWindow: Sendable, Equatable {
     /// 상시 비활성화 (개발/테스트/유휴용)
     case disabled
 
-    /// 지정된 기준 시각에 해당 스케줄 윈도우가 열려 있는지 판정합니다.
+    /// 기준 시각의 스케줄 활성 여부 판정
     public func isActive(at date: Date = Date(), calendar: Calendar = Calendar.current) -> Bool {
         switch self {
         case .disabled:
@@ -57,7 +56,6 @@ public enum SpecialEventScheduleWindow: Sendable, Equatable {
 }
 
 // MARK: - 2. 모듈형 특수 이벤트 묶음 규격 (Event Bundle Model)
-// 하나의 특수 이벤트가 복수의 스케줄 윈도우 목록(schedules)을 소유하여, 이벤트 종류별로 활성 일정을 체계적으로 그룹화합니다.
 public struct SpecialEventDefinition: Identifiable, Sendable {
     /// 이벤트 묶음 고유 식별자 (예: "special_event_1")
     public let id: String
@@ -80,14 +78,13 @@ public struct SpecialEventDefinition: Identifiable, Sendable {
         self.customEffectKey = customEffectKey
     }
 
-    /// 보유한 스케줄 윈도우 중 하나라도 현재 활성화되어 있는지 검사합니다.
+    /// 등록된 스케줄 윈도우 중 활성 여부 확인
     public func isActive(at date: Date = Date(), calendar: Calendar = Calendar.current) -> Bool {
         return schedules.contains { $0.isActive(at: date, calendar: calendar) }
     }
 }
 
 // MARK: - 3. 넛지 시리즈 간 공유 이벤트 상태 규격 (NudgeSeries Shared State)
-// NudgeLine(본체)과 NudgeSaver(화면보호기) 등 패밀리 앱 간에 현재 이벤트 및 세션 상태를 동기화하기 위한 표준 스냅샷 규격입니다.
 public struct NudgeSeriesSharedEventState: Codable, Sendable, Equatable {
     /// 현재 활성화된 특수 이벤트 ID (비활성 시 nil)
     public let activeEventId: String?
@@ -120,7 +117,6 @@ public struct NudgeSeriesSharedEventState: Codable, Sendable, Equatable {
 }
 
 // MARK: - 4. 특수 이벤트 총괄 레지스트리 (SpecialEventManager)
-// 이벤트 묶음 목록을 등록 관리하고, 현재 시점의 활성 상태 판정 및 넛지 시리즈 간 IPC 브로드캐스트를 총괄합니다.
 public final class SpecialEventManager: ObservableObject, @unchecked Sendable {
     public static let shared = SpecialEventManager()
 
@@ -131,7 +127,7 @@ public final class SpecialEventManager: ObservableObject, @unchecked Sendable {
 
     /// 등록된 특수 이벤트 묶음 목록
     public var registeredEvents: [SpecialEventDefinition] = [
-        // 특수 이벤트 1: 비밀 판타지 언어 및 황금 룬 배지 묶음 (다중 시즌 윈도우 스케줄)
+        // 시즌별 특수 이벤트 묶음 1
         SpecialEventDefinition(
             id: "special_event_1",
             schedules: [
@@ -146,17 +142,17 @@ public final class SpecialEventManager: ObservableObject, @unchecked Sendable {
 
     private init() {}
 
-    /// 특정 시점에 활성화된 이벤트 묶음 목록을 반환합니다.
+    /// 기준 시각 기준 활성 이벤트 묶음 목록 반환
     public func activeEvents(at date: Date = Date(), calendar: Calendar = Calendar.current) -> [SpecialEventDefinition] {
         return registeredEvents.filter { $0.isActive(at: date, calendar: calendar) }
     }
 
-    /// 현재 시점에 특정 히든 언어 활성화 가능 여부를 판정합니다.
+    /// 기준 시각의 히든 로케일 활성화 여부 판정
     public func isHiddenLanguageUnlocked(at date: Date = Date(), calendar: Calendar = Calendar.current) -> Bool {
         return activeEvents(at: date, calendar: calendar).contains { $0.unlocksHiddenLanguage }
     }
 
-    /// NudgeSaver 등 다른 넛지 시리즈 앱과 공유할 최신 상태 스냅샷을 생성합니다.
+    /// 패밀리 앱 공유용 최신 상태 스냅샷 생성
     public func createSharedSnapshot(
         at date: Date = Date(),
         isSpecialSessionUnlocked: Bool = false,
@@ -177,7 +173,7 @@ public final class SpecialEventManager: ObservableObject, @unchecked Sendable {
         )
     }
 
-    /// App Group 공유 컨테이너에 상태를 기록하고, NudgeSaver 화면보호기 등 다른 프로세스에 상태 변경 알림을 전달합니다.
+    /// App Group 상태 저장 및 Darwin Notification 브로드캐스트
     public func broadcastSharedState(_ snapshot: NudgeSeriesSharedEventState) {
         let defaults = UserDefaults(suiteName: Self.sharedAppGroupSuite) ?? UserDefaults.standard
         if let encoded = try? JSONEncoder().encode(snapshot) {

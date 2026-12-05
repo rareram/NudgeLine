@@ -7,6 +7,8 @@ import Combine
 public final class OverlayPanelState: ObservableObject {
     @Published public var isPetProximityHovered: Bool = false
     @Published public var isOccludedByFullScreen: Bool = false
+    @Published public var isSpeechBubbleActive: Bool = false
+    @Published public var speechBubbleDismissSignal: Int = 0
     public init() {}
 }
 
@@ -184,6 +186,32 @@ extension OverlayPanel {
             if panelState.isPetProximityHovered != isNear {
                 panelState.isPetProximityHovered = isNear
             }
+
+            // 말풍선 영역 마우스 접근 시 소멸 시그널 발송
+            if panelState.isSpeechBubbleActive {
+                let isFlippedDown = !settings.barPosition.isHorizontal && (panelRect.maxY - petScreenPoint.y) < 72.0
+                let bubbleCenter: CGPoint
+                switch settings.barPosition {
+                case .left:
+                    let bx = panelRect.minX + 52.0
+                    let by = isFlippedDown ? (petScreenPoint.y - 68.0) : (petScreenPoint.y + 42.0)
+                    bubbleCenter = CGPoint(x: bx, y: by)
+                case .right:
+                    let bx = panelRect.maxX - 52.0
+                    let by = isFlippedDown ? (petScreenPoint.y - 68.0) : (petScreenPoint.y + 42.0)
+                    bubbleCenter = CGPoint(x: bx, y: by)
+                case .bottom:
+                    let bx = max(panelRect.minX + 52.0, min(panelRect.maxX - 52.0, petScreenPoint.x))
+                    let by = panelRect.minY + 58.0
+                    bubbleCenter = CGPoint(x: bx, y: by)
+                }
+
+                let isNearBubble = abs(mouseLoc.x - bubbleCenter.x) <= 58.0 && abs(mouseLoc.y - bubbleCenter.y) <= 34.0
+                if isNear || isNearBubble {
+                    panelState.isSpeechBubbleActive = false
+                    panelState.speechBubbleDismissSignal += 1
+                }
+            }
         } else {
             if panelState.isPetProximityHovered {
                 panelState.isPetProximityHovered = false
@@ -273,7 +301,7 @@ extension OverlayPanel {
 
         for win in windowList {
             let owner = win[kCGWindowOwnerName as String] as? String ?? ""
-            let pid = win[kCGWindowOwnerPID as String] as? pid_t ?? 0
+            let pid = (win[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value ?? 0
             let layer = win[kCGWindowLayer as String] as? Int ?? 0
             guard pid != currentPid else { continue }
 

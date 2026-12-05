@@ -31,7 +31,7 @@ Es greift das minimalistische Konzept einer Zeitleiste am Bildschirmrand auf und
 
 - **Dezent & Störungsfrei (Zero Interference)**: Eine schmale Leiste von 1–10 px entlang des Bildschirmrandes hält Sie über Ihren Tag auf dem Laufenden, ohne dass Sie ein Kalenderfenster öffnen müssen. Mausklicks und Scrollen außerhalb der Leiste werden direkt an Ihren aktiven Arbeitsbereich (Browser, Code-Editoren) weitergeleitet, sodass Ihr Arbeitsfluss ungestört bleibt.
 - **1-Klick-Produktivitätsbrücke**: Treten Sie Meetings auf 11 Plattformen (Google Meet, Zoom, Teams, FaceTime usw.) mit einem einzigen Klick bei, bereinigen Sie automatisch Sicherheitslinks von Unternehmen (SafeLinks, Google Redirects) und öffnen Sie Aufgaben-URLs (Notion, Slack, Things, Obsidian) mit nativen Badges.
-- **Sanfte sensorische Hinweise**: Ein dezentes Pulsieren der Zeitleiste 5–20 Minuten vor Beginn erinnert Sie unaufdringlich an den nächsten Termin. Kleine animierte Maskottchen (Glückskatze, Weißer Jindo-Hund, Weißer Tiger) verstecken sich spielerisch hinter dem Bildschirmrand, sobald sich der Mauszeiger nähert.
+- **Sanfte sensorische Hinweise**: Erhalten Sie 5–20 Minuten vor Meetings und Erinnerungen eine kurze Comic-Sprechblase Ihres Begleiters (oder ein dezentes Pulsieren von Zeitleiste und Markierung). Blasen verschwinden nach 5 Sekunden oder lösen sich bei Mausnähe sofort in Wolkenpartikel auf. Animierte Maskottchen (Glückskatze, Weißer Jindo-Hund, Weißer Tiger) weichen dem Mauszeiger aus und lassen sich jederzeit pausieren.
 - **100% nativ & Kompromissloser Datenschutz**: Ohne externe Abhängigkeiten in reinem SwiftUI, AppKit und EventKit entwickelt, mit einem Speicherbedarf von unter 25 MB im Ruhezustand. Völlig offline ohne externe Netzwerktelemetrie: Sämtliche Kalender- und Erinnerungsdaten werden ausschließlich im lokalen Arbeitsspeicher Ihres Mac verarbeitet.
 
 <div align="center">
@@ -39,9 +39,9 @@ Es greift das minimalistische Konzept einer Zeitleiste am Bildschirmrand auf und
 </div>
 
 <p align="center">
-  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="167" title="Verstecken (Schwanzwedeln)" alt="Verstecken (Schwanzwedeln)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="167" title="Verstecken (Kopf hervorlugen)" alt="Verstecken (Kopf hervorlugen)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pet_hide_pop.gif" width="130" height="167" title="Verschwinden (Plopp)" alt="Verschwinden (Plopp)" style="margin: 0 18px;" /><br>
+  <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Verstecken (Schwanzwedeln)" alt="Verstecken (Schwanzwedeln)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Verstecken (Kopf hervorlugen)" alt="Verstecken (Kopf hervorlugen)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Verschwinden (Quetschen)" alt="Verschwinden (Quetschen)" style="margin: 0 18px;" /><br>
   <em>Animierte Maskottchen begleiten Ihren Arbeitstag und weichen dem Mauszeiger dezent hinter den Bildschirmrand aus (6 Versteck-Bewegungen unterstützt).</em>
 </p>
 
@@ -106,7 +106,8 @@ Da NudgeLine ein Open-Source-Projekt ist und nicht über den Mac App Store vertr
 - **Übersicht außerhalb der Leiste**: Fasst ganztägige Termine und Ereignisse außerhalb des gewählten Zeitfensters zusammen (z. B. `3 außerhalb des Zeitbereichs (21:00)`).
 
 ### 3. Animierte Maskottchen & Physische Interaktionen
-- **3 integrierte Begleiter**: Glückskatze, Weißer Jindo-Hund und Weißer Tiger (handgezeichnete Pixel-Animationen mit 16 Frames).
+- **3 integrierte Begleiter**: Glückskatze, Weißer Jindo-Hund und Weißer Tiger (3D-Stil-Animationen mit 16 Frames).
+- **Sprechblasen & Vorab-Hinweise**: Wählen Sie **Blase** (Standard) oder **Zeitleiste** (Balken-/Markerpuls) 5–20 Minuten vor Terminen und Erinnerungen. Blasen zeigen eine kurze Meldung samt lokalisiertem Tierlaut (Roarr, Wuff, Miau) für 5 Sekunden und lösen sich bei Mausnähe in Wolkenpartikel auf. Mit **Erweitert** kommen zusätzlich zu Meetings, wichtigen Erinnerungen und Updates alle Termine, regulären Erinnerungen, eine Tagesübersicht sowie ein Zusatzhinweis 3 Minuten vorher hinzu.
 - **6 geschmeidige Versteck-Animationen**:
   - `tailPeek`: Versteckt den Körper hinter dem Rand, Schwanz wedelt.
   - `headPeek`: Versteckt den Körper, Kopf lugt neugierig hervor.
@@ -142,19 +143,19 @@ Eigene Badges für Aufgaben- und Projekt-URLs in Notizen und Erinnerungen:
 - **Produktivität & Notizen**: Notion (`notion://`), Slack (`slack://`), Things 3 (`things://`), Obsidian (`obsidian://`), Bear (`bear://`), Linear (`linear://`), Figma (`figma://`).
 - **Apple-System-Apps**: Apple Mail (`message://`), Apple Notizen (`notes://`), Apple Erinnerungen (`x-apple-reminderkit://`).
 - **Webziele**: Aufgeräumte Hostnamen-Badges für Standard-Web-URLs (z. B. `github.com`, `docs.google.com`).
-- **3-stufiger Sicherheitsfilter**: Blockiert riskante lokale Dateiausführungen und Skriptinjektionen (`file`, `javascript` usw.).
+- **3-stufiger Sicherheitsfilter**: Blockiert riskante lokale Dateiausführungen und Skriptinjektionen (`file`, `javascript` usw.) und zeigt vor dem Öffnen nicht verifizierter externer App-Schemata einen Bestätigungsdialog mit der vollständigen URL.
 
 ### 3. Kartendienste (5 Dienste)
 Öffnen Sie Veranstaltungsorte in Ihrem bevorzugten Kartendienst:
-- **Unterstützte Dienste**: Apple Karten, Google Maps, OpenStreetMap, Naver Map, Kakao Map.
+- **Unterstützte Dienste**: Apple Karten, Google Maps, OpenStreetMap (plus Naver Map und Kakao Map auf Koreanisch).
 - **Einstellbar**: Legen Sie Ihren Standarddienst fest unter **Einstellungen > Allgemein > Bevorzugter Kartendienst**.
 
 ---
 
 ## Kurzbefehle & Menüleiste
 
-- **Menüleisten-Steuerung**: Schnellzugriff auf Einstellungen, Sofortige Aktualisierung, Update-Prüfung und Über NudgeLine.
-- **Natives Info-Fenster**: Kompaktes 320-pt-Fenster mit Versionsangaben, Release-Höhepunkten und offiziellen Repository-Links.
+- **Menüleisten-Steuerung**: Schnellzugriff auf Einstellungen, Sofortige Aktualisierung, Update-Prüfung (mit GitHub-Versionshinweisen) und Über NudgeLine.
+- **Natives Info-Fenster**: Kompaktes 320-pt-Fenster mit Versionsangaben, offizieller Website, GitHub-Versionshinweisen und Feedback-Links.
 - **macOS-Kurzbefehle (AppIntents)**:
   - `Refresh Schedule`: Zeitplan aus EventKit neu abfragen und aktualisieren.
   - `Toggle Mascot`: Sichtbarkeit des Maskottchens auf der Zeitleiste umschalten.
@@ -185,7 +186,7 @@ open "build/NudgeLine.app"
 
 ### Automatische Tests ausführen
 
-Führen Sie die gesamte Testsuite aus (54 Tests in 8 Suiten), welche Lokalisierung, Erinnerungs-Parsing, Termin-Segmentierung und Sicherheitsfilter prüft:
+Führen Sie die gesamte Testsuite aus (61 Tests in 10 Suiten), welche Lokalisierung, Erinnerungs-Parsing, Termin-Segmentierung, Sprechblasen-Auswertung und Sicherheitsfilter prüft:
 
 ```bash
 ./scripts/run_tests.sh

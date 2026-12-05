@@ -113,38 +113,113 @@ struct AppearanceTab: View {
                         Toggle(L10n.tr(.indicatorRimLabel, lang: settings.language), isOn: $settings.enableIndicatorRim)
                         Toggle(L10n.tr(.indicatorGlowLabel, lang: settings.language), isOn: $settings.enableIndicatorGlow)
                     }
+
+                    // 펫 일시 숨김 (스누즈)
+                    LabeledContent(L10n.tr(.petSnoozeLabel, lang: settings.language)) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 8) {
+                                Toggle("", isOn: $settings.enablePetSnooze)
+                                    .labelsHidden()
+                                    .toggleStyle(.switch)
+
+                                Picker("", selection: $settings.petSnoozeDurationMinutes) {
+                                    Text(L10n.tr(.minutesDuration(5), lang: settings.language)).tag(5)
+                                    Text(L10n.tr(.minutesDuration(10), lang: settings.language)).tag(10)
+                                    Text(L10n.tr(.minutesDuration(15), lang: settings.language)).tag(15)
+                                    Text(L10n.tr(.minutesDuration(30), lang: settings.language)).tag(30)
+                                    Text(L10n.tr(.hoursDuration(1), lang: settings.language)).tag(60)
+                                }
+                                .labelsHidden()
+                                .pickerStyle(.menu)
+                                .fixedSize()
+                                .disabled(!settings.enablePetSnooze)
+
+                                Spacer()
+                            }
+
+                            if settings.enablePetSnooze {
+                                Text(L10n.tr(.petSnoozeDescription, lang: settings.language))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .disabled(!settings.isPetEnabled)
                 }
 
                 Divider().opacity(0.4).padding(.vertical, 4)
 
                 // 3. Event Alert Effects (일정 알림 효과)
                 Section(header: Text(L10n.tr(.eventTriggerEffectSection, lang: settings.language)).fontWeight(.semibold)) {
-                    // 3-1. 일정 시작 전 알림 (은은한 바 펄스 넛지)
+                    // 3-1. 일정 시작 전 알림
                     LabeledContent(L10n.tr(.preEventAlertLabel, lang: settings.language)) {
-                        HStack(spacing: 8) {
-                            Toggle("", isOn: $settings.enablePreEventAlert)
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 6) {
+                                Toggle("", isOn: $settings.enablePreEventAlert)
+                                    .labelsHidden()
+                                    .toggleStyle(.switch)
+
+                                Picker("", selection: $settings.preEventAlertStyle) {
+                                    ForEach(PreEventAlertStyle.allCases) { style in
+                                        Text(style.title(lang: settings.language)).tag(style)
+                                    }
+                                }
                                 .labelsHidden()
-                                .toggleStyle(.switch)
+                                .pickerStyle(.menu)
+                                .fixedSize()
+                                .disabled(!settings.enablePreEventAlert)
 
-                            Picker("", selection: $settings.preEventAlertMinutes) {
-                                Text(L10n.tr(.minutesPrior(5), lang: settings.language)).tag(5)
-                                Text(L10n.tr(.minutesPrior(10), lang: settings.language)).tag(10)
-                                Text(L10n.tr(.minutesPrior(15), lang: settings.language)).tag(15)
-                                Text(L10n.tr(.minutesPrior(20), lang: settings.language)).tag(20)
+                                Picker("", selection: $settings.preEventAlertMinutes) {
+                                    Text(L10n.tr(.minutesPrior(5), lang: settings.language)).tag(5)
+                                    Text(L10n.tr(.minutesPrior(10), lang: settings.language)).tag(10)
+                                    Text(L10n.tr(.minutesPrior(15), lang: settings.language)).tag(15)
+                                    Text(L10n.tr(.minutesPrior(20), lang: settings.language)).tag(20)
+                                }
+                                .labelsHidden()
+                                .pickerStyle(.menu)
+                                .fixedSize()
+                                .disabled(!settings.enablePreEventAlert)
+
+                                Button {
+                                    if settings.preEventAlertStyle == .speechBubble {
+                                        NotificationCenter.default.post(name: .previewPetSpeechBubble, object: nil)
+                                    } else {
+                                        NotificationCenter.default.post(name: .previewPreEventAlert, object: nil)
+                                    }
+                                } label: {
+                                    Image(systemName: "play.fill")
+                                        .font(.system(size: 10, weight: .semibold))
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+                                .help(L10n.tr(.previewLabel, lang: settings.language))
+                                .accessibilityLabel(L10n.tr(.previewLabel, lang: settings.language))
+                                .disabled(!settings.enablePreEventAlert || (settings.preEventAlertStyle == .speechBubble && !settings.isPetEnabled))
+
+                                Spacer()
                             }
-                            .labelsHidden()
-                            .pickerStyle(.menu)
-                            .fixedSize()
+
+                            // 상세 알림 옵션 (기본/상세 전환)
+                            HStack(spacing: 12) {
+                                Toggle(
+                                    L10n.tr(.preEventAlertDetailedLabel, lang: settings.language),
+                                    isOn: Binding(
+                                        get: { settings.preEventAlertLevel == .detailed },
+                                        set: { settings.preEventAlertLevel = $0 ? .detailed : .basic }
+                                    )
+                                )
+                                .toggleStyle(.checkbox)
+                                .help(L10n.tr(.preEventAlertDetailedHelp, lang: settings.language))
+
+                                Spacer()
+                            }
                             .disabled(!settings.enablePreEventAlert)
 
-                            Button(L10n.tr(.previewLabel, lang: settings.language)) {
-                                NotificationCenter.default.post(name: .previewPreEventAlert, object: nil)
+                            if settings.enablePreEventAlert && settings.preEventAlertStyle == .speechBubble && !settings.isPetEnabled {
+                                Text(L10n.tr(.speechBubbleRequiresPetNotice, lang: settings.language))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
                             }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                            .disabled(!settings.enablePreEventAlert)
-
-                            Spacer()
                         }
                     }
 
@@ -165,11 +240,16 @@ struct AppearanceTab: View {
                             .fixedSize()
                             .disabled(!settings.enableEventTriggerEffect)
 
-                            Button(L10n.tr(.previewLabel, lang: settings.language)) {
+                            Button {
                                 NotificationCenter.default.post(name: .previewEventContactEffect, object: nil)
+                            } label: {
+                                Image(systemName: "play.fill")
+                                    .font(.system(size: 10, weight: .semibold))
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
+                            .help(L10n.tr(.previewLabel, lang: settings.language))
+                            .accessibilityLabel(L10n.tr(.previewLabel, lang: settings.language))
                             .disabled(!settings.enableEventTriggerEffect)
 
                             Spacer()
@@ -229,37 +309,6 @@ struct AppearanceTab: View {
                     }
                     .disabled(!settings.isPetEnabled)
 
-                    LabeledContent(L10n.tr(.petSnoozeLabel, lang: settings.language)) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(spacing: 8) {
-                                Toggle("", isOn: $settings.enablePetSnooze)
-                                    .labelsHidden()
-                                    .toggleStyle(.switch)
-
-                                Picker("", selection: $settings.petSnoozeDurationMinutes) {
-                                    Text(L10n.tr(.minutesDuration(5), lang: settings.language)).tag(5)
-                                    Text(L10n.tr(.minutesDuration(10), lang: settings.language)).tag(10)
-                                    Text(L10n.tr(.minutesDuration(15), lang: settings.language)).tag(15)
-                                    Text(L10n.tr(.minutesDuration(30), lang: settings.language)).tag(30)
-                                    Text(L10n.tr(.hoursDuration(1), lang: settings.language)).tag(60)
-                                }
-                                .labelsHidden()
-                                .pickerStyle(.menu)
-                                .fixedSize()
-                                .disabled(!settings.enablePetSnooze)
-
-                                Spacer()
-                            }
-
-                            if settings.enablePetSnooze {
-                                Text(L10n.tr(.petSnoozeDescription, lang: settings.language))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .disabled(!settings.isPetEnabled)
-
                     // Custom Pet Management & List
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
@@ -311,6 +360,18 @@ struct AppearanceTab: View {
             .padding(.vertical, 8)
             .sheet(isPresented: $isShowingCustomPetEditor) {
                 CustomPetEditorSheet(settings: settings)
+            }
+            .onChange(of: settings.enablePreEventAlert) { _, _ in
+                SettingsWindowController.shared.resizeWindow()
+            }
+            .onChange(of: settings.preEventAlertStyle) { _, _ in
+                SettingsWindowController.shared.resizeWindow()
+            }
+            .onChange(of: settings.isPetEnabled) { _, _ in
+                SettingsWindowController.shared.resizeWindow()
+            }
+            .onChange(of: settings.enablePetSnooze) { _, _ in
+                SettingsWindowController.shared.resizeWindow()
             }
         }
     }

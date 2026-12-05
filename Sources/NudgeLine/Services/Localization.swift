@@ -263,6 +263,23 @@ public struct L10n {
         // 일정 알림 효과
         case eventTriggerEffectSection
         case preEventAlertLabel
+        case preEventAlertStyleTimeline
+        case preEventAlertStyleBubble
+        case preEventAlertLevelLabel
+        case preEventAlertLevelBasic
+        case preEventAlertLevelDetailed
+        case preEventAlertDetailedLabel
+        case preEventAlertDetailedHelp
+        case speechBubbleRequiresPetNotice
+        case bubbleMeetingIn(Int)
+        case bubbleEventIn(Int)
+        case bubbleReminderIn(Int)
+        case bubbleTodayCount(Int)
+        case bubbleGoodMorning
+        case bubbleNewUpdate
+        case petSoundTiger
+        case petSoundDog
+        case petSoundCat
         case minutesPrior(Int)
         case eventContactEffectLabel
         case hourlyAlertLabel
@@ -316,6 +333,9 @@ public struct L10n {
         case overlappingEvents(Int)
         case joinMeeting(String)
         case unverifiedMeetingLink
+        case unverifiedExternalLinkAlertTitle
+        case unverifiedExternalLinkAlertMessage(String)
+        case openLinkButton
         case eventStatusCanceled
         case eventStatusDeclined
         case declinedMeeting
@@ -506,6 +526,23 @@ extension L10n.Key {
 
         case .eventTriggerEffectSection: return "일정 알림 효과"
         case .preEventAlertLabel: return "일정 시작 전 알림:"
+        case .preEventAlertStyleTimeline: return "타임라인"
+        case .preEventAlertStyleBubble: return "말풍선"
+        case .preEventAlertLevelLabel: return "알림 레벨:"
+        case .preEventAlertLevelBasic: return "기본"
+        case .preEventAlertLevelDetailed: return "상세"
+        case .preEventAlertDetailedLabel: return "상세 알림"
+        case .preEventAlertDetailedHelp: return "모든 일정, 일반 미리알림, 당일 브리핑 및 시작 3분 전 추가 알림을 포함합니다."
+        case .speechBubbleRequiresPetNotice: return "말풍선 알림은 대롱대롱 펫이 켜져 있을 때 표시됩니다."
+        case .bubbleMeetingIn(let min): return "\(min)분 후 미팅"
+        case .bubbleEventIn(let min): return "\(min)분 후 일정"
+        case .bubbleReminderIn(let min): return "\(min)분 후 할 일"
+        case .bubbleTodayCount(let count): return "오늘 \(count)건"
+        case .bubbleGoodMorning: return "좋은 아침"
+        case .bubbleNewUpdate: return "새 버전"
+        case .petSoundTiger: return "어흥"
+        case .petSoundDog: return "멍"
+        case .petSoundCat: return "야옹"
         case .minutesPrior(let min): return "\(min)분 전"
         case .eventContactEffectLabel: return "일정 시작 효과:"
         case .hourlyAlertLabel: return "정각 알림"
@@ -556,6 +593,9 @@ extension L10n.Key {
         case .overlappingEvents(let count): return "일정 \(count)개 겹침"
         case .joinMeeting(let p): return "\(p) 바로 참여"
         case .unverifiedMeetingLink: return "링크 확인 필요"
+        case .unverifiedExternalLinkAlertTitle: return "외부 앱 링크 열기"
+        case .unverifiedExternalLinkAlertMessage(let url): return "확인되지 않은 외부 앱 링크입니다. 신뢰할 수 있는 출처인 경우에만 여세요.\n\n\(url)"
+        case .openLinkButton: return "열기"
         case .eventStatusCanceled: return "취소됨"
         case .eventStatusDeclined: return "참석 거절됨"
         case .declinedMeeting: return "참석 거절된 회의"
@@ -734,7 +774,24 @@ extension L10n.Key {
 
         case .eventTriggerEffectSection: return "Event Alert Effects"
         case .preEventAlertLabel: return "Pre-event Alert:"
-        case .minutesPrior(let min): return "\(min) min prior"
+        case .preEventAlertStyleTimeline: return "Timeline"
+        case .preEventAlertStyleBubble: return "Bubble"
+        case .preEventAlertLevelLabel: return "Alert Level:"
+        case .preEventAlertLevelBasic: return "Basic"
+        case .preEventAlertLevelDetailed: return "Detailed"
+        case .preEventAlertDetailedLabel: return "Detailed Alerts"
+        case .preEventAlertDetailedHelp: return "Includes all events, regular reminders, daily briefing, and an extra 3-minute alert."
+        case .speechBubbleRequiresPetNotice: return "Speech bubbles appear while the pet companion is enabled."
+        case .bubbleMeetingIn(let min): return "Meeting in \(min)m"
+        case .bubbleEventIn(let min): return "Event in \(min)m"
+        case .bubbleReminderIn(let min): return "Task in \(min)m"
+        case .bubbleTodayCount(let count): return "\(count) today"
+        case .bubbleGoodMorning: return "Good morning"
+        case .bubbleNewUpdate: return "New update"
+        case .petSoundTiger: return "Roar"
+        case .petSoundDog: return "Woof"
+        case .petSoundCat: return "Meow"
+        case .minutesPrior(let min): return "\(min) min"
         case .eventContactEffectLabel: return "Event Start Effect:"
         case .hourlyAlertLabel: return "On the Hour"
         case .effectThunder: return "Neon Thunder"
@@ -784,6 +841,9 @@ extension L10n.Key {
         case .overlappingEvents(let count): return "\(count) Overlapping Events"
         case .joinMeeting(let p): return "Join \(p)"
         case .unverifiedMeetingLink: return "Verify Link"
+        case .unverifiedExternalLinkAlertTitle: return "Open External App Link"
+        case .unverifiedExternalLinkAlertMessage(let url): return "This link uses an unverified external app scheme. Open it only if you trust the source.\n\n\(url)"
+        case .openLinkButton: return "Open"
         case .eventStatusCanceled: return "Canceled"
         case .eventStatusDeclined: return "Declined"
         case .declinedMeeting: return "Declined Meeting"
