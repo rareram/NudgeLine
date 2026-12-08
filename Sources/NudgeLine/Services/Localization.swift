@@ -732,7 +732,7 @@ extension L10n.Key {
         case .manageAccountsButton: return "Accounts…"
         case .openCalendarApp: return "Open Calendar"
         case .miniCalendarToday: return "Today"
-        case .miniCalendarIncludeCompleted: return "Include completed"
+        case .miniCalendarIncludeCompleted: return "Show completed reminders"
         case .miniCalendarIncludeCompletedHelp: return "Show completed reminders in the calendar and timeline preview."
         case .resetDefault: return "Default"
 

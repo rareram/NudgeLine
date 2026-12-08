@@ -109,7 +109,7 @@ extension L10n.Key {
         case .manageAccountsButton: return "Учетные записи календаря…"
         case .openCalendarApp: return "Открыть Календарь"
         case .miniCalendarToday: return "Сегодня"
-        case .miniCalendarIncludeCompleted: return "С завершёнными"
+        case .miniCalendarIncludeCompleted: return "Завершённые напоминания"
         case .miniCalendarIncludeCompletedHelp: return "Показывать завершённые напоминания в календаре и предпросмотре."
         case .resetDefault: return "Сбросить по умолчанию"
 
@@ -378,7 +378,7 @@ extension L10n.Key {
         case .manageAccountsButton: return "Beheer agenda-accounts…"
         case .openCalendarApp: return "Open Agenda"
         case .miniCalendarToday: return "Vandaag"
-        case .miniCalendarIncludeCompleted: return "Voltooide tonen"
+        case .miniCalendarIncludeCompleted: return "Voltooide herinneringen"
         case .miniCalendarIncludeCompletedHelp: return "Toon ook voltooide herinneringen in de kalender en tijdlijn."
         case .resetDefault: return "Herstel standaardwaarden"
 
@@ -647,7 +647,7 @@ extension L10n.Key {
         case .manageAccountsButton: return "Comptes Internet…"
         case .openCalendarApp: return "Ouvrir Calendrier"
         case .miniCalendarToday: return "Aujourd'hui"
-        case .miniCalendarIncludeCompleted: return "Inclure terminés"
+        case .miniCalendarIncludeCompleted: return "Afficher les rappels terminés"
         case .miniCalendarIncludeCompletedHelp: return "Afficher aussi les rappels terminés dans le calendrier et l'aperçu."
         case .resetDefault: return "Rétablir par défaut"
 
@@ -916,7 +916,7 @@ extension L10n.Key {
         case .manageAccountsButton: return "Internetaccounts…"
         case .openCalendarApp: return "Kalender öffnen"
         case .miniCalendarToday: return "Heute"
-        case .miniCalendarIncludeCompleted: return "Erledigte zeigen"
+        case .miniCalendarIncludeCompleted: return "Erledigte Erinnerungen"
         case .miniCalendarIncludeCompletedHelp: return "Erledigte Erinnerungen ebenfalls im Kalender und in der Vorschau anzeigen."
         case .resetDefault: return "Auf Standard zurücksetzen"
 
@@ -1185,7 +1185,7 @@ extension L10n.Key {
         case .manageAccountsButton: return "Cuentas de Internet…"
         case .openCalendarApp: return "Abrir Calendario"
         case .miniCalendarToday: return "Hoy"
-        case .miniCalendarIncludeCompleted: return "Incluir completados"
+        case .miniCalendarIncludeCompleted: return "Mostrar recordatorios completados"
         case .miniCalendarIncludeCompletedHelp: return "Muestra también los recordatorios completados en el calendario y la vista previa."
         case .resetDefault: return "Restablecer por defecto"
 

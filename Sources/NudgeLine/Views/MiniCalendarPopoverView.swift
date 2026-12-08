@@ -225,6 +225,8 @@ public struct MiniCalendarPopoverView: View {
             Text(L10n.tr(.miniCalendarIncludeCompleted, lang: settings.language))
                 .font(.system(size: 10.5))
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
         .toggleStyle(.checkbox)
         .controlSize(.small)

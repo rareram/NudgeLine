@@ -253,6 +253,7 @@ public enum PetSpeechBubbleEvaluator {
         let code = language.resolvedCode
         let formatter = DateFormatter()
         formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
         formatter.locale = Locale(identifier: code == "sindarin" ? "en" : code)
 
         switch code {
