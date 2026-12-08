@@ -202,6 +202,107 @@ extension CalendarService {
             }
         }
     }
+
+    // 오늘 실시간 배열과 격리된 특정 날짜 일정 On-demand 조회
+    public func fetchEvents(
+        on targetDate: Date,
+        settings: AppSettings = .shared,
+        completion: @escaping ([CalendarEvent]) -> Void
+    ) {
+        guard isAuthorized() else {
+            DispatchQueue.main.async { completion([]) }
+            return
+        }
+
+        let visibilitySnapshot = settings.calendarVisibility
+        let showDeclined = settings.showDeclinedEvents
+
+        eventStoreQueue.async { [weak self] in
+            guard let self = self else { return }
+            let calendar = Calendar.current
+            let startOfDay = calendar.startOfDay(for: targetDate)
+            guard let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay) else {
+                DispatchQueue.main.async { completion([]) }
+                return
+            }
+
+            let activeCalendars = self.eventStore.calendars(for: .event).filter { cal in
+                visibilitySnapshot[cal.calendarIdentifier] ?? true
+            }
+            guard !activeCalendars.isEmpty else {
+                DispatchQueue.main.async { completion([]) }
+                return
+            }
+
+            let predicate = self.eventStore.predicateForEvents(withStart: startOfDay, end: endOfDay, calendars: activeCalendars)
+            let rawEvents = self.eventStore.events(matching: predicate)
+
+            let filtered = rawEvents.compactMap { ekEvent -> CalendarEvent? in
+                let event = CalendarEvent(from: ekEvent)
+                if !showDeclined && event.isCanceledOrDeclined {
+                    return nil
+                }
+                return event
+            }.sorted { $0.startDate < $1.startDate }
+
+            DispatchQueue.main.async {
+                completion(filtered)
+            }
+        }
+    }
+
+    // 미니 달력 표시 구간(전후 주 포함) 내 활성 일정이 존재하는 날짜 키(yyyy-MM-dd) 집합 조회
+    public func fetchBusyDayKeys(
+        in rangeStart: Date,
+        end rangeEnd: Date,
+        settings: AppSettings = .shared,
+        completion: @escaping (Set<String>) -> Void
+    ) {
+        guard isAuthorized() else {
+            DispatchQueue.main.async { completion([]) }
+            return
+        }
+
+        let visibilitySnapshot = settings.calendarVisibility
+        let showDeclined = settings.showDeclinedEvents
+
+        eventStoreQueue.async { [weak self] in
+            guard let self = self else { return }
+            let calendar = Calendar.current
+            let activeCalendars = self.eventStore.calendars(for: .event).filter { cal in
+                visibilitySnapshot[cal.calendarIdentifier] ?? true
+            }
+            guard !activeCalendars.isEmpty else {
+                DispatchQueue.main.async { completion([]) }
+                return
+            }
+
+            let predicate = self.eventStore.predicateForEvents(withStart: rangeStart, end: rangeEnd, calendars: activeCalendars)
+            let rawEvents = self.eventStore.events(matching: predicate)
+
+            var keys = Set<String>()
+            for ekEvent in rawEvents {
+                let event = CalendarEvent(from: ekEvent)
+                if !showDeclined && event.isCanceledOrDeclined { continue }
+
+                // 다일·종일 일정이 걸친 날짜를 빠짐없이 표시하기 위해 시작일~종료일 순회
+                let clampedStart = max(rangeStart, calendar.startOfDay(for: event.startDate))
+                let effectiveEnd = event.endDate > event.startDate ? event.endDate.addingTimeInterval(-1) : event.startDate
+                let clampedEnd = min(rangeEnd.addingTimeInterval(-1), calendar.startOfDay(for: effectiveEnd))
+
+                var cursor = clampedStart
+                while cursor <= clampedEnd {
+                    keys.insert(TimelineDatePreviewStore.dayKey(for: cursor, calendar: calendar))
+                    guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+                    cursor = next
+                }
+            }
+
+            DispatchQueue.main.async {
+                completion(keys)
+            }
+        }
+    }
 }
 
 // MARK: - 5. 시스템 알림 및 백그라운드 동기화 옵저버 (Combine Observers)

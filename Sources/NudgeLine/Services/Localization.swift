@@ -211,6 +211,9 @@ public struct L10n {
         case todayRemindersOnlyNotice(String, Int)
         case manageAccountsButton
         case openCalendarApp
+        case miniCalendarToday
+        case miniCalendarIncludeCompleted
+        case miniCalendarIncludeCompletedHelp
         case resetDefault
 
         // 업무 시간 및 타임라인 범위
@@ -477,6 +480,9 @@ extension L10n.Key {
             return others == 0 ? "오늘 할 일: \(title)" : "오늘 할 일: \(title) 외 \(others)건"
         case .manageAccountsButton: return "시스템 계정 관리…"
         case .openCalendarApp: return "캘린더 앱 열기"
+        case .miniCalendarToday: return "오늘"
+        case .miniCalendarIncludeCompleted: return "완료된 미리알림 포함"
+        case .miniCalendarIncludeCompletedHelp: return "달력과 타임라인 프리뷰에 이미 완료한 미리알림도 함께 표시합니다."
         case .resetDefault: return "기본값"
 
         case .mode24Hours: return "24시간 전체 타임라인 (00:00 ~ 24:00)"
@@ -725,6 +731,9 @@ extension L10n.Key {
             return others == 0 ? "Today's Task: \(title)" : "Today's Tasks: \(title) +\(others)"
         case .manageAccountsButton: return "Accounts…"
         case .openCalendarApp: return "Open Calendar"
+        case .miniCalendarToday: return "Today"
+        case .miniCalendarIncludeCompleted: return "Include completed"
+        case .miniCalendarIncludeCompletedHelp: return "Show completed reminders in the calendar and timeline preview."
         case .resetDefault: return "Default"
 
         case .mode24Hours: return "Full 24-Hour Timeline (00:00 - 24:00)"

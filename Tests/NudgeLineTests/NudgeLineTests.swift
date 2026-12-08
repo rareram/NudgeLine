@@ -736,6 +736,23 @@ struct VersionComparisonTests {
         """
         #expect(UpdateService.localizedReleaseNotes(legacyNotes, isKorean: true) == "• 한글 변경 사항")
         #expect(UpdateService.localizedReleaseNotes(legacyNotes, isKorean: false) == "• English changes")
+
+        // 중복 커밋 제목이나 H2 헤더가 섞여도 첫 번째 대상 섹션만 깔끔하게 추출
+        let duplicatedNotes = """
+        feat: sample release
+
+        ## What's New
+        - First English item
+
+        ## 주요 변경 사항
+        - 첫 번째 한글 항목
+        feat: sample release
+
+        ## What's New
+        - First English item
+        """
+        #expect(UpdateService.localizedReleaseNotes(duplicatedNotes, isKorean: true) == "- 첫 번째 한글 항목")
+        #expect(UpdateService.localizedReleaseNotes(duplicatedNotes, isKorean: false) == "- First English item")
     }
 }
 
@@ -1717,6 +1734,142 @@ struct PetSpeechBubbleTests {
             #expect(!L10n.tr(.petSoundTiger, lang: lang).isEmpty)
             #expect(!L10n.tr(.petSoundDog, lang: lang).isEmpty)
             #expect(!L10n.tr(.petSoundCat, lang: lang).isEmpty)
+            #expect(!L10n.tr(.miniCalendarToday, lang: lang).isEmpty)
+            #expect(!L10n.tr(.miniCalendarIncludeCompleted, lang: lang).isEmpty)
+            #expect(!L10n.tr(.miniCalendarIncludeCompletedHelp, lang: lang).isEmpty)
         }
+    }
+}
+
+@Suite("Timeline Date Preview & Mini Calendar Tests")
+struct TimelineDatePreviewTests {
+    @Test("달력 6주(42일) 그리드 및 yyyy-MM-dd 날짜 키 정합성 검증")
+    func testMonthGridAndDayKeyGeneration() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.firstWeekday = 1 // 일요일 시작
+        calendar.timeZone = TimeZone(secondsFromGMT: 9 * 3600)!
+
+        let target = calendar.date(from: DateComponents(year: 2026, month: 12, day: 8, hour: 9))!
+        #expect(TimelineDatePreviewStore.dayKey(for: target, calendar: calendar) == "2026-12-08")
+
+        let grid = TimelineDatePreviewStore.monthGridDates(for: target, calendar: calendar)
+        #expect(grid.count == 42)
+        // 2026-12-01은 화요일이므로 일요일 시작 기준 앞 2칸(11/29, 11/30) 포함
+        #expect(TimelineDatePreviewStore.dayKey(for: grid[0], calendar: calendar) == "2026-11-29")
+        #expect(TimelineDatePreviewStore.dayKey(for: grid[2], calendar: calendar) == "2026-12-01")
+    }
+
+    @Test("프리뷰 상태 머신: 오늘 선택 즉시 해제, 달력 열림 중 유지, 닫힘·호버 이탈 후 자동 복귀 검증")
+    func testDatePreviewRevertTimerStateMachine() async throws {
+        let store = TimelineDatePreviewStore(revertDelaySeconds: 0.08, useLiveServices: false)
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
+
+        // 1. 오늘 날짜 선택 시 프리뷰 미진입
+        store.selectDate(Date())
+        #expect(store.previewDate == nil)
+        #expect(store.isPreviewingDate == false)
+
+        // 2. 달력이 열린 상태에서 다른 날짜 선택 시 복귀 카운트다운 미가동
+        store.setCalendarPopoverOpen(true)
+        store.selectDate(tomorrow)
+        #expect(store.isPreviewingDate == true)
+        #expect(store.isRevertCountdownActive == false)
+
+        try await Task.sleep(nanoseconds: 140_000_000)
+        #expect(store.isPreviewingDate == true)
+
+        // 3. 달력이 닫혀도 엣지 바 호버 중이면 복귀 일시정지
+        store.setBarHovered(true)
+        store.setCalendarPopoverOpen(false)
+        #expect(store.isRevertCountdownActive == false)
+
+        try await Task.sleep(nanoseconds: 140_000_000)
+        #expect(store.isPreviewingDate == true)
+
+        // 4. 호버 이탈 시 카운트다운 시작 후 자동 복귀 (완료 항목 포함 옵션도 기본 OFF로 초기화)
+        store.setIncludeCompletedReminders(true, displayedMonth: tomorrow)
+        #expect(store.includeCompletedReminders == true)
+        store.setBarHovered(false)
+        #expect(store.isRevertCountdownActive == true)
+
+        try await Task.sleep(nanoseconds: 160_000_000)
+        #expect(store.previewDate == nil)
+        #expect(store.isPreviewingDate == false)
+        #expect(store.isRevertCountdownActive == false)
+        #expect(store.includeCompletedReminders == false)
+    }
+
+    @Test("말풍선 우선순위(흰색 알림 > 노란색 날짜 프리뷰) 및 펫 OFF·숨김 정책 검증")
+    func testPreviewBubblePriorityAndPetVisibilityPolicy() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 9 * 3600)!
+        let previewDate = calendar.date(from: DateComponents(year: 2026, month: 12, day: 10))!
+
+        let whiteAlert = PetSpeechBubbleEvaluator.makeMessage(
+            kind: .meeting(minutes: 5),
+            petType: .whiteTiger,
+            language: .ko,
+            triggerKey: "alert_1"
+        )
+
+        // 1. 흰색 알림 말풍선이 노란색 프리뷰 말풍선보다 우선
+        let prioritized = PetSpeechBubbleEvaluator.resolveDisplayedBubble(
+            alertBubble: whiteAlert,
+            previewDate: previewDate,
+            petType: .whiteTiger,
+            isPetEnabled: true,
+            isPetHiddenByHover: false,
+            language: .ko,
+            calendar: calendar
+        )
+        #expect(prioritized?.tone == .alert)
+        #expect(prioritized?.primaryText == "5분 후 미팅")
+
+        // 2. 평소 프리뷰 중에는 노란색 말풍선 + 펫 의성어 노출
+        let yellowWithPet = PetSpeechBubbleEvaluator.resolveDisplayedBubble(
+            alertBubble: nil,
+            previewDate: previewDate,
+            petType: .calicoCat,
+            isPetEnabled: true,
+            isPetHiddenByHover: false,
+            language: .ko,
+            calendar: calendar
+        )
+        #expect(yellowWithPet?.tone == .datePreview)
+        #expect(yellowWithPet?.primaryText == "12/10 (목)")
+        #expect(yellowWithPet?.soundText == "야옹")
+
+        // 3. 마우스 근접으로 펫 숨김 시 노란 말풍선도 함께 숨김
+        let hiddenWhileHovered = PetSpeechBubbleEvaluator.resolveDisplayedBubble(
+            alertBubble: nil,
+            previewDate: previewDate,
+            petType: .calicoCat,
+            isPetEnabled: true,
+            isPetHiddenByHover: true,
+            language: .ko,
+            calendar: calendar
+        )
+        #expect(hiddenWhileHovered == nil)
+
+        // 4. 펫 OFF 설정 시 의성어 없는 노란색 날짜 말풍선만 단독 노출
+        let standalonePetOff = PetSpeechBubbleEvaluator.resolveDisplayedBubble(
+            alertBubble: nil,
+            previewDate: previewDate,
+            petType: .calicoCat,
+            isPetEnabled: false,
+            isPetHiddenByHover: true,
+            language: .ko,
+            calendar: calendar
+        )
+        #expect(standalonePetOff?.tone == .datePreview)
+        #expect(standalonePetOff?.primaryText == "12/10 (목)")
+        #expect(standalonePetOff?.soundText == nil)
+    }
+
+    @Test("야간 표시 범위 밖 임시 프리뷰 고정 앵커 좌표 검증")
+    func testPreviewFallbackAnchorOffset() {
+        #expect(OverlayPanel.previewFallbackAnchorOffset(isHorizontal: false, totalLength: 1000) == 140)
+        #expect(OverlayPanel.previewFallbackAnchorOffset(isHorizontal: false, totalLength: 400) == 100)
+        #expect(OverlayPanel.previewFallbackAnchorOffset(isHorizontal: true, totalLength: 1200) == 600)
     }
 }

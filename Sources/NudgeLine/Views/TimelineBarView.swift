@@ -16,6 +16,7 @@ public struct TimelineBarView: View {
     @ObservedObject var reminderService: ReminderService
     @ObservedObject var panelState: OverlayPanelState
     @ObservedObject private var updateService = UpdateService.shared
+    @ObservedObject private var previewStore = TimelineDatePreviewStore.shared
 
     @State private var currentTime = Date()
     @State private var cachedSegments: [TimelineSegment] = []
@@ -63,19 +64,43 @@ public struct TimelineBarView: View {
         self.panelState = panelState
     }
 
+    private var isPreviewingDate: Bool {
+        previewStore.isPreviewingDate
+    }
+
+    private var displayedDate: Date {
+        previewStore.previewDate ?? currentTime
+    }
+
+    private var displayedEvents: [CalendarEvent] {
+        isPreviewingDate ? previewStore.previewEvents : calendarService.events
+    }
+
+    private var displayedTimedReminders: [ReminderItem] {
+        isPreviewingDate ? previewStore.previewTimedReminders : reminderService.timedReminders
+    }
+
+    private var displayedAllDayReminders: [ReminderItem] {
+        isPreviewingDate ? previewStore.previewAllDayReminders : reminderService.allDayReminders
+    }
+
     public var body: some View {
         GeometryReader { geometry in
             let isHorizontal = settings.barPosition.isHorizontal
             let totalLength = isHorizontal ? geometry.size.width : geometry.size.height
             let currentThickness = isBarHovered && settings.expandOnHover ? settings.hoverWidth : settings.barWidth
 
-            let dayStart = settings.startDate(for: currentTime)
-            let dayEnd = settings.endDate(for: currentTime)
+            let dayStart = settings.startDate(for: displayedDate)
+            let dayEnd = settings.endDate(for: displayedDate)
             let totalSec = max(60, dayEnd.timeIntervalSince(dayStart))
 
+            // 현재 시각 인디케이터·펫 위치는 날짜 프리뷰 중에도 항상 실제 오늘 시각 기준으로 계산
+            let todayStart = settings.startDate(for: currentTime)
+            let todayEnd = settings.endDate(for: currentTime)
+            let todayTotalSec = max(60, todayEnd.timeIntervalSince(todayStart))
             let timeOffset = calculateCurrentTimeOffset(
-                dayStart: dayStart,
-                totalSec: totalSec,
+                dayStart: todayStart,
+                totalSec: todayTotalSec,
                 totalLength: totalLength
             )
 
@@ -127,8 +152,25 @@ public struct TimelineBarView: View {
             updateSegments()
             checkFirstLaunchWelcomeEffect()
         }
-        .onReceive(calendarService.$events) { _ in
-            updateSegments()
+        // @Published의 willSet 방출 특성상 콜백의 신규 값을 직접 전달해 지연·누락 갱신 방지
+        .onReceive(calendarService.$events) { newEvents in
+            if !previewStore.isPreviewingDate {
+                updateSegments(events: newEvents, targetDate: currentTime)
+            }
+        }
+        .onReceive(previewStore.$previewDate) { newDate in
+            hoveredActiveId = nil
+            hoveredFocusId = nil
+            if let date = newDate {
+                updateSegments(events: previewStore.previewEvents, targetDate: date)
+            } else {
+                updateSegments(events: calendarService.events, targetDate: currentTime)
+            }
+        }
+        .onReceive(previewStore.$previewEvents) { newEvents in
+            if let date = previewStore.previewDate {
+                updateSegments(events: newEvents, targetDate: date)
+            }
         }
         .onReceive(settings.$startHour) { _ in updateSegments() }
         .onReceive(settings.$startMinute) { _ in updateSegments() }
@@ -255,7 +297,7 @@ public struct TimelineBarView: View {
 
             // 2-1. 미리알림 시점 마커 렌더링: 날짜 전용 항목 배제 및 시간 지정 마커만 표시 (초슬림 바 무간섭성 보장)
             if settings.enableReminders {
-                ForEach(reminderService.timedReminders) { reminder in
+                ForEach(displayedTimedReminders) { reminder in
                     renderReminder(
                         reminder: reminder,
                         dayStart: dayStart,
@@ -274,8 +316,24 @@ public struct TimelineBarView: View {
                 }
             }
 
-            // 3. 현재 시각 인디케이터
-            if let pos = timeOffset {
+            // 3. 현재 시각 인디케이터, 임시 프리뷰 펫 및 말풍선 (흰색 알림 > 노란색 날짜 프리뷰)
+            let anchorPos: CGFloat? = timeOffset ?? (
+                isPreviewingDate
+                    ? OverlayPanel.previewFallbackAnchorOffset(isHorizontal: isHorizontal, totalLength: totalLength)
+                    : nil
+            )
+            let isPetHiddenByHover = isBarHovered || panelState.isPetProximityHovered
+            let displayedSpeechBubble = PetSpeechBubbleEvaluator.resolveDisplayedBubble(
+                alertBubble: activeSpeechBubble,
+                previewDate: previewStore.previewDate,
+                petType: settings.selectedPetType,
+                isPetEnabled: settings.isPetEnabled,
+                isPetHiddenByHover: isPetHiddenByHover,
+                language: settings.language
+            )
+            let isAlertBubbleVisible = activeSpeechBubble != nil
+
+            if let pos = anchorPos {
                 CurrentTimeIndicatorView(
                     settings: settings,
                     thickness: currentThickness,
@@ -288,9 +346,12 @@ public struct TimelineBarView: View {
                     onEffectComplete: {
                         activeEffectType = nil
                     },
-                    activeSpeechBubble: activeSpeechBubble,
-                    isSpeechBubblePuffDismissing: isSpeechBubblePuffDismissing,
-                    isSpeechBubbleAutoFading: isSpeechBubbleAutoFading,
+                    activeSpeechBubble: displayedSpeechBubble,
+                    isSpeechBubblePuffDismissing: isAlertBubbleVisible ? isSpeechBubblePuffDismissing : false,
+                    isSpeechBubbleAutoFading: isAlertBubbleVisible ? isSpeechBubbleAutoFading : false,
+                    showIndicatorShape: !isPreviewingDate && timeOffset != nil,
+                    forceShowPetForPreview: isPreviewingDate && settings.isPetEnabled,
+                    isStandalonePreviewBubble: isPreviewingDate && !settings.isPetEnabled && !isAlertBubbleVisible,
                     indicatorPos: pos,
                     totalLength: totalLength,
                     isDark: isDark
@@ -300,29 +361,31 @@ public struct TimelineBarView: View {
                     y: isHorizontal ? 0 : pos
                 )
 
-                // 3-1. 인디케이터 클릭 히트 타깃 (펫 스누즈 토글)
-                Color.clear
-                    .frame(
-                        width: isHorizontal ? 28 : currentThickness + 8,
-                        height: isHorizontal ? currentThickness + 8 : 28
-                    )
-                    .contentShape(Rectangle())
-                    .offset(
-                        x: isHorizontal ? pos - 14 : 0,
-                        y: isHorizontal ? 0 : pos - 14
-                    )
-                    .onTapGesture {
-                        if settings.enablePetSnooze {
-                            settings.togglePetSnooze()
-                            PopoverPanel.shared.showTimeTooltip(
-                                currentTime: currentTime,
-                                timeOffset: pos,
-                                isHorizontal: isHorizontal,
-                                barPosition: settings.barPosition,
-                                settings: settings
-                            )
+                // 3-1. 인디케이터 클릭 히트 타깃 (오늘 타임라인 전용 펫 스누즈 토글)
+                if !isPreviewingDate && timeOffset != nil {
+                    Color.clear
+                        .frame(
+                            width: isHorizontal ? 28 : currentThickness + 8,
+                            height: isHorizontal ? currentThickness + 8 : 28
+                        )
+                        .contentShape(Rectangle())
+                        .offset(
+                            x: isHorizontal ? pos - 14 : 0,
+                            y: isHorizontal ? 0 : pos - 14
+                        )
+                        .onTapGesture {
+                            if settings.enablePetSnooze {
+                                settings.togglePetSnooze()
+                                PopoverPanel.shared.showTimeTooltip(
+                                    currentTime: currentTime,
+                                    timeOffset: pos,
+                                    isHorizontal: isHorizontal,
+                                    barPosition: settings.barPosition,
+                                    settings: settings
+                                )
+                            }
                         }
-                    }
+                }
             }
         }
     }
@@ -389,6 +452,7 @@ public struct TimelineBarView: View {
             length: segLength,
             isHorizontal: isHorizontal,
             currentTime: currentTime,
+            disablePastDimming: isPreviewingDate,
             isPulsing: pulsingSegmentId == segment.id,
             isDark: isDark
         )
@@ -409,14 +473,19 @@ public struct TimelineBarView: View {
     ) -> some View {
         let secFromStart = reminder.dueDate.timeIntervalSince(dayStart)
         let diffMinutes = reminder.dueDate.timeIntervalSince(currentTime) / 60.0
-        let isPast = diffMinutes < 0
+        let isPast = isPreviewingDate ? reminder.isCompleted : (diffMinutes < 0)
+        let isVisible = isPreviewingDate
+            ? (secFromStart >= 0 && secFromStart <= totalSec)
+            : shouldShowReminder(secFromStart: secFromStart, totalSec: totalSec, diffMinutes: diffMinutes)
 
-        if shouldShowReminder(secFromStart: secFromStart, totalSec: totalSec, diffMinutes: diffMinutes) {
+        if isVisible {
             let ratio = CGFloat(secFromStart / totalSec)
             let pos = round(ratio * totalLength)
             let isHovered = hoveredActiveId == "__REMINDER_\(reminder.id)__"
             let isPulsing = pulsingReminderId == reminder.id
-            let isApproaching = reminder.isWithinVisibilityWindow(currentTime: currentTime, proximityMinutes: settings.reminderProximityMinutes) || isPulsing
+            let isApproaching = isPreviewingDate
+                || reminder.isWithinVisibilityWindow(currentTime: currentTime, proximityMinutes: settings.reminderProximityMinutes)
+                || isPulsing
             let offsets = markerOffsets(pos: pos, isApproaching: isApproaching)
 
             ReminderMarkerView(
@@ -425,13 +494,14 @@ public struct TimelineBarView: View {
                 isPast: isPast,
                 isHovered: isHovered,
                 isPulsing: isPulsing,
-                enableGlow: settings.enableReminderMarkerGlow,
+                enableGlow: settings.enableReminderMarkerGlow && !reminder.isCompleted,
                 markerStyle: settings.reminderMarkerStyle,
                 selectedPetType: settings.selectedPetType,
                 barPosition: settings.barPosition,
                 isHorizontal: isHorizontal,
                 isDark: isDark
             )
+            .opacity(reminder.isCompleted ? 0.50 : 1.0)
             .offset(x: offsets.x, y: offsets.y)
         }
     }
@@ -504,6 +574,7 @@ public struct TimelineBarView: View {
             guard isWithinPhysicalBar else {
                 if isBarHovered {
                     isBarHovered = false
+                    previewStore.setBarHovered(false)
                     hoveredActiveId = nil
                     hoveredFocusId = nil
                     PopoverPanel.shared.hide(delayed: true)
@@ -511,14 +582,17 @@ public struct TimelineBarView: View {
                 return
             }
 
-            isBarHovered = true
+            if !isBarHovered {
+                isBarHovered = true
+                previewStore.setBarHovered(true)
+            }
             if activeSpeechBubble != nil && !isSpeechBubblePuffDismissing {
                 dismissSpeechBubbleWithPuff()
             }
             let cursorCoord = isHorizontal ? location.x : location.y
 
-            // 현재 시각 인디케이터 인접 감지 (12px 이내)
-            if let timePos = timeOffset, abs(cursorCoord - timePos) <= 12 {
+            // 현재 시각 인디케이터 인접 감지 (12px 이내, 오늘 타임라인 전용)
+            if !isPreviewingDate, let timePos = timeOffset, abs(cursorCoord - timePos) <= 12 {
                 if hoveredActiveId != "__TIME_TOOLTIP__" {
                     hoveredActiveId = "__TIME_TOOLTIP__"
                     hoveredFocusId = nil
@@ -560,13 +634,14 @@ public struct TimelineBarView: View {
                         settings: settings
                     )
                 }
-            } else if calendarService.events.isEmpty {
+            } else if displayedEvents.isEmpty {
                 // 일정 미등록 또는 날짜 전용 미리알림 존재 시 빈 상태/할 일 툴팁 표출
                 let hasCalendars = calendarService.isAuthorized() && !calendarService.allCalendars.isEmpty
-                let allDayReminders = settings.enableReminders ? reminderService.allDayReminders : []
+                let allDayReminders = settings.enableReminders ? displayedAllDayReminders : []
                 let baseClusterId = hasCalendars ? "__EMPTY_SCHEDULE_TOOLTIP__" : "__NO_CALENDARS_TOOLTIP__"
                 let reminderKeys = allDayReminders.map(\.id).sorted().joined(separator: "_")
-                let clusterId = "\(baseClusterId)_\(reminderKeys)"
+                let dateKey = TimelineDatePreviewStore.dayKey(for: displayedDate)
+                let clusterId = "\(baseClusterId)_\(dateKey)_\(reminderKeys)"
                 if hoveredActiveId != clusterId {
                     hoveredActiveId = clusterId
                     hoveredFocusId = nil
@@ -584,7 +659,7 @@ public struct TimelineBarView: View {
                 }
             } else if let resolved = resolveHoveredEvents(
                 at: cursorCoord,
-                allEvents: calendarService.events,
+                allEvents: displayedEvents,
                 dayStart: dayStart,
                 totalSec: totalSec,
                 totalLength: totalLength
@@ -605,11 +680,11 @@ public struct TimelineBarView: View {
                 }
             } else {
                 // 일정 블록 외부 호버: 종일 일정 및 날짜 전용 미리알림 상태 표시
-                let allDayEvents = calendarService.events.filter { $0.isAllDay }
-                let timedEvents = calendarService.events.filter { !$0.isAllDay }
+                let allDayEvents = displayedEvents.filter { $0.isAllDay }
+                let timedEvents = displayedEvents.filter { !$0.isAllDay }
                 let hasTimedEventsInRange = timedEvents.contains { $0.endDate > dayStart && $0.startDate < dayEnd }
                 let outOfRangeEvents = timedEvents.filter { $0.endDate <= dayStart || $0.startDate >= dayEnd }
-                let allDayReminders = settings.enableReminders ? reminderService.allDayReminders : []
+                let allDayReminders = settings.enableReminders ? displayedAllDayReminders : []
 
                 if !allDayEvents.isEmpty || !allDayReminders.isEmpty || (!hasTimedEventsInRange && !outOfRangeEvents.isEmpty) {
                     let allDayKeys = allDayEvents.map(\.id).sorted().joined(separator: "_")
@@ -641,6 +716,7 @@ public struct TimelineBarView: View {
 
         case .ended:
             isBarHovered = false
+            previewStore.setBarHovered(false)
             hoveredActiveId = nil
             hoveredFocusId = nil
             PopoverPanel.shared.hide(delayed: true)
@@ -703,10 +779,13 @@ public struct TimelineBarView: View {
         totalSec: TimeInterval,
         totalLength: CGFloat
     ) -> (reminder: ReminderItem, pos: CGFloat)? {
-        for reminder in reminderService.timedReminders {
+        for reminder in displayedTimedReminders {
             let sec = reminder.dueDate.timeIntervalSince(dayStart)
             let diffMinutes = reminder.dueDate.timeIntervalSince(currentTime) / 60.0
-            guard shouldShowReminder(secFromStart: sec, totalSec: totalSec, diffMinutes: diffMinutes) else {
+            let isVisible = isPreviewingDate
+                ? (sec >= 0 && sec <= totalSec)
+                : shouldShowReminder(secFromStart: sec, totalSec: totalSec, diffMinutes: diffMinutes)
+            guard isVisible else {
                 continue
             }
 
@@ -889,6 +968,11 @@ public struct TimelineBarView: View {
             }
 
             consumedPreAlertKeys.insert(candidate.triggerKey)
+            // 타임라인 펄스 모드에서 다른 날짜 프리뷰 중 오늘 사전 알림이 도래하면 즉시 오늘로 복귀해 펄스 누락 방지
+            if previewStore.isPreviewingDate {
+                previewStore.resetToToday()
+                updateSegments()
+            }
             if let matchedEventId = candidate.matchedEventId,
                let matchedSegment = cachedSegments.first(where: { $0.events.contains(where: { $0.id == matchedEventId }) }) {
                 triggerSegmentPulse(segmentId: matchedSegment.id)
@@ -1116,10 +1200,12 @@ public struct TimelineBarView: View {
     }
 
     // MARK: - 4. 타임라인 좌표 및 기하 연산 헬퍼 (Geometry & Layout Helpers)
-    private func updateSegments() {
-        let dayStart = settings.startDate(for: currentTime)
-        let dayEnd = settings.endDate(for: currentTime)
-        cachedSegments = CalendarEvent.buildSegments(from: calendarService.events, dayStart: dayStart, dayEnd: dayEnd)
+    private func updateSegments(events: [CalendarEvent]? = nil, targetDate: Date? = nil) {
+        let resolvedDate = targetDate ?? displayedDate
+        let resolvedEvents = events ?? displayedEvents
+        let dayStart = settings.startDate(for: resolvedDate)
+        let dayEnd = settings.endDate(for: resolvedDate)
+        cachedSegments = CalendarEvent.buildSegments(from: resolvedEvents, dayStart: dayStart, dayEnd: dayEnd)
     }
 
     private func calculateTimeOffset(time: Date, dayStart: Date, totalSec: TimeInterval, totalLength: CGFloat) -> CGFloat {
@@ -1215,12 +1301,13 @@ private struct SegmentBlockView: View {
     let length: CGFloat
     let isHorizontal: Bool
     let currentTime: Date
+    var disablePastDimming: Bool = false
     let isPulsing: Bool
     let isDark: Bool
 
     var body: some View {
         let isHovered = hoveredFocusId != nil && segment.events.contains(where: { $0.id == hoveredFocusId })
-        let isPast = settings.dimPastEvents && segment.end <= currentTime && !isPulsing
+        let isPast = !disablePastDimming && settings.dimPastEvents && segment.end <= currentTime && !isPulsing
         let thickness = isPulsing ? max(settings.barWidth, 8) : (isHovered && settings.expandOnHover ? settings.hoverWidth : settings.barWidth)
         let isUltraThin = thickness <= 2
         let isInactive = segment.isInactive
@@ -1343,6 +1430,9 @@ private struct CurrentTimeIndicatorView: View {
     let activeSpeechBubble: PetSpeechBubbleMessage?
     let isSpeechBubblePuffDismissing: Bool
     let isSpeechBubbleAutoFading: Bool
+    let showIndicatorShape: Bool
+    let forceShowPetForPreview: Bool
+    let isStandalonePreviewBubble: Bool
     let indicatorPos: CGFloat
     let totalLength: CGFloat
     let isDark: Bool
@@ -1365,12 +1455,14 @@ private struct CurrentTimeIndicatorView: View {
                 )
             }
 
-            // 2. 기하 인디케이터 형태
-            indicatorShapeView()
+            // 2. 기하 인디케이터 형태 (다른 날짜 프리뷰 시 비노출)
+            if showIndicatorShape {
+                indicatorShapeView()
+            }
 
-            // 3. 대롱대롱 펫 마스코트
+            // 3. 대롱대롱 펫 마스코트 및 말풍선
             if settings.isPetEnabled {
-                petCompanionView()
+                petCompanionView(forceVisibleWhileSnoozed: forceShowPetForPreview)
 
                 // 4. 펫 말풍선 (상단 72pt 미만 시 아래쪽 반전)
                 if let bubbleMessage = activeSpeechBubble {
@@ -1383,15 +1475,57 @@ private struct CurrentTimeIndicatorView: View {
                         isPuffDismissing: isSpeechBubblePuffDismissing,
                         isAutoFading: isSpeechBubbleAutoFading
                     )
-                    .id(bubbleMessage.id)
+                    .id(bubbleMessage.triggerKey)
                     .offset(
                         x: speechBubbleOffsetX,
                         y: speechBubbleOffsetY(isFlippedDown: isFlippedDown)
                     )
                 }
+            } else if isStandalonePreviewBubble, let bubbleMessage = activeSpeechBubble {
+                // 펫 OFF 설정 시 바 방향 꼬리를 가진 노란색 날짜 말풍선만 단독 표시
+                let standaloneTail: SpeechBubbleTailDirection = {
+                    switch settings.barPosition {
+                    case .left: return .left
+                    case .right: return .right
+                    case .bottom: return .down
+                    }
+                }()
+                PetSpeechBubbleView(
+                    message: bubbleMessage,
+                    barPosition: settings.barPosition,
+                    tailDirection: standaloneTail,
+                    isPuffDismissing: false,
+                    isAutoFading: false
+                )
+                .id(bubbleMessage.triggerKey)
+                .offset(
+                    x: standaloneBubbleOffsetX,
+                    y: standaloneBubbleOffsetY
+                )
             }
         }
         .allowsHitTesting(false)
+    }
+
+    private var standaloneBubbleOffsetX: CGFloat {
+        switch settings.barPosition {
+        case .left:
+            return thickness + 6.0
+        case .right:
+            return -(thickness + 6.0)
+        case .bottom:
+            let desiredOffset: CGFloat = -36.0
+            let minOffset = 6.0 - indicatorPos
+            let maxOffset = max(minOffset, (totalLength - 114.0) - indicatorPos)
+            return max(minOffset, min(maxOffset, desiredOffset))
+        }
+    }
+
+    private var standaloneBubbleOffsetY: CGFloat {
+        if isHorizontal {
+            return -(thickness + 6.0)
+        }
+        return -14.0
     }
 
     private var speechBubbleOffsetX: CGFloat {
@@ -1539,7 +1673,7 @@ private struct CurrentTimeIndicatorView: View {
     }
 
     @ViewBuilder
-    private func petCompanionView() -> some View {
+    private func petCompanionView(forceVisibleWhileSnoozed: Bool) -> some View {
         let isProximityNear = isPetProximityHovered
         switch settings.selectedPetType {
         case .calicoCat:
@@ -1550,7 +1684,8 @@ private struct CurrentTimeIndicatorView: View {
                 isPetProximityHovered: isProximityNear,
                 settings: settings,
                 thickness: thickness,
-                accentColor: accentColor
+                accentColor: accentColor,
+                forceVisibleWhileSnoozed: forceVisibleWhileSnoozed
             )
         case .jindoDog:
             InteractivePetView(
@@ -1560,7 +1695,8 @@ private struct CurrentTimeIndicatorView: View {
                 isPetProximityHovered: isProximityNear,
                 settings: settings,
                 thickness: thickness,
-                accentColor: accentColor
+                accentColor: accentColor,
+                forceVisibleWhileSnoozed: forceVisibleWhileSnoozed
             )
         case .whiteTiger:
             InteractivePetView(
@@ -1570,7 +1706,8 @@ private struct CurrentTimeIndicatorView: View {
                 isPetProximityHovered: isProximityNear,
                 settings: settings,
                 thickness: thickness,
-                accentColor: accentColor
+                accentColor: accentColor,
+                forceVisibleWhileSnoozed: forceVisibleWhileSnoozed
             )
         case .custom:
             if let petId = settings.selectedCustomPetId {
@@ -1591,7 +1728,8 @@ private struct CurrentTimeIndicatorView: View {
                     isPetProximityHovered: isProximityNear,
                     settings: settings,
                     thickness: thickness,
-                    accentColor: accentColor
+                    accentColor: accentColor,
+                    forceVisibleWhileSnoozed: forceVisibleWhileSnoozed
                 )
             }
         }

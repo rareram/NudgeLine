@@ -2,6 +2,11 @@
 import SwiftUI
 
 // MARK: - 1. 말풍선 대사 유형 및 메시지 모델
+public enum PetSpeechBubbleTone: Equatable, Sendable {
+    case alert       // 오늘 사전 알림·브리핑·업데이트 (흰색)
+    case datePreview // 다른 날짜 타임라인 프리뷰 안내 (노란색)
+}
+
 public enum PetSpeechBubbleKind: Equatable, Sendable {
     case meeting(minutes: Int)
     case event(minutes: Int)
@@ -9,6 +14,7 @@ public enum PetSpeechBubbleKind: Equatable, Sendable {
     case dailySummary(count: Int)
     case goodMorning
     case updateAvailable
+    case datePreview(dateText: String)
 }
 
 public struct PetSpeechBubbleMessage: Equatable, Identifiable, Sendable {
@@ -17,19 +23,22 @@ public struct PetSpeechBubbleMessage: Equatable, Identifiable, Sendable {
     public let primaryText: String
     public let soundText: String?
     public let kind: PetSpeechBubbleKind
+    public let tone: PetSpeechBubbleTone
 
     public init(
         id: UUID = UUID(),
         triggerKey: String,
         primaryText: String,
         soundText: String?,
-        kind: PetSpeechBubbleKind
+        kind: PetSpeechBubbleKind,
+        tone: PetSpeechBubbleTone = .alert
     ) {
         self.id = id
         self.triggerKey = triggerKey
         self.primaryText = primaryText
         self.soundText = soundText
         self.kind = kind
+        self.tone = tone
     }
 }
 
@@ -203,6 +212,8 @@ public enum PetSpeechBubbleEvaluator {
             primaryText = L10n.tr(.bubbleGoodMorning, lang: language)
         case .updateAvailable:
             primaryText = L10n.tr(.bubbleNewUpdate, lang: language)
+        case .datePreview(let dateText):
+            primaryText = dateText
         }
 
         let soundText: String?
@@ -217,19 +228,95 @@ public enum PetSpeechBubbleEvaluator {
             soundText = nil
         }
 
+        let tone: PetSpeechBubbleTone
+        if case .datePreview = kind {
+            tone = .datePreview
+        } else {
+            tone = .alert
+        }
+
         return PetSpeechBubbleMessage(
             triggerKey: triggerKey,
             primaryText: primaryText,
             soundText: soundText,
-            kind: kind
+            kind: kind,
+            tone: tone
+        )
+    }
+
+    /// 날짜 프리뷰 말풍선 1줄 텍스트 포맷팅 (예: 한국어 12/10 (목), 일본어 12/10(木), 영문 Thu 12/10)
+    public static func formatPreviewDateText(
+        _ date: Date,
+        language: AppLanguage,
+        calendar: Calendar = .current
+    ) -> String {
+        let code = language.resolvedCode
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = Locale(identifier: code == "sindarin" ? "en" : code)
+
+        switch code {
+        case "ko":
+            formatter.dateFormat = "M/d (E)"
+        case "ja", "zh-Hans", "zh-Hant":
+            formatter.dateFormat = "M/d(E)"
+        default:
+            formatter.setLocalizedDateFormatFromTemplate("EMd")
+        }
+        return formatter.string(from: date)
+    }
+
+    /// 현재 표시할 말풍선 우선순위 및 펫 비노출(OFF/숨김) 정책 판정
+    /// 우선순위: 흰색 알림 말풍선(5초) > 노란색 날짜 프리뷰 말풍선(유지)
+    public static func resolveDisplayedBubble(
+        alertBubble: PetSpeechBubbleMessage?,
+        previewDate: Date?,
+        petType: HangingPetType,
+        isPetEnabled: Bool,
+        isPetHiddenByHover: Bool,
+        language: AppLanguage,
+        calendar: Calendar = .current
+    ) -> PetSpeechBubbleMessage? {
+        if let alert = alertBubble {
+            return alert
+        }
+
+        guard let date = previewDate else { return nil }
+
+        // 펫 활성 상태에서 마우스 근접·바 호버로 펫이 숨으면 노란 말풍선도 함께 숨기고 복귀 시 재노출
+        if isPetEnabled && isPetHiddenByHover {
+            return nil
+        }
+
+        let dateText = formatPreviewDateText(date, language: language, calendar: calendar)
+        let triggerKey = "date_preview_\(TimelineDatePreviewStore.dayKey(for: date, calendar: calendar))"
+
+        if isPetEnabled {
+            return makeMessage(
+                kind: .datePreview(dateText: dateText),
+                petType: petType,
+                language: language,
+                triggerKey: triggerKey
+            )
+        }
+
+        // 펫 OFF 설정 시 캐릭터 없이 노란 날짜 말풍선(1줄)만 단독 표시
+        return PetSpeechBubbleMessage(
+            triggerKey: triggerKey,
+            primaryText: dateText,
+            soundText: nil,
+            kind: .datePreview(dateText: dateText),
+            tone: .datePreview
         )
     }
 }
 
 // MARK: - 3. 말풍선 도형 및 꼬리 방향
 public enum SpeechBubbleTailDirection: Sendable {
-    case down // 기본: 펫 머리 위 (꼬리가 아래쪽 펫을 향함)
-    case up   // 상단 경계 반전: 펫 아래쪽 (꼬리가 위쪽 펫을 향함)
+    case down  // 기본: 펫 머리 위 또는 하단 바 단독 (꼬리가 아래를 향함)
+    case up    // 상단 경계 반전: 펫 아래쪽 (꼬리가 위를 향함)
+    case left  // 좌측 바 펫 OFF 단독 (꼬리가 왼쪽 바를 향함)
+    case right // 우측 바 펫 OFF 단독 (꼬리가 오른쪽 바를 향함)
 }
 
 private struct ClassicComicBubbleShape: Shape {
@@ -240,12 +327,14 @@ private struct ClassicComicBubbleShape: Shape {
     let tailHalfWidth: CGFloat = 4.5
 
     func path(in rect: CGRect) -> Path {
+        let bodyLeft = tailDirection == .left ? rect.minX + tailHeight : rect.minX
+        let bodyRight = tailDirection == .right ? rect.maxX - tailHeight : rect.maxX
         let bodyTop = tailDirection == .up ? rect.minY + tailHeight : rect.minY
         let bodyBottom = tailDirection == .down ? rect.maxY - tailHeight : rect.maxY
         let bodyRect = CGRect(
-            x: rect.minX,
+            x: bodyLeft,
             y: bodyTop,
-            width: rect.width,
+            width: max(12, bodyRight - bodyLeft),
             height: max(12, bodyBottom - bodyTop)
         )
 
@@ -253,6 +342,9 @@ private struct ClassicComicBubbleShape: Shape {
         let minTailX = bodyRect.minX + r + tailHalfWidth + 1.0
         let maxTailX = bodyRect.maxX - r - tailHalfWidth - 1.0
         let tailCenterX = max(minTailX, min(maxTailX, bodyRect.minX + bodyRect.width * tailAnchorRatio))
+        let minTailY = bodyRect.minY + r + tailHalfWidth + 1.0
+        let maxTailY = bodyRect.maxY - r - tailHalfWidth - 1.0
+        let tailCenterY = max(minTailY, min(maxTailY, bodyRect.midY))
 
         var path = Path()
 
@@ -273,6 +365,12 @@ private struct ClassicComicBubbleShape: Shape {
             endAngle: .degrees(0),
             clockwise: false
         )
+
+        if tailDirection == .right {
+            path.addLine(to: CGPoint(x: bodyRect.maxX, y: tailCenterY - tailHalfWidth))
+            path.addLine(to: CGPoint(x: rect.maxX, y: tailCenterY))
+            path.addLine(to: CGPoint(x: bodyRect.maxX, y: tailCenterY + tailHalfWidth))
+        }
 
         path.addLine(to: CGPoint(x: bodyRect.maxX, y: bodyRect.maxY - r))
         path.addArc(
@@ -297,6 +395,12 @@ private struct ClassicComicBubbleShape: Shape {
             endAngle: .degrees(180),
             clockwise: false
         )
+
+        if tailDirection == .left {
+            path.addLine(to: CGPoint(x: bodyRect.minX, y: tailCenterY + tailHalfWidth))
+            path.addLine(to: CGPoint(x: rect.minX, y: tailCenterY))
+            path.addLine(to: CGPoint(x: bodyRect.minX, y: tailCenterY - tailHalfWidth))
+        }
 
         path.addLine(to: CGPoint(x: bodyRect.minX, y: bodyRect.minY + r))
         path.addArc(
@@ -408,6 +512,15 @@ public struct PetSpeechBubbleView: View {
         }
     }
 
+    private var bubbleFillColor: Color {
+        switch message.tone {
+        case .alert:
+            return Color.white.opacity(0.97)
+        case .datePreview:
+            return Color(red: 1.0, green: 0.94, blue: 0.66).opacity(0.98)
+        }
+    }
+
     private var bubbleBody: some View {
         let shape = ClassicComicBubbleShape(
             tailDirection: tailDirection,
@@ -429,14 +542,15 @@ public struct PetSpeechBubbleView: View {
             }
         }
         .multilineTextAlignment(.center)
-        .padding(.horizontal, 8.0)
+        .padding(.leading, tailDirection == .left ? 13.5 : 8.0)
+        .padding(.trailing, tailDirection == .right ? 13.5 : 8.0)
         .padding(.top, tailDirection == .up ? 11.5 : 5.0)
         .padding(.bottom, tailDirection == .down ? 11.5 : 5.0)
-        .frame(minWidth: 54.0, maxWidth: 96.0)
+        .frame(minWidth: 54.0, maxWidth: 108.0)
         .fixedSize(horizontal: true, vertical: true)
         .background(
             shape
-                .fill(Color.white.opacity(0.97))
+                .fill(bubbleFillColor)
         )
         .overlay(
             shape
@@ -456,9 +570,15 @@ public struct PetSpeechBubbleView: View {
     }
 
     private var tailScaleAnchor: UnitPoint {
-        UnitPoint(
-            x: tailAnchorRatio,
-            y: tailDirection == .down ? 1.0 : 0.0
-        )
+        switch tailDirection {
+        case .down:
+            return UnitPoint(x: tailAnchorRatio, y: 1.0)
+        case .up:
+            return UnitPoint(x: tailAnchorRatio, y: 0.0)
+        case .left:
+            return UnitPoint(x: 0.0, y: 0.5)
+        case .right:
+            return UnitPoint(x: 1.0, y: 0.5)
+        }
     }
 }

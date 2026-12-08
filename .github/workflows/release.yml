@@ -85,16 +85,22 @@ jobs:
       - name: Extract Release Notes from Tag or Commit
         id: release_notes
         run: |
-          TAG_MSG="$(git tag -l --format='%(contents)' "${GITHUB_REF_NAME}" 2>/dev/null | sed '/^$/d' || true)"
-          if [[ -z "${TAG_MSG}" ]]; then
-            COMMIT_BODY="$(git log -1 --pretty=%b 2>/dev/null | sed '/^$/d' || true)"
-            if [[ -n "${COMMIT_BODY}" ]]; then
-              TAG_MSG="${COMMIT_BODY}"
-            else
-              TAG_MSG="$(git log -1 --pretty=%s 2>/dev/null || true)"
+          OBJ_TYPE="$(git for-each-ref --format='%(objecttype)' "refs/tags/${GITHUB_REF_NAME}" 2>/dev/null || true)"
+          if [[ "${OBJ_TYPE}" == "tag" ]]; then
+            # Annotated 태그는 태그 주석 본문을 사용 (빈 줄 유지)
+            RAW_NOTES="$(git tag -l --format='%(contents)' "${GITHUB_REF_NAME}" 2>/dev/null || true)"
+          else
+            # Lightweight 태그는 커밋 제목(feat: ...)을 제외한 순수 본문만 추출 (빈 줄 유지)
+            RAW_NOTES="$(git log -1 --pretty=%b "${GITHUB_REF_NAME}" 2>/dev/null || true)"
+            if [[ -z "$(printf '%s' "${RAW_NOTES}" | tr -d '[:space:]')" ]]; then
+              RAW_NOTES="$(git log -1 --pretty=%s "${GITHUB_REF_NAME}" 2>/dev/null || true)"
             fi
           fi
-          echo ">> Extracted Release Notes:"
+
+          # 앞뒤 불필요한 빈 줄만 제거하고 섹션 간 빈 줄은 보존
+          TAG_MSG="$(printf '%s\n' "${RAW_NOTES}" | awk 'NF { found=1 } found { lines[++n]=$0; last=n } END { for (i=1; i<=last; i++) if (lines[i] ~ /[^[:space:]]/) last_nonempty=i; for (i=1; i<=last_nonempty; i++) print lines[i] }')"
+
+          echo ">> Extracted Release Notes (objecttype=${OBJ_TYPE}):"
           echo "${TAG_MSG}"
           {
             echo "notes<<EOF"

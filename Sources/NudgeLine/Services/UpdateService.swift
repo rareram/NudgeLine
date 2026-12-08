@@ -117,20 +117,54 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         let targetHeaders = isKorean
             ? ["주요 변경 사항", "[ko]"]
             : ["What's New", "Key Highlights", "[en]"]
+        let allHeaders = ["주요 변경 사항", "[ko]", "What's New", "Key Highlights", "[en]"]
 
-        let sections = trimmed.components(separatedBy: "### ")
-        var extracted = ""
+        let lines = trimmed.components(separatedBy: .newlines)
+        var capturing = false
+        var capturedLines: [String] = []
 
-        for header in targetHeaders {
-            if let matched = sections.first(where: { $0.hasPrefix(header) }) {
-                extracted = String(matched.dropFirst(header.count))
-                    .trimmingCharacters(in: .whitespacesAndNewlines)
-                if !extracted.isEmpty { break }
+        for line in lines {
+            let clean = line.trimmingCharacters(in: .whitespaces)
+
+            // 다른 언어 섹션 헤더 또는 중복 커밋 제목 줄을 만나면 수집 종료
+            if let headerTitle = extractMarkdownHeaderTitle(from: clean) {
+                if capturing {
+                    break
+                }
+                if targetHeaders.contains(headerTitle) {
+                    capturing = true
+                }
+                continue
+            }
+
+            if capturing {
+                if isConventionalCommitHeaderLine(clean) {
+                    break
+                }
+                capturedLines.append(line)
+            } else if allHeaders.contains(where: { clean.hasPrefix("### \($0)") || clean.hasPrefix("## \($0)") }) {
+                continue
             }
         }
 
+        let extracted = capturedLines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         let resolved = extracted.isEmpty ? trimmed : extracted
         return resolved.replacingOccurrences(of: "**", with: "")
+    }
+
+    private static func extractMarkdownHeaderTitle(from trimmedLine: String) -> String? {
+        if trimmedLine.hasPrefix("### ") {
+            return String(trimmedLine.dropFirst(4)).trimmingCharacters(in: .whitespaces)
+        }
+        if trimmedLine.hasPrefix("## ") {
+            return String(trimmedLine.dropFirst(3)).trimmingCharacters(in: .whitespaces)
+        }
+        return nil
+    }
+
+    private static func isConventionalCommitHeaderLine(_ trimmedLine: String) -> Bool {
+        let prefixes = ["feat:", "feat(", "fix:", "fix(", "refactor:", "refactor(", "chore:", "chore(", "docs:", "docs(", "perf:", "perf("]
+        return prefixes.contains { trimmedLine.hasPrefix($0) }
     }
 
     public static func isNewerVersion(latest: String, current: String, currentBuild: String) -> Bool {

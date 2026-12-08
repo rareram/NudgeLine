@@ -105,6 +105,14 @@ extension OverlayPanel {
 
 // MARK: - 4. 마우스 감지 및 클릭 통과 처리 (Mouse Proximity & Hit Testing)
 extension OverlayPanel {
+    /// 표시 시간 범위 밖(야간 등)에서 프리뷰 펫·말풍선이 배치되는 고정 앵커 오프셋
+    public static func previewFallbackAnchorOffset(isHorizontal: Bool, totalLength: CGFloat) -> CGFloat {
+        if isHorizontal {
+            return round(totalLength * 0.5)
+        }
+        return round(min(totalLength * 0.25, 140.0))
+    }
+
     /// [Zero-Interference AppKit Handler] 마우스가 최상단 에지 바를 벗어나면 즉시 이벤트를 통과시켜 타 앱 간섭 방지
     public func handleMouseMoved(at mouseLoc: NSPoint) {
         // 전체화면 상태일 때는 마우스 이벤트를 완전히 통과시킵니다.
@@ -160,22 +168,31 @@ extension OverlayPanel {
         let dayEnd = settings.endDate(for: now)
         let totalSec = max(60, dayEnd.timeIntervalSince(dayStart))
         let curSec = now.timeIntervalSince(dayStart)
+        let isInRange = curSec >= 0 && curSec <= totalSec
+        let isPreviewingDate = TimelineDatePreviewStore.shared.isPreviewingDate
 
-        if curSec >= 0 && curSec <= totalSec {
-            let progress = CGFloat(curSec / totalSec)
+        if isInRange || isPreviewingDate {
+            let isHorizontal = settings.barPosition.isHorizontal
+            let totalLength = isHorizontal ? panelRect.width : panelRect.height
+            let anchorOffset: CGFloat
+            if isInRange {
+                anchorOffset = CGFloat(curSec / totalSec) * totalLength
+            } else {
+                anchorOffset = Self.previewFallbackAnchorOffset(isHorizontal: isHorizontal, totalLength: totalLength)
+            }
+
             let petScreenPoint: CGPoint
-
             switch settings.barPosition {
             case .left:
-                let petY = panelRect.maxY - (progress * panelRect.height)
+                let petY = panelRect.maxY - anchorOffset
                 let petX = panelRect.minX + 22.0
                 petScreenPoint = CGPoint(x: petX, y: petY)
             case .right:
-                let petY = panelRect.maxY - (progress * panelRect.height)
+                let petY = panelRect.maxY - anchorOffset
                 let petX = panelRect.maxX - 22.0
                 petScreenPoint = CGPoint(x: petX, y: petY)
             case .bottom:
-                let petX = panelRect.minX + (progress * panelRect.width)
+                let petX = panelRect.minX + anchorOffset
                 let petY = panelRect.minY + 16.0
                 petScreenPoint = CGPoint(x: petX, y: petY)
             }
@@ -187,9 +204,9 @@ extension OverlayPanel {
                 panelState.isPetProximityHovered = isNear
             }
 
-            // 말풍선 영역 마우스 접근 시 소멸 시그널 발송
+            // 흰색 일회성 알림 말풍선 영역 마우스 접근 시 구름 확산 소멸 시그널 발송
             if panelState.isSpeechBubbleActive {
-                let isFlippedDown = !settings.barPosition.isHorizontal && (panelRect.maxY - petScreenPoint.y) < 72.0
+                let isFlippedDown = !isHorizontal && (panelRect.maxY - petScreenPoint.y) < 72.0
                 let bubbleCenter: CGPoint
                 switch settings.barPosition {
                 case .left:

@@ -271,11 +271,13 @@ extension PopoverPanel {
                 self.currentClusterId = nil
                 self.hasEnteredPopover = false
                 self.clearPendingExpansionState()
+                TimelineDatePreviewStore.shared.setCardHovered(false)
             }
         })
     }
 
     public func setMouseInside(_ inside: Bool) {
+        TimelineDatePreviewStore.shared.setCardHovered(inside)
         if inside {
             self.hasEnteredPopover = true
             hideTimer?.invalidate()
@@ -1602,11 +1604,11 @@ private struct AllDayWithRemindersPopoverView: View {
                     let displayReminders = Array(reminders.prefix(4))
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(displayReminders) { item in
-                            let isDone = completedIds.contains(item.id)
+                            let isDone = item.isCompleted || completedIds.contains(item.id)
                             let effectiveColor = item.color.adjustedForContrast(isDark: isDarkTheme)
                             HStack(spacing: 6) {
                                 Button(action: {
-                                    guard !completedIds.contains(item.id) else { return }
+                                    guard !isDone else { return }
                                     _ = withAnimation(.easeInOut(duration: 0.18)) {
                                         completedIds.insert(item.id)
                                     }
@@ -1619,6 +1621,7 @@ private struct AllDayWithRemindersPopoverView: View {
                                         .foregroundStyle(isDone ? Color.accentColor : effectiveColor)
                                 }
                                 .buttonStyle(.plain)
+                                .disabled(item.isCompleted)
 
                                 Text(item.title)
                                     .font(.system(size: 10.5, weight: .medium))
@@ -1902,9 +1905,10 @@ private struct ReminderPopoverCardView: View {
             }
 
             // 2. 본문: 대형 원형 체크박스 + 할 일 제목
+            let isCompletedState = reminder.isCompleted || isDone
             HStack(alignment: .top, spacing: 8) {
                 Button(action: {
-                    guard !isDone else { return }
+                    guard !isCompletedState else { return }
                     withAnimation(.easeInOut(duration: 0.18)) {
                         isDone = true
                     }
@@ -1912,18 +1916,19 @@ private struct ReminderPopoverCardView: View {
                         ReminderService.shared.completeReminder(id: reminder.id)
                     }
                 }) {
-                    Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 13.5, weight: isDone ? .bold : .medium))
-                        .foregroundStyle(isDone ? Color.accentColor : effectiveReminderColor)
+                    Image(systemName: isCompletedState ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 13.5, weight: isCompletedState ? .bold : .medium))
+                        .foregroundStyle(isCompletedState ? Color.accentColor : effectiveReminderColor)
                         .frame(width: 20, height: 20)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .disabled(reminder.isCompleted)
 
                 Text(reminder.title)
                     .font(.system(size: 12, weight: .semibold))
-                    .strikethrough(isDone, color: textMuted)
-                    .foregroundStyle(isDone ? textMuted : textColor)
+                    .strikethrough(isCompletedState, color: textMuted)
+                    .foregroundStyle(isCompletedState ? textMuted : textColor)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }

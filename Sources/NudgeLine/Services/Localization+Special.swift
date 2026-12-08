@@ -108,6 +108,9 @@ extension L10n.Key {
         case .todayRemindersOnlyNotice(let t, _): return "Ú-aur · Rennas: \(t)"
         case .manageAccountsButton: return "Galu In-Genned… (Accounts)"
         case .openCalendarApp: return "Edro Auriel (Open Calendar)"
+        case .miniCalendarToday: return "Sír"
+        case .miniCalendarIncludeCompleted: return "Rennas gwann (Completed)"
+        case .miniCalendarIncludeCompletedHelp: return "Include completed reminders in the calendar preview."
         case .resetDefault: return "Ad-dano (Reset Default)"
 
         // 9. 업무 시간 및 타임라인 렌더링 범위

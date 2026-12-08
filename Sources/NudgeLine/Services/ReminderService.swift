@@ -199,10 +199,159 @@ extension ReminderService {
         }
     }
 
+    // 오늘 실시간 배열과 격리된 특정 날짜 미리알림 On-demand 조회
+    public func fetchReminders(
+        on targetDate: Date,
+        includeCompleted: Bool = false,
+        settings: AppSettings = .shared,
+        completion: @escaping ([ReminderItem]) -> Void
+    ) {
+        guard settings.enableReminders, isAuthorized() else {
+            DispatchQueue.main.async { completion([]) }
+            return
+        }
+
+        let visibilitySnapshot = settings.reminderVisibility
+
+        eventStoreQueue.async { [weak self] in
+            guard let self = self else { return }
+            let calendar = Calendar.current
+            let activeCalendars = self.eventStore.calendars(for: .reminder).filter { cal in
+                visibilitySnapshot[cal.calendarIdentifier] ?? true
+            }
+            guard !activeCalendars.isEmpty else {
+                DispatchQueue.main.async { completion([]) }
+                return
+            }
+
+            let group = DispatchGroup()
+            var incompleteRaw: [EKReminder] = []
+            var completedRaw: [EKReminder] = []
+
+            let incompletePredicate = self.eventStore.predicateForIncompleteReminders(
+                withDueDateStarting: nil,
+                ending: nil,
+                calendars: activeCalendars
+            )
+            group.enter()
+            self.eventStore.fetchReminders(matching: incompletePredicate) { ekReminders in
+                incompleteRaw = ekReminders ?? []
+                group.leave()
+            }
+
+            if includeCompleted {
+                // 누적 완료 이력 전체 스캔 부하 방지를 위해 대상 날짜 전후 30일 완료 범위로 제한 조회
+                let startOfDay = calendar.startOfDay(for: targetDate)
+                let completedStart = calendar.date(byAdding: .day, value: -30, to: startOfDay)
+                let completedEnd = calendar.date(byAdding: .day, value: 31, to: startOfDay)
+                let completedPredicate = self.eventStore.predicateForCompletedReminders(
+                    withCompletionDateStarting: completedStart,
+                    ending: completedEnd,
+                    calendars: activeCalendars
+                )
+                group.enter()
+                self.eventStore.fetchReminders(matching: completedPredicate) { ekReminders in
+                    completedRaw = ekReminders ?? []
+                    group.leave()
+                }
+            }
+
+            group.notify(queue: self.eventStoreQueue) {
+                var seenIds = Set<String>()
+                var merged: [ReminderItem] = []
+
+                for ekReminder in incompleteRaw + completedRaw {
+                    guard let item = ReminderItem(from: ekReminder, calendar: calendar, includeCompleted: includeCompleted),
+                          calendar.isDate(item.dueDate, inSameDayAs: targetDate),
+                          seenIds.insert(item.id).inserted else {
+                        continue
+                    }
+                    merged.append(item)
+                }
+
+                merged.sort { $0.dueDate < $1.dueDate }
+                DispatchQueue.main.async {
+                    completion(merged)
+                }
+            }
+        }
+    }
+
+    // 미니 달력 표시 구간 내 마감일이 존재하는 미리알림 날짜 키 집합 조회 (옵션 시 ±30일 완료 항목 포함)
+    public func fetchBusyDayKeys(
+        in rangeStart: Date,
+        end rangeEnd: Date,
+        includeCompleted: Bool = false,
+        settings: AppSettings = .shared,
+        completion: @escaping (Set<String>) -> Void
+    ) {
+        guard settings.enableReminders, isAuthorized() else {
+            DispatchQueue.main.async { completion([]) }
+            return
+        }
+
+        let visibilitySnapshot = settings.reminderVisibility
+
+        eventStoreQueue.async { [weak self] in
+            guard let self = self else { return }
+            let calendar = Calendar.current
+            let activeCalendars = self.eventStore.calendars(for: .reminder).filter { cal in
+                visibilitySnapshot[cal.calendarIdentifier] ?? true
+            }
+            guard !activeCalendars.isEmpty else {
+                DispatchQueue.main.async { completion([]) }
+                return
+            }
+
+            let group = DispatchGroup()
+            var incompleteRaw: [EKReminder] = []
+            var completedRaw: [EKReminder] = []
+
+            let incompletePredicate = self.eventStore.predicateForIncompleteReminders(
+                withDueDateStarting: nil,
+                ending: nil,
+                calendars: activeCalendars
+            )
+            group.enter()
+            self.eventStore.fetchReminders(matching: incompletePredicate) { ekReminders in
+                incompleteRaw = ekReminders ?? []
+                group.leave()
+            }
+
+            if includeCompleted {
+                let completedStart = calendar.date(byAdding: .day, value: -30, to: rangeStart)
+                let completedEnd = calendar.date(byAdding: .day, value: 30, to: rangeEnd)
+                let completedPredicate = self.eventStore.predicateForCompletedReminders(
+                    withCompletionDateStarting: completedStart,
+                    ending: completedEnd,
+                    calendars: activeCalendars
+                )
+                group.enter()
+                self.eventStore.fetchReminders(matching: completedPredicate) { ekReminders in
+                    completedRaw = ekReminders ?? []
+                    group.leave()
+                }
+            }
+
+            group.notify(queue: self.eventStoreQueue) {
+                var keys = Set<String>()
+                for ekReminder in incompleteRaw + completedRaw {
+                    guard let item = ReminderItem(from: ekReminder, calendar: calendar, includeCompleted: includeCompleted) else { continue }
+                    guard item.dueDate >= rangeStart && item.dueDate < rangeEnd else { continue }
+                    keys.insert(TimelineDatePreviewStore.dayKey(for: item.dueDate, calendar: calendar))
+                }
+                DispatchQueue.main.async {
+                    completion(keys)
+                }
+            }
+        }
+    }
+
     // 원클릭 완료 처리: 낙관적 UI 갱신 및 EventKit DB 비동기 커밋 (실패 시 원복 재동기화)
     public func completeReminder(id: String) {
         DispatchQueue.main.async { [weak self] in
             self?.reminders.removeAll { $0.id == id }
+            TimelineDatePreviewStore.shared.removeCompletedPreviewReminder(id: id)
         }
 
         eventStoreQueue.async { [weak self] in

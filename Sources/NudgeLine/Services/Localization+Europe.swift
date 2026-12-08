@@ -108,6 +108,9 @@ extension L10n.Key {
         case .todayRemindersOnlyNotice(let t, _): return "Нет событий · Напоминание: \(t)"
         case .manageAccountsButton: return "Учетные записи календаря…"
         case .openCalendarApp: return "Открыть Календарь"
+        case .miniCalendarToday: return "Сегодня"
+        case .miniCalendarIncludeCompleted: return "С завершёнными"
+        case .miniCalendarIncludeCompletedHelp: return "Показывать завершённые напоминания в календаре и предпросмотре."
         case .resetDefault: return "Сбросить по умолчанию"
 
         // 9. 업무 시간 및 타임라인 렌더링 범위
@@ -374,6 +377,9 @@ extension L10n.Key {
         case .todayRemindersOnlyNotice(let t, _): return "Geen activiteiten · Herinnering: \(t)"
         case .manageAccountsButton: return "Beheer agenda-accounts…"
         case .openCalendarApp: return "Open Agenda"
+        case .miniCalendarToday: return "Vandaag"
+        case .miniCalendarIncludeCompleted: return "Voltooide tonen"
+        case .miniCalendarIncludeCompletedHelp: return "Toon ook voltooide herinneringen in de kalender en tijdlijn."
         case .resetDefault: return "Herstel standaardwaarden"
 
         // 9. 업무 시간 및 타임라인 렌더링 범위
@@ -640,6 +646,9 @@ extension L10n.Key {
         case .todayRemindersOnlyNotice(let title, let count): return "Rappels : \(title) (\(count))"
         case .manageAccountsButton: return "Comptes Internet…"
         case .openCalendarApp: return "Ouvrir Calendrier"
+        case .miniCalendarToday: return "Aujourd'hui"
+        case .miniCalendarIncludeCompleted: return "Inclure terminés"
+        case .miniCalendarIncludeCompletedHelp: return "Afficher aussi les rappels terminés dans le calendrier et l'aperçu."
         case .resetDefault: return "Rétablir par défaut"
 
         // 9. 업무 시간 및 타임라인 렌더링 범위
@@ -906,6 +915,9 @@ extension L10n.Key {
         case .todayRemindersOnlyNotice(let title, let count): return "Erinnerungen: \(title) (\(count))"
         case .manageAccountsButton: return "Internetaccounts…"
         case .openCalendarApp: return "Kalender öffnen"
+        case .miniCalendarToday: return "Heute"
+        case .miniCalendarIncludeCompleted: return "Erledigte zeigen"
+        case .miniCalendarIncludeCompletedHelp: return "Erledigte Erinnerungen ebenfalls im Kalender und in der Vorschau anzeigen."
         case .resetDefault: return "Auf Standard zurücksetzen"
 
         // 9. 업무 시간 및 타임라인 렌더링 범위
@@ -1172,6 +1184,9 @@ extension L10n.Key {
         case .todayRemindersOnlyNotice(let title, let count): return "Recordatorios: \(title) (\(count))"
         case .manageAccountsButton: return "Cuentas de Internet…"
         case .openCalendarApp: return "Abrir Calendario"
+        case .miniCalendarToday: return "Hoy"
+        case .miniCalendarIncludeCompleted: return "Incluir completados"
+        case .miniCalendarIncludeCompletedHelp: return "Muestra también los recordatorios completados en el calendario y la vista previa."
         case .resetDefault: return "Restablecer por defecto"
 
         // 9. 업무 시간 및 타임라인 렌더링 범위

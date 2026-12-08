@@ -10,9 +10,10 @@ struct InteractivePetView: View {
     @ObservedObject var settings: AppSettings
     let thickness: CGFloat
     let accentColor: Color
+    var forceVisibleWhileSnoozed: Bool = false
 
     var body: some View {
-        let isHovered = isBarHovered || isPetProximityHovered || settings.isPetSnoozed
+        let isHovered = isBarHovered || isPetProximityHovered || (settings.isPetSnoozed && !forceVisibleWhileSnoozed)
         let hideStyle = settings.petHideStyle
 
         HangingPetIndicatorView(

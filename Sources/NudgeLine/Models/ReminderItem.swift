@@ -19,12 +19,12 @@ public struct ReminderItem: Identifiable, Hashable, Sendable {
     public let recurrenceRule: String?
 
     // 당일 마감 할 일 누락 방지: hour/minute 필수 검사 완화 및 isAllDay 분기
-    public init?(from ekReminder: EKReminder, calendar: Calendar = .current) {
+    public init?(from ekReminder: EKReminder, calendar: Calendar = .current, includeCompleted: Bool = false) {
         let itemID = ekReminder.calendarItemIdentifier
         let rawTitle = (ekReminder.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !itemID.isEmpty,
               !rawTitle.isEmpty,
-              !ekReminder.isCompleted,
+              (includeCompleted || !ekReminder.isCompleted),
               var dueComponents = ekReminder.dueDateComponents else {
             return nil
         }

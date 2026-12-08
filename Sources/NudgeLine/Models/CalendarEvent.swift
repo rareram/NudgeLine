@@ -803,13 +803,17 @@ public extension String {
 // MARK: - 7. macOS 캘린더 앱 연동 실행기
 public enum CalendarAppLauncher {
     public static func open(event: CalendarEvent? = nil) {
+        open(date: event?.startDate)
+    }
+
+    public static func open(date: Date?) {
         #if !APP_STORE
-        // 일정이 전달된 경우 캘린더 앱에서 해당 날짜로 이동을 시도합니다.
-        if let event = event {
+        // 대상 날짜가 있으면 Apple 캘린더를 해당 일자 뷰로 직접 이동 시도
+        if let targetDate = date {
             let cal = Calendar.current
-            let y = cal.component(.year, from: event.startDate)
-            let m = cal.component(.month, from: event.startDate)
-            let d = cal.component(.day, from: event.startDate)
+            let y = cal.component(.year, from: targetDate)
+            let m = cal.component(.month, from: targetDate)
+            let d = cal.component(.day, from: targetDate)
 
             let scriptSource = """
             tell application "Calendar"
@@ -827,7 +831,7 @@ public enum CalendarAppLauncher {
         }
         #endif
 
-        // 특정 날짜 이동이 필요 없거나 스크립트 실행 실패 시 캘린더 앱을 바로 엽니다.
+        // 날짜 지정이 없거나 AppleScript 실행 실패 시 캘린더 앱 기본 실행 폴백
         if let appUrl = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") {
             NSWorkspace.shared.openApplication(at: appUrl, configuration: NSWorkspace.OpenConfiguration())
         } else {

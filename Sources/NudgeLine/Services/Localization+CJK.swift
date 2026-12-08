@@ -108,6 +108,9 @@ extension L10n.Key {
         case .todayRemindersOnlyNotice(let t, _): return "予定なし · リマインダー: \(t)"
         case .manageAccountsButton: return "カレンダーアカウントを管理…"
         case .openCalendarApp: return "カレンダーを開く"
+        case .miniCalendarToday: return "今日"
+        case .miniCalendarIncludeCompleted: return "完了済みを含める"
+        case .miniCalendarIncludeCompletedHelp: return "完了したリマインダーもカレンダーとプレビューに表示します。"
         case .resetDefault: return "デフォルトに戻す"
 
         // 9. 업무 시간 및 타임라인 렌더링 범위
@@ -373,6 +376,9 @@ extension L10n.Key {
         case .todayRemindersOnlyNotice(let t, _): return "无日程 · 提醒: \(t)"
         case .manageAccountsButton: return "管理日历账户…"
         case .openCalendarApp: return "打开“日历”"
+        case .miniCalendarToday: return "今天"
+        case .miniCalendarIncludeCompleted: return "包含已完成"
+        case .miniCalendarIncludeCompletedHelp: return "在日历和时间轴预览中同时显示已完成的提醒事项。"
         case .resetDefault: return "恢复默认值"
 
         // 9. 업무 시간 및 타임라인 렌더링 범위
@@ -638,6 +644,9 @@ extension L10n.Key {
         case .todayRemindersOnlyNotice(let t, _): return "無行程 · 提醒: \(t)"
         case .manageAccountsButton: return "管理行事曆帳號…"
         case .openCalendarApp: return "打開「行事曆」"
+        case .miniCalendarToday: return "今天"
+        case .miniCalendarIncludeCompleted: return "包含已完成"
+        case .miniCalendarIncludeCompletedHelp: return "在行事曆與時間軸預覽中同時顯示已完成的提醒事項。"
         case .resetDefault: return "重設為預設值"
 
         // 9. 업무 시간 및 타임라인 렌더링 범위

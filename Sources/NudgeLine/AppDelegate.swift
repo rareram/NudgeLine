@@ -3,9 +3,12 @@ import AppKit
 import SwiftUI
 import Combine
 
-public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopoverDelegate {
     private var overlayPanels: [OverlayPanel] = []
     private var statusItem: NSStatusItem?
+    private var statusMenu: NSMenu?
+    private var miniCalendarPopover: NSPopover?
+    private var popoverDismissMonitor: Any?
     private var cancellables = Set<AnyCancellable>()
     private var globalMouseMonitor: Any?
     private var localMouseMonitor: Any?
@@ -53,6 +56,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
     }
 
     public func applicationWillTerminate(_ notification: Notification) {
+        stopPopoverDismissMonitor()
         stopGlobalMouseTracking()
         stopPresentationTracking()
         overlayPanels.forEach { $0.cleanup() }
@@ -143,7 +147,93 @@ extension AppDelegate {
         let quitItem = NSMenuItem(title: L10n.tr(.quit, lang: settings.language), action: #selector(quitApp), keyEquivalent: "q")
         menu.addItem(quitItem)
 
-        statusItem?.menu = menu
+        // 왼클릭은 미니 달력 팝오버, 우클릭(Ctrl+클릭)은 기존 컨텍스트 메뉴로 분리
+        self.statusMenu = menu
+        statusItem?.menu = nil
+        button.target = self
+        button.action = #selector(handleStatusItemClick(_:))
+        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+    }
+
+    @objc private func handleStatusItemClick(_ sender: NSStatusBarButton) {
+        let event = NSApp.currentEvent
+        let isRightClick = event?.type == .rightMouseUp || (event?.modifierFlags.contains(.control) == true)
+
+        if isRightClick {
+            closeMiniCalendarPopover()
+            guard let menu = statusMenu else { return }
+            // deprecated된 popUpMenu 대신 일시 할당·해제로 우클릭 메뉴 표시 후 왼클릭 액션 유지
+            statusItem?.menu = menu
+            sender.performClick(nil)
+            statusItem?.menu = nil
+            return
+        }
+
+        toggleMiniCalendarPopover(relativeTo: sender)
+    }
+
+    private func toggleMiniCalendarPopover(relativeTo button: NSStatusBarButton) {
+        if let popover = miniCalendarPopover, popover.isShown {
+            closeMiniCalendarPopover()
+            return
+        }
+
+        let popover = miniCalendarPopover ?? makeMiniCalendarPopover()
+        miniCalendarPopover = popover
+        TimelineDatePreviewStore.shared.setCalendarPopoverOpen(true, settings: settings)
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        startPopoverDismissMonitor()
+    }
+
+    private func makeMiniCalendarPopover() -> NSPopover {
+        let popover = NSPopover()
+        popover.behavior = .transient
+        popover.animates = true
+        popover.delegate = self
+
+        let view = MiniCalendarPopoverView(
+            settings: settings,
+            previewStore: TimelineDatePreviewStore.shared,
+            onOpenSettings: { [weak self] in
+                self?.openSettings()
+            },
+            onOpenUpdate: { [weak self] in
+                #if !APP_STORE
+                self?.handleUpdateAction()
+                #endif
+            },
+            onClose: { [weak self] in
+                self?.closeMiniCalendarPopover()
+            }
+        )
+        popover.contentViewController = NSHostingController(rootView: view)
+        return popover
+    }
+
+    private func closeMiniCalendarPopover() {
+        miniCalendarPopover?.performClose(nil)
+    }
+
+    public func popoverDidClose(_ notification: Notification) {
+        stopPopoverDismissMonitor()
+        TimelineDatePreviewStore.shared.setCalendarPopoverOpen(false, settings: settings)
+    }
+
+    // .accessory 비활성 상태에서도 외부 앱 클릭 시 미니 달력 팝오버가 즉시 닫히도록 열림 구간 한정 감시
+    private func startPopoverDismissMonitor() {
+        stopPopoverDismissMonitor()
+        popoverDismissMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            DispatchQueue.main.async {
+                self?.closeMiniCalendarPopover()
+            }
+        }
+    }
+
+    private func stopPopoverDismissMonitor() {
+        if let monitor = popoverDismissMonitor {
+            NSEvent.removeMonitor(monitor)
+            popoverDismissMonitor = nil
+        }
     }
 
     // MARK: - 메뉴바 상태 아이콘 생성 (새 버전 감지 시 우상단 파란색 다이아몬드 뱃지 합성)
