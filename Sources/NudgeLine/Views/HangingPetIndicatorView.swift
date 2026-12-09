@@ -1,4 +1,4 @@
-// 기본 내장 펫 3종(고양이, 강아지, 백호) 에셋 렌더러 라우터 뷰
+// 기본 내장 펫 4종(고양이, 강아지, 백호, 반달곰) 에셋 렌더러 라우터 뷰
 import SwiftUI
 
 public struct HangingPetIndicatorView: View {
@@ -32,6 +32,8 @@ public struct HangingPetIndicatorView: View {
                 JindoDogPetAsset(isHorizontal: isHorizontal, isRightEdge: isRightEdge, isAnimating: isAnimating, accentColor: accentColor)
             case .whiteTiger:
                 WhiteTigerPetAsset(isHorizontal: isHorizontal, isRightEdge: isRightEdge, isAnimating: isAnimating, accentColor: accentColor)
+            case .moonBear:
+                MoonBearPetAsset(isHorizontal: isHorizontal, isRightEdge: isRightEdge, isAnimating: isAnimating, accentColor: accentColor)
             }
         }
     }

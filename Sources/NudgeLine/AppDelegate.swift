@@ -180,6 +180,7 @@ extension AppDelegate {
 
         let popover = miniCalendarPopover ?? makeMiniCalendarPopover()
         miniCalendarPopover = popover
+        applyMiniCalendarAppearance(to: popover)
         TimelineDatePreviewStore.shared.setCalendarPopoverOpen(true, settings: settings)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         startPopoverDismissMonitor()
@@ -190,6 +191,7 @@ extension AppDelegate {
         popover.behavior = .transient
         popover.animates = true
         popover.delegate = self
+        applyMiniCalendarAppearance(to: popover)
 
         let view = MiniCalendarPopoverView(
             settings: settings,
@@ -212,6 +214,19 @@ extension AppDelegate {
 
     private func closeMiniCalendarPopover() {
         miniCalendarPopover?.performClose(nil)
+    }
+
+    // 액션 카드 테마 설정(자동/다크/라이트)과 미니 달력 팝오버 외관 동기화
+    private func applyMiniCalendarAppearance(to popover: NSPopover?) {
+        guard let popover = popover else { return }
+        switch settings.eventCardTheme {
+        case .adaptive:
+            popover.appearance = nil
+        case .dark:
+            popover.appearance = NSAppearance(named: .darkAqua)
+        case .light:
+            popover.appearance = NSAppearance(named: .aqua)
+        }
     }
 
     public func popoverDidClose(_ notification: Notification) {
@@ -427,6 +442,14 @@ extension AppDelegate {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.setupStatusItem()
+            }
+            .store(in: &cancellables)
+
+        // 액션 카드 테마 변경 시 미니 달력 팝오버 외관 즉시 반영
+        settings.$eventCardTheme
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.applyMiniCalendarAppearance(to: self?.miniCalendarPopover)
             }
             .store(in: &cancellables)
 

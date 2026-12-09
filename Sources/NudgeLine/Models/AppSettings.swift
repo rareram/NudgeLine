@@ -77,6 +77,7 @@ public enum HangingPetType: String, Codable, CaseIterable, Identifiable, Sendabl
     case calicoCat   = "calicoCat"   // 삼색고양이
     case jindoDog    = "jindoDog"    // 진도백구
     case whiteTiger  = "whiteTiger"  // 백호 (기본 펫)
+    case moonBear    = "moonBear"    // 반달곰
     case custom      = "custom"      // 사용자 설정 펫
 
     public var id: String { rawValue }
@@ -86,6 +87,7 @@ public enum HangingPetType: String, Codable, CaseIterable, Identifiable, Sendabl
         case .calicoCat: return L10n.tr(.styleHangingCat, lang: lang)
         case .jindoDog: return L10n.tr(.styleHangingDog, lang: lang)
         case .whiteTiger: return L10n.tr(.styleHangingWhiteTiger, lang: lang)
+        case .moonBear: return L10n.tr(.styleHangingMoonBear, lang: lang)
         case .custom: return L10n.tr(.styleCustomPet, lang: lang)
         }
     }
@@ -297,6 +299,7 @@ public enum ReminderMarkerStyle: String, Codable, CaseIterable, Identifiable, Se
         case .whiteTiger: return "🥩"
         case .jindoDog: return "🦴"
         case .calicoCat: return "🐟"
+        case .moonBear: return "🍯"
         case .custom: return "⭐"
         }
     }

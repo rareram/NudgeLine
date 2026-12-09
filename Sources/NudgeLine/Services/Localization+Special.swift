@@ -157,6 +157,7 @@ extension L10n.Key {
         case .styleHangingCat: return "Meo (Calico Cat)"
         case .styleHangingDog: return "Hû (White Dog)"
         case .styleHangingWhiteTiger: return "Râw (White Tiger)"
+        case .styleHangingMoonBear: return "Brog (Moon Bear)"
         case .styleCustomPet: return "Mellon Cîr (Custom)"
         case .languageLabel: return "Lam (Language):"
 
@@ -180,6 +181,7 @@ extension L10n.Key {
         case .petSoundTiger: return "Raw"
         case .petSoundDog: return "Huan"
         case .petSoundCat: return "Mîw"
+        case .petSoundBear: return "Grog"
         case .minutesPrior(let min): return "\(min)m Benn"
         case .eventContactEffectLabel: return "Minui glaw:"
         case .hourlyAlertLabel: return "Lû pân (00m)"

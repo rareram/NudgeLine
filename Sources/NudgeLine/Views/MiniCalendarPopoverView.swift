@@ -312,7 +312,7 @@ public struct MiniCalendarPopoverView: View {
             return Color(white: 0.12)
         }
         if isToday {
-            return .accentColor
+            return .white
         }
         return isInCurrentMonth ? .primary : Color.secondary.opacity(0.45)
     }
@@ -323,7 +323,7 @@ public struct MiniCalendarPopoverView: View {
             return Color(red: 1.0, green: 0.88, blue: 0.42).opacity(0.95)
         }
         if isToday {
-            return Color.accentColor.opacity(isDark ? 0.22 : 0.13)
+            return Color.accentColor.opacity(isDark ? 0.85 : 0.90)
         }
         if hasItems {
             let alpha = isInCurrentMonth ? (isDark ? 0.14 : 0.08) : (isDark ? 0.06 : 0.04)
@@ -337,7 +337,7 @@ public struct MiniCalendarPopoverView: View {
             return Color(red: 0.72, green: 0.56, blue: 0.08).opacity(0.85)
         }
         if isToday {
-            return Color.accentColor.opacity(0.75)
+            return Color.white.opacity(isDark ? 0.28 : 0.20)
         }
         if hasItems {
             let alpha = isInCurrentMonth ? (isDark ? 0.26 : 0.18) : (isDark ? 0.12 : 0.08)

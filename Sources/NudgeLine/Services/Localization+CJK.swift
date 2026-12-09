@@ -157,6 +157,7 @@ extension L10n.Key {
         case .styleHangingCat: return "三毛猫"
         case .styleHangingDog: return "珍島犬 (白)"
         case .styleHangingWhiteTiger: return "白虎"
+        case .styleHangingMoonBear: return "ツキノワグマ"
         case .styleCustomPet: return "カスタムペット"
         case .languageLabel: return "言語:"
 
@@ -180,6 +181,7 @@ extension L10n.Key {
         case .petSoundTiger: return "ガオー"
         case .petSoundDog: return "ワン"
         case .petSoundCat: return "ニャー"
+        case .petSoundBear: return "グォー"
         case .minutesPrior(let min): return "\(min)分前"
         case .eventContactEffectLabel: return "開始エフェクト:"
         case .hourlyAlertLabel: return "毎正時 (00分)"
@@ -425,6 +427,7 @@ extension L10n.Key {
         case .styleHangingCat: return "三花猫"
         case .styleHangingDog: return "白色珍岛犬"
         case .styleHangingWhiteTiger: return "白虎"
+        case .styleHangingMoonBear: return "月熊"
         case .styleCustomPet: return "自定义宠物"
         case .languageLabel: return "语言:"
 
@@ -448,6 +451,7 @@ extension L10n.Key {
         case .petSoundTiger: return "嗷呜"
         case .petSoundDog: return "汪"
         case .petSoundCat: return "喵"
+        case .petSoundBear: return "呜嗷"
         case .minutesPrior(let min): return "提前 \(min) 分钟"
         case .eventContactEffectLabel: return "日程开始特效:"
         case .hourlyAlertLabel: return "整点报时 (00分)"
@@ -693,6 +697,7 @@ extension L10n.Key {
         case .styleHangingCat: return "三花貓"
         case .styleHangingDog: return "白色珍島犬"
         case .styleHangingWhiteTiger: return "白虎"
+        case .styleHangingMoonBear: return "月熊"
         case .styleCustomPet: return "自訂寵物"
         case .languageLabel: return "語言:"
 
@@ -716,6 +721,7 @@ extension L10n.Key {
         case .petSoundTiger: return "嗷嗚"
         case .petSoundDog: return "汪"
         case .petSoundCat: return "喵"
+        case .petSoundBear: return "嗚嗷"
         case .minutesPrior(let min): return "提前 \(min) 分鐘"
         case .eventContactEffectLabel: return "行程開始特效:"
         case .hourlyAlertLabel: return "整點報時 (00分)"

@@ -1872,4 +1872,32 @@ struct TimelineDatePreviewTests {
         #expect(OverlayPanel.previewFallbackAnchorOffset(isHorizontal: false, totalLength: 400) == 100)
         #expect(OverlayPanel.previewFallbackAnchorOffset(isHorizontal: true, totalLength: 1200) == 600)
     }
+
+    @Test("내장 펫 4종 v0.5.5 16프레임 에셋 무결성 및 해상도(160x232) 검증")
+    func testBuiltInPetAssetsIntegrity() {
+        let assets: [(version: String, images: [NSImage])] = [
+            (CatPetFrames.assetVersion, CatPetFrames.cachedImages),
+            (JindoDogPetFrames.assetVersion, JindoDogPetFrames.cachedImages),
+            (WhiteTigerPetFrames.assetVersion, WhiteTigerPetFrames.cachedImages),
+            (MoonBearPetFrames.assetVersion, MoonBearPetFrames.cachedImages)
+        ]
+
+        for asset in assets {
+            #expect(asset.version == "0.5.5")
+            #expect(asset.images.count == 16)
+            for image in asset.images {
+                let rep = image.representations.first
+                #expect(rep?.pixelsWide == 160)
+                #expect(rep?.pixelsHigh == 232)
+            }
+        }
+
+        // 반달곰 이름·의성어·간식 정합성 검증
+        #expect(HangingPetType.moonBear.title(lang: .ko) == "반달곰")
+        #expect(HangingPetType.moonBear.title(lang: .en) == "Moon Bear")
+        #expect(HangingPetType.moonBear.title(lang: .ja) == "ツキノワグマ")
+        #expect(L10n.tr(.petSoundBear, lang: .ko) == "크앙")
+        #expect(L10n.tr(.petSoundBear, lang: .en) == "Grrr")
+        #expect(ReminderMarkerStyle.petItem.snackEmoji(for: .moonBear) == "🍯")
+    }
 }

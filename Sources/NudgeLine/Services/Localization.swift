@@ -260,6 +260,7 @@ public struct L10n {
         case styleHangingCat
         case styleHangingDog
         case styleHangingWhiteTiger
+        case styleHangingMoonBear
         case styleCustomPet
         case languageLabel
 
@@ -283,6 +284,7 @@ public struct L10n {
         case petSoundTiger
         case petSoundDog
         case petSoundCat
+        case petSoundBear
         case minutesPrior(Int)
         case eventContactEffectLabel
         case hourlyAlertLabel
@@ -527,6 +529,7 @@ extension L10n.Key {
         case .styleHangingCat: return "삼색고양이"
         case .styleHangingDog: return "진도백구"
         case .styleHangingWhiteTiger: return "백호"
+        case .styleHangingMoonBear: return "반달곰"
         case .styleCustomPet: return "사용자 설정 펫"
         case .languageLabel: return "언어:"
 
@@ -549,6 +552,7 @@ extension L10n.Key {
         case .petSoundTiger: return "어흥"
         case .petSoundDog: return "멍"
         case .petSoundCat: return "야옹"
+        case .petSoundBear: return "크앙"
         case .minutesPrior(let min): return "\(min)분 전"
         case .eventContactEffectLabel: return "일정 시작 효과:"
         case .hourlyAlertLabel: return "정각 알림"
@@ -778,6 +782,7 @@ extension L10n.Key {
         case .styleHangingCat: return "Calico Cat"
         case .styleHangingDog: return "White Jindo Dog"
         case .styleHangingWhiteTiger: return "White Tiger"
+        case .styleHangingMoonBear: return "Moon Bear"
         case .styleCustomPet: return "Custom Pet"
         case .languageLabel: return "Language:"
 
@@ -800,6 +805,7 @@ extension L10n.Key {
         case .petSoundTiger: return "Roar"
         case .petSoundDog: return "Woof"
         case .petSoundCat: return "Meow"
+        case .petSoundBear: return "Grrr"
         case .minutesPrior(let min): return "\(min) min"
         case .eventContactEffectLabel: return "Event Start Effect:"
         case .hourlyAlertLabel: return "On the Hour"

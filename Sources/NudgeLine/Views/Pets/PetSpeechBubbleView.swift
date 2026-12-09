@@ -224,6 +224,8 @@ public enum PetSpeechBubbleEvaluator {
             soundText = L10n.tr(.petSoundDog, lang: language)
         case .calicoCat:
             soundText = L10n.tr(.petSoundCat, lang: language)
+        case .moonBear:
+            soundText = L10n.tr(.petSoundBear, lang: language)
         case .custom:
             soundText = nil
         }
