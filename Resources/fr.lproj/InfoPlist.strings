@@ -1,0 +1,8 @@
+/* Localized versions of Info.plist keys for French */
+"CFBundleDisplayName" = "NudgeLine";
+"CFBundleName" = "NudgeLine";
+"NSCalendarsFullAccessUsageDescription" = "NudgeLine a besoin d'accéder au calendrier pour afficher l'emploi du temps du jour sur le bord de l'écran.";
+"NSCalendarsUsageDescription" = "NudgeLine a besoin d'accéder au calendrier pour afficher l'emploi du temps du jour sur le bord de l'écran.";
+"NSRemindersFullAccessUsageDescription" = "NudgeLine a besoin d'accéder aux rappels pour afficher les tâches du jour sur le bord de l'écran.";
+"NSRemindersUsageDescription" = "NudgeLine a besoin d'accéder aux rappels pour afficher les tâches du jour sur le bord de l'écran.";
+"NSAppleEventsUsageDescription" = "NudgeLine a besoin de l'autorisation de contrôler Calendrier pour afficher des événements à des dates précises.";

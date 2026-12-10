@@ -1,0 +1,8 @@
+/* Localized versions of Info.plist keys for Dutch */
+"CFBundleDisplayName" = "NudgeLine";
+"CFBundleName" = "NudgeLine";
+"NSCalendarsFullAccessUsageDescription" = "NudgeLine heeft toegang tot je agenda nodig om het schema van vandaag langs de schermrand te tonen.";
+"NSCalendarsUsageDescription" = "NudgeLine heeft toegang tot je agenda nodig om het schema van vandaag langs de schermrand te tonen.";
+"NSRemindersFullAccessUsageDescription" = "NudgeLine heeft toegang tot herinneringen nodig om taken van vandaag langs de schermrand te tonen.";
+"NSRemindersUsageDescription" = "NudgeLine heeft toegang tot herinneringen nodig om taken van vandaag langs de schermrand te tonen.";
+"NSAppleEventsUsageDescription" = "NudgeLine heeft toestemming nodig om Agenda te bedienen voor het openen van een specifieke datum.";

@@ -1720,6 +1720,17 @@ private struct CurrentTimeIndicatorView: View {
                 accentColor: accentColor,
                 forceVisibleWhileSnoozed: forceVisibleWhileSnoozed
             )
+        case .sapsaree:
+            InteractivePetView(
+                petType: .sapsaree,
+                isHorizontal: isHorizontal,
+                isBarHovered: isBarHovered,
+                isPetProximityHovered: isProximityNear,
+                settings: settings,
+                thickness: thickness,
+                accentColor: accentColor,
+                forceVisibleWhileSnoozed: forceVisibleWhileSnoozed
+            )
         case .custom:
             if let petId = settings.selectedCustomPetId {
                 InteractiveCustomPetView(

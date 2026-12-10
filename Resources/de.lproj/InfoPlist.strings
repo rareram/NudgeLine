@@ -1,0 +1,8 @@
+/* Localized versions of Info.plist keys for German */
+"CFBundleDisplayName" = "NudgeLine";
+"CFBundleName" = "NudgeLine";
+"NSCalendarsFullAccessUsageDescription" = "NudgeLine benötigt Zugriff auf den Kalender, um den heutigen Zeitplan am Bildschirmrand anzuzeigen.";
+"NSCalendarsUsageDescription" = "NudgeLine benötigt Zugriff auf den Kalender, um den heutigen Zeitplan am Bildschirmrand anzuzeigen.";
+"NSRemindersFullAccessUsageDescription" = "NudgeLine benötigt Zugriff auf Erinnerungen, um heutige Aufgaben am Bildschirmrand anzuzeigen.";
+"NSRemindersUsageDescription" = "NudgeLine benötigt Zugriff auf Erinnerungen, um heutige Aufgaben am Bildschirmrand anzuzeigen.";
+"NSAppleEventsUsageDescription" = "NudgeLine benötigt die Berechtigung zur Steuerung von Kalender, um Termine an einem bestimmten Datum anzuzeigen.";

@@ -1,0 +1,8 @@
+/* Localized versions of Info.plist keys for Japanese */
+"CFBundleDisplayName" = "NudgeLine";
+"CFBundleName" = "NudgeLine";
+"NSCalendarsFullAccessUsageDescription" = "画面の端に今日の予定を表示するためにカレンダーへのアクセスが必要です。";
+"NSCalendarsUsageDescription" = "画面の端に今日の予定を表示するためにカレンダーへのアクセスが必要です。";
+"NSRemindersFullAccessUsageDescription" = "画面の端に今日のタスクやリマインダーを表示するためにリマインダーへのアクセスが必要です。";
+"NSRemindersUsageDescription" = "画面の端に今日のタスクやリマインダーを表示するためにリマインダーへのアクセスが必要です。";
+"NSAppleEventsUsageDescription" = "カレンダーアプリで特定の日付の予定を開くためにカレンダーの制御権限が必要です。";

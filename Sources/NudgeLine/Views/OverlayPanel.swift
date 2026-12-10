@@ -310,56 +310,13 @@ extension OverlayPanel {
             return
         }
 
-        let targetBounds = self.cgScreenBounds
-
-        var onScreenCoveringApps = Set<String>()
-        var hasFullScreenLayer = false
-        var maxCoveringHeight: CGFloat = 0.0
-
-        for win in windowList {
-            let owner = win[kCGWindowOwnerName as String] as? String ?? ""
-            let pid = (win[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value ?? 0
-            let layer = win[kCGWindowLayer as String] as? Int ?? 0
-            guard pid != currentPid else { continue }
-
-            // 가상 디스플레이 백그라운드 스트리밍/캡처 유틸리티 제외
-            let isVirtualDisplayUtility = owner.contains("Tab Display") || owner.contains("AnyDisplay") || owner.contains("DuetDisplay") || owner.contains("AirPlay")
-            guard !isVirtualDisplayUtility else { continue }
-
-            guard let boundsDict = win[kCGWindowBounds as String] as? [String: Any],
-                  let winBounds = CGRect(dictionaryRepresentation: boundsDict as CFDictionary) else { continue }
-
-            // 일반 사용자 GUI 앱(.regular) 판별 (가상 디스플레이 백그라운드 데몬 배제)
-            let runningApp = NSRunningApplication(processIdentifier: pid)
-            let isRegularApp = (runningApp?.activationPolicy == .regular) || (owner == "Google Chrome" || owner == "IINA" || owner == "Microsoft PowerPoint" || owner == "Keynote")
-
-            // 현재 담당 모니터와 교차하는 전체화면 전용 특수 레이어 감지 (크롬 툴바: 26, 종료 배너: 999)
-            if (layer == 26 || layer == 999) && owner != "Window Server", winBounds.intersects(targetBounds) {
-                hasFullScreenLayer = true
-            }
-
-            // 현재 담당 모니터 화면 안에 떠 있는 화면 크기 창 감지
-            guard layer == 0, isRegularApp,
-                  winBounds.minX >= targetBounds.minX - 15.0, winBounds.minX < targetBounds.maxX,
-                  winBounds.width >= targetBounds.width - 25.0,
-                  winBounds.height >= targetScreen.visibleFrame.height - 25.0 else {
-                continue
-            }
-
-            onScreenCoveringApps.insert(owner)
-            if winBounds.height > maxCoveringHeight {
-                maxCoveringHeight = winBounds.height
-            }
-        }
-
-        // 전체화면 및 프레젠테이션 모드 판별
-        // 1. 특수 오버레이 레이어 기반 전체화면 (툴바 26 / 종료 배너 999 등)
-        let hasFullScreenOverlay = (onScreenCoveringApps.count == 1) && hasFullScreenLayer
-
-        // 2. 물리 화면 전체 덮음 (동영상 플레이어, 프레젠테이션 등)
-        let isFullDisplayCovered = (maxCoveringHeight >= targetBounds.height - 5.0)
-
-        let isOccluded = hasFullScreenOverlay || isFullDisplayCovered
+        let isOccluded = Self.detectFullScreenOcclusion(
+            windowList: windowList,
+            targetBounds: self.cgScreenBounds,
+            visibleFrameHeight: targetScreen.visibleFrame.height,
+            safeAreaTop: targetScreen.safeAreaInsets.top,
+            currentPid: currentPid
+        )
 
         if self.panelState.isOccludedByFullScreen != isOccluded {
             self.panelState.isOccludedByFullScreen = isOccluded
@@ -377,6 +334,79 @@ extension OverlayPanel {
                 self.ignoresMouseEvents = false
             }
         }
+    }
+
+    // 노치 디스플레이 메뉴바 숨김 여부를 결합한 전체화면 판정 순수 함수
+    public static func detectFullScreenOcclusion(
+        windowList: [[String: Any]],
+        targetBounds: CGRect,
+        visibleFrameHeight: CGFloat,
+        safeAreaTop: CGFloat,
+        currentPid: pid_t,
+        isRegularAppCheck: ((pid_t, String) -> Bool)? = nil
+    ) -> Bool {
+        let regularAppChecker = isRegularAppCheck ?? Self.defaultIsRegularApp
+        var onScreenCoveringApps = Set<String>()
+        var hasFullScreenLayer = false
+        var hasVisibleMenuBar = false
+        var maxCoveringHeight: CGFloat = 0.0
+
+        for win in windowList {
+            let owner = win[kCGWindowOwnerName as String] as? String ?? ""
+            let pid = (win[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value ?? 0
+            let layer = win[kCGWindowLayer as String] as? Int ?? 0
+            guard pid != currentPid else { continue }
+
+            // 가상 디스플레이 백그라운드 스트리밍/캡처 유틸리티 제외
+            let isVirtualDisplayUtility = owner.contains("Tab Display") || owner.contains("AnyDisplay") || owner.contains("DuetDisplay") || owner.contains("AirPlay")
+            guard !isVirtualDisplayUtility else { continue }
+
+            guard let boundsDict = win[kCGWindowBounds as String] as? [String: Any],
+                  let winBounds = CGRect(dictionaryRepresentation: boundsDict as CFDictionary) else { continue }
+
+            // 해당 모니터 상단의 시스템 메뉴바(layer 24) 가시 여부 확인 (노치 전체화면과 일반 최대화 구분)
+            if owner == "Window Server" && layer == 24 && winBounds.height > 10.0 && winBounds.intersects(targetBounds) {
+                hasVisibleMenuBar = true
+                continue
+            }
+
+            let isRegularApp = regularAppChecker(pid, owner)
+
+            // 현재 담당 모니터와 교차하는 전체화면 전용 특수 레이어 감지 (크롬 툴바: 26, 종료 배너: 999, 노치 전체화면 MenuBarAgent: 25)
+            let isSpecialFullScreenLayer = ((layer == 26 || layer == 999) && owner != "Window Server") || (owner == "MenuBarAgent" && layer == 25)
+            if isSpecialFullScreenLayer, winBounds.intersects(targetBounds) {
+                hasFullScreenLayer = true
+            }
+
+            // 현재 담당 모니터 화면 안에 떠 있는 화면 크기 창 감지
+            guard layer == 0, isRegularApp,
+                  winBounds.minX >= targetBounds.minX - 15.0, winBounds.minX < targetBounds.maxX,
+                  winBounds.width >= targetBounds.width - 25.0,
+                  winBounds.height >= visibleFrameHeight - 25.0 else {
+                continue
+            }
+
+            onScreenCoveringApps.insert(owner)
+            if winBounds.height > maxCoveringHeight {
+                maxCoveringHeight = winBounds.height
+            }
+        }
+
+        // 1. 특수 오버레이 레이어 기반 전체화면 (툴바 26 / 종료 배너 999 등)
+        let hasFullScreenOverlay = (onScreenCoveringApps.count == 1) && hasFullScreenLayer
+
+        // 2. 물리 화면 전체 덮음 (비노치 디스플레이 및 슬라이드쇼 등)
+        let isFullDisplayCovered = (maxCoveringHeight >= targetBounds.height - 5.0)
+
+        // 3. 노치 디스플레이 네이티브 전체화면 (노치 아래 전체 덮음 + 시스템 메뉴바 숨김)
+        let isNotchFullScreen = (safeAreaTop > 0) && !hasVisibleMenuBar && (onScreenCoveringApps.count == 1) && (maxCoveringHeight >= targetBounds.height - safeAreaTop - 5.0)
+
+        return hasFullScreenOverlay || isFullDisplayCovered || isNotchFullScreen
+    }
+
+    private static func defaultIsRegularApp(pid: pid_t, owner: String) -> Bool {
+        let runningApp = NSRunningApplication(processIdentifier: pid)
+        return (runningApp?.activationPolicy == .regular) || (owner == "Google Chrome" || owner == "IINA" || owner == "Microsoft PowerPoint" || owner == "Keynote")
     }
 }
 
@@ -445,6 +475,7 @@ private final class EdgePassthroughHostingView<Content: View>: NSHostingView<Con
 
         menu.addItem(NSMenuItem.separator())
 
+        #if !APP_STORE
         // Option(⌥) 키 조합 시 고급 탈출구로 '재시작' 옵션 노출
         if event.modifierFlags.contains(.option) {
             let restartItem = NSMenuItem(title: L10n.tr(.restart, lang: settings.language), action: #selector(restartApp(_:)), keyEquivalent: "")
@@ -454,6 +485,7 @@ private final class EdgePassthroughHostingView<Content: View>: NSHostingView<Con
 
             menu.addItem(NSMenuItem.separator())
         }
+        #endif
 
         let quitItem = NSMenuItem(title: L10n.tr(.quit, lang: settings.language), action: #selector(quitApp(_:)), keyEquivalent: "q")
         quitItem.target = self

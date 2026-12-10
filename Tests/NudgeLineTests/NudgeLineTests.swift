@@ -1873,13 +1873,14 @@ struct TimelineDatePreviewTests {
         #expect(OverlayPanel.previewFallbackAnchorOffset(isHorizontal: true, totalLength: 1200) == 600)
     }
 
-    @Test("내장 펫 4종 v0.5.5 16프레임 에셋 무결성 및 해상도(160x232) 검증")
+    @Test("내장 펫 5종 v0.5.5 16프레임 에셋 무결성 및 해상도(160x232) 검증")
     func testBuiltInPetAssetsIntegrity() {
         let assets: [(version: String, images: [NSImage])] = [
             (CatPetFrames.assetVersion, CatPetFrames.cachedImages),
             (JindoDogPetFrames.assetVersion, JindoDogPetFrames.cachedImages),
             (WhiteTigerPetFrames.assetVersion, WhiteTigerPetFrames.cachedImages),
-            (MoonBearPetFrames.assetVersion, MoonBearPetFrames.cachedImages)
+            (MoonBearPetFrames.assetVersion, MoonBearPetFrames.cachedImages),
+            (SapsareePetFrames.assetVersion, SapsareePetFrames.cachedImages)
         ]
 
         for asset in assets {
@@ -1892,12 +1893,116 @@ struct TimelineDatePreviewTests {
             }
         }
 
-        // 반달곰 이름·의성어·간식 정합성 검증
+        // 반달곰·삽살이 이름·의성어·간식 정합성 검증
         #expect(HangingPetType.moonBear.title(lang: .ko) == "반달곰")
         #expect(HangingPetType.moonBear.title(lang: .en) == "Moon Bear")
         #expect(HangingPetType.moonBear.title(lang: .ja) == "ツキノワグマ")
         #expect(L10n.tr(.petSoundBear, lang: .ko) == "크앙")
         #expect(L10n.tr(.petSoundBear, lang: .en) == "Grrr")
         #expect(ReminderMarkerStyle.petItem.snackEmoji(for: .moonBear) == "🍯")
+        #expect(HangingPetType.sapsaree.title(lang: .ko) == "삽살이")
+        #expect(HangingPetType.sapsaree.title(lang: .en) == "Sapsali")
+        #expect(HangingPetType.sapsaree.title(lang: .ja) == "サプサル犬")
+        #expect(HangingPetType.sapsaree.title(lang: .zhHans) == "萨普萨利犬")
+        #expect(HangingPetType.sapsaree.title(lang: .ru) == "Сапсари")
+        #expect(ReminderMarkerStyle.petItem.snackEmoji(for: .sapsaree) == "🦴")
+    }
+
+    @Test("펫 시즌 소품(산타모자) 일정 범위(12/20~12/26), 수동 선택, 에셋 및 소켓 레이아웃 검증")
+    func testPetSeasonalAccessoryScheduleAndLayout() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        func makeDate(_ month: Int, _ day: Int) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 12))!
+        }
+
+        // 1. 에셋 디코딩 및 16프레임 머리 트랙 무결성
+        let hatImage = PetSeasonalAccessory.santaHat.image
+        #expect(hatImage != nil)
+        #expect(hatImage?.representations.first?.pixelsWide == 208)
+        #expect(hatImage?.representations.first?.pixelsHigh == 264)
+        #expect(PetSeasonalAccessory.headTrack4x.count == 16)
+
+        // 2. 자동 모드 12/20~12/26 경계값 판정
+        #expect(PetAccessoryOption.auto.resolvedAccessory(at: makeDate(12, 19), calendar: calendar) == nil)
+        #expect(PetAccessoryOption.auto.resolvedAccessory(at: makeDate(12, 20), calendar: calendar) == .santaHat)
+        #expect(PetAccessoryOption.auto.resolvedAccessory(at: makeDate(12, 25), calendar: calendar) == .santaHat)
+        #expect(PetAccessoryOption.auto.resolvedAccessory(at: makeDate(12, 26), calendar: calendar) == .santaHat)
+        #expect(PetAccessoryOption.auto.resolvedAccessory(at: makeDate(12, 27), calendar: calendar) == nil)
+
+        // 3. 수동 모드 (없음 / 산타모자 고정)
+        #expect(PetAccessoryOption.none.resolvedAccessory(at: makeDate(12, 25), calendar: calendar) == nil)
+        #expect(PetAccessoryOption.santaHat.resolvedAccessory(at: makeDate(7, 15), calendar: calendar) == .santaHat)
+
+        // 4. 펫별 소켓 X 오프셋 반영 및 다국어 키 검증
+        let frameSize = CGSize(width: 44, height: 64)
+        let catLayout = PetSeasonalAccessory.santaHat.layout(for: .calicoCat, frameIndex: 0, petFrameSize: frameSize)
+        let tigerLayout = PetSeasonalAccessory.santaHat.layout(for: .whiteTiger, frameIndex: 0, petFrameSize: frameSize)
+        let dogLayout = PetSeasonalAccessory.santaHat.layout(for: .jindoDog, frameIndex: 0, petFrameSize: frameSize)
+        #expect(tigerLayout.origin.x > catLayout.origin.x)
+        #expect(dogLayout.origin.x < catLayout.origin.x)
+        #expect(catLayout.origin.y == tigerLayout.origin.y)
+
+        #expect(PetAccessoryOption.auto.title(lang: .ko) == "자동 (소품)")
+        #expect(PetAccessoryOption.none.title(lang: .ko) == "없음")
+        #expect(PetAccessoryOption.santaHat.title(lang: .ko) == "산타모자")
+        #expect(PetAccessoryOption.auto.title(lang: .en) == "Auto (Accessory)")
+        #expect(PetAccessoryOption.santaHat.title(lang: .en) == "Santa Hat")
+    }
+
+    @Test("노치 디스플레이 네이티브 전체화면(IINA 등) 감지 및 일반 최대화 창 오탐 방지 검증")
+    func testNotchFullScreenDetection() {
+        func makeWin(owner: String, pid: Int32, layer: Int, rect: CGRect) -> [String: Any] {
+            [
+                kCGWindowOwnerName as String: owner,
+                kCGWindowOwnerPID as String: NSNumber(value: pid),
+                kCGWindowLayer as String: layer,
+                kCGWindowBounds as String: [
+                    "X": rect.origin.x,
+                    "Y": rect.origin.y,
+                    "Width": rect.size.width,
+                    "Height": rect.size.height
+                ]
+            ]
+        }
+
+        let notchBounds = CGRect(x: 0, y: 0, width: 1710, height: 1112)
+        let menuBar = makeWin(owner: "Window Server", pid: 100, layer: 24, rect: CGRect(x: 0, y: 0, width: 1710, height: 38))
+        let menuBarAgent = makeWin(owner: "MenuBarAgent", pid: 110, layer: 25, rect: CGRect(x: 0, y: 0, width: 1710, height: 38))
+        let notchApp = makeWin(owner: "Sapphire", pid: 120, layer: 25, rect: CGRect(x: 667, y: -9, width: 376, height: 56))
+        let iinaFull = makeWin(owner: "IINA", pid: 200, layer: 0, rect: CGRect(x: 0, y: 38, width: 1710, height: 1074))
+        let safariMax = makeWin(owner: "Safari", pid: 300, layer: 0, rect: CGRect(x: 0, y: 38, width: 1710, height: 1074))
+
+        // 1. 노치 디스플레이 IINA 네이티브 전체화면 (Window Server layer 24 유지 + MenuBarAgent layer 25 + 노치 확장 앱 공존) -> 숨김(true)
+        #expect(OverlayPanel.detectFullScreenOcclusion(
+            windowList: [notchApp, menuBarAgent, menuBar, iinaFull],
+            targetBounds: notchBounds,
+            visibleFrameHeight: 1073,
+            safeAreaTop: 37.5,
+            currentPid: 999,
+            isRegularAppCheck: { _, _ in true }
+        ) == true)
+
+        // 2. 노치 디스플레이 일반 데스크톱 창 최대화 (메뉴바 + 노치 확장 앱 있음, MenuBarAgent 없음) -> 유지(false)
+        #expect(OverlayPanel.detectFullScreenOcclusion(
+            windowList: [notchApp, menuBar, safariMax],
+            targetBounds: notchBounds,
+            visibleFrameHeight: 1073,
+            safeAreaTop: 37.5,
+            currentPid: 999,
+            isRegularAppCheck: { _, _ in true }
+        ) == false)
+
+        // 3. 비노치 디스플레이 물리 화면 전체 덮음 -> 기존대로 숨김(true)
+        let stdBounds = CGRect(x: 0, y: 0, width: 1920, height: 1080)
+        let stdFull = makeWin(owner: "VLC", pid: 400, layer: 0, rect: stdBounds)
+        #expect(OverlayPanel.detectFullScreenOcclusion(
+            windowList: [stdFull],
+            targetBounds: stdBounds,
+            visibleFrameHeight: 1055,
+            safeAreaTop: 0,
+            currentPid: 999,
+            isRegularAppCheck: { _, _ in true }
+        ) == true)
     }
 }

@@ -381,9 +381,9 @@ extension CustomPetEditorSheet {
 
     // 단일 파일 크기 및 해상도 유효성 검증 후 이미지 로드 (기준 초과 시 nil 반환)
     private static func loadValidImage(from url: URL) -> NSImage? {
-        guard let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
-              let fileSize = attrs[.size] as? Int64,
-              fileSize <= maxFileSize else {
+        guard let values = try? url.resourceValues(forKeys: [.fileSizeKey]),
+              let fileSize = values.fileSize,
+              Int64(fileSize) <= maxFileSize else {
             return nil
         }
         guard let img = NSImage(contentsOf: url) else { return nil }
@@ -423,29 +423,39 @@ extension CustomPetEditorSheet {
         guard frames.count < Self.maxFramesCount else { return false }
         let group = DispatchGroup()
         let lock = NSLock()
-        var collectedURLs: [URL] = []
+        var collected: [(name: String, image: NSImage)] = []
 
         for provider in providers {
             group.enter()
             provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
                 defer { group.leave() }
-                if let data = item as? Data,
-                   let url = URL(dataRepresentation: data, relativeTo: nil),
-                   url.pathExtension.lowercased() == "png" {
+                let resolvedURL: URL?
+                if let url = item as? URL {
+                    resolvedURL = url
+                } else if let data = item as? Data {
+                    resolvedURL = URL(dataRepresentation: data, relativeTo: nil)
+                } else {
+                    resolvedURL = nil
+                }
+
+                guard let url = resolvedURL, url.pathExtension.lowercased() == "png" else { return }
+                let accessed = url.startAccessingSecurityScopedResource()
+                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+
+                if let image = Self.loadValidImage(from: url) {
                     lock.lock()
-                    collectedURLs.append(url)
+                    collected.append((url.lastPathComponent, image))
                     lock.unlock()
                 }
             }
         }
 
         group.notify(queue: .main) {
-            let sortedURLs = collectedURLs.sorted {
-                $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
-            }
+            let sortedImages = collected
+                .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+                .map(\.image)
             let remainingSlots = max(0, Self.maxFramesCount - self.frames.count)
-            let loadedImages = sortedURLs.prefix(remainingSlots).compactMap { Self.loadValidImage(from: $0) }
-            self.frames.append(contentsOf: loadedImages)
+            self.frames.append(contentsOf: sortedImages.prefix(remainingSlots))
         }
         return true
     }

@@ -78,6 +78,7 @@ public enum HangingPetType: String, Codable, CaseIterable, Identifiable, Sendabl
     case jindoDog    = "jindoDog"    // 진도백구
     case whiteTiger  = "whiteTiger"  // 백호 (기본 펫)
     case moonBear    = "moonBear"    // 반달곰
+    case sapsaree    = "sapsaree"    // 삽살이
     case custom      = "custom"      // 사용자 설정 펫
 
     public var id: String { rawValue }
@@ -88,6 +89,7 @@ public enum HangingPetType: String, Codable, CaseIterable, Identifiable, Sendabl
         case .jindoDog: return L10n.tr(.styleHangingDog, lang: lang)
         case .whiteTiger: return L10n.tr(.styleHangingWhiteTiger, lang: lang)
         case .moonBear: return L10n.tr(.styleHangingMoonBear, lang: lang)
+        case .sapsaree: return L10n.tr(.styleHangingSapsaree, lang: lang)
         case .custom: return L10n.tr(.styleCustomPet, lang: lang)
         }
     }
@@ -297,7 +299,7 @@ public enum ReminderMarkerStyle: String, Codable, CaseIterable, Identifiable, Se
     public func snackEmoji(for petType: HangingPetType) -> String {
         switch petType {
         case .whiteTiger: return "🥩"
-        case .jindoDog: return "🦴"
+        case .jindoDog, .sapsaree: return "🦴"
         case .calicoCat: return "🐟"
         case .moonBear: return "🍯"
         case .custom: return "⭐"
@@ -346,6 +348,7 @@ public final class AppSettings: ObservableObject {
         static let selectedPetType = "settings_selected_pet_type"
         static let selectedCustomPetId = "settings_selected_custom_pet_id"
         static let petHideStyle = "settings_pet_hide_style"
+        static let petAccessoryOption = "settings_pet_accessory_option"
         static let enableSegmentRim = "settings_enable_segment_rim"
         static let enableSegmentGlow = "settings_enable_segment_glow"
         static let dimPastEvents = "settings_dim_past_events"
@@ -432,6 +435,10 @@ public final class AppSettings: ObservableObject {
 
     @Published public var petHideStyle: PetHideStyle {
         didSet { defaults.set(petHideStyle.rawValue, forKey: Keys.petHideStyle) }
+    }
+
+    @Published public var petAccessoryOption: PetAccessoryOption {
+        didSet { defaults.set(petAccessoryOption.rawValue, forKey: Keys.petAccessoryOption) }
     }
 
     @Published public var selectedCustomPetId: String? {
@@ -753,6 +760,9 @@ public final class AppSettings: ObservableObject {
             self.petHideStyle = .tailPeek
             defaults.set(PetHideStyle.tailPeek.rawValue, forKey: Keys.petHideStyle)
         }
+
+        let savedAccessory = defaults.string(forKey: Keys.petAccessoryOption) ?? ""
+        self.petAccessoryOption = PetAccessoryOption(rawValue: savedAccessory) ?? .auto
 
         let savedPosition = defaults.string(forKey: Keys.barPosition) ?? BarPosition.left.rawValue
         self.barPosition = BarPosition(rawValue: savedPosition) ?? .left

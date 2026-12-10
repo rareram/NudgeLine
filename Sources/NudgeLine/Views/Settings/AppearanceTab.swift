@@ -273,8 +273,8 @@ struct AppearanceTab: View {
                     Toggle(L10n.tr(.showPetCompanionLabel, lang: settings.language), isOn: $settings.isPetEnabled)
                         .toggleStyle(.switch)
 
-                    LabeledContent(L10n.tr(.petCharacterLabel, lang: settings.language)) {
-                        HStack {
+                    LabeledContent {
+                        HStack(spacing: 6) {
                             Picker("", selection: petSelectionBinding) {
                                 ForEach(HangingPetType.allCases.filter { $0 != .custom }, id: \.self) { pet in
                                     Text(pet.title(lang: settings.language)).tag(pet.rawValue)
@@ -288,9 +288,22 @@ struct AppearanceTab: View {
                             }
                             .labelsHidden()
                             .pickerStyle(.menu)
-                            .fixedSize()
-                            Spacer()
+
+                            Picker("", selection: $settings.petAccessoryOption) {
+                                ForEach(PetAccessoryOption.allCases) { option in
+                                    Text(option.title(lang: settings.language)).tag(option)
+                                }
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.menu)
+                            .help(L10n.tr(.petAccessoryHelp, lang: settings.language))
+                            .disabled(settings.selectedPetType == .custom)
+
+                            Spacer(minLength: 0)
                         }
+                    } label: {
+                        Text(L10n.tr(.petCharacterLabel, lang: settings.language))
+                            .fixedSize(horizontal: true, vertical: false)
                     }
                     .disabled(!settings.isPetEnabled)
 

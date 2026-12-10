@@ -1,0 +1,8 @@
+/* Localized versions of Info.plist keys for Simplified Chinese */
+"CFBundleDisplayName" = "NudgeLine";
+"CFBundleName" = "NudgeLine";
+"NSCalendarsFullAccessUsageDescription" = "NudgeLine 需要访问日历权限，以在屏幕边缘显示今天的日程。";
+"NSCalendarsUsageDescription" = "NudgeLine 需要访问日历权限，以在屏幕边缘显示今天的日程。";
+"NSRemindersFullAccessUsageDescription" = "NudgeLine 需要访问提醒事项权限，以在屏幕边缘显示今天的待办任务。";
+"NSRemindersUsageDescription" = "NudgeLine 需要访问提醒事项权限，以在屏幕边缘显示今天的待办任务。";
+"NSAppleEventsUsageDescription" = "NudgeLine 需要控制日历的权限，以在日历应用中打开指定日期的日程。";

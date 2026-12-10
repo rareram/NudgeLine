@@ -21,7 +21,8 @@ struct InteractivePetView: View {
             isHorizontal: isHorizontal,
             isRightEdge: settings.barPosition == .right,
             isAnimating: true,
-            accentColor: accentColor
+            accentColor: accentColor,
+            accessoryOption: settings.petAccessoryOption
         )
         // 1. 소멸 투명도
         .opacity(calculateOpacity(isHovered: isHovered, hideStyle: hideStyle))

@@ -220,7 +220,7 @@ public enum PetSpeechBubbleEvaluator {
         switch petType {
         case .whiteTiger:
             soundText = L10n.tr(.petSoundTiger, lang: language)
-        case .jindoDog:
+        case .jindoDog, .sapsaree:
             soundText = L10n.tr(.petSoundDog, lang: language)
         case .calicoCat:
             soundText = L10n.tr(.petSoundCat, lang: language)

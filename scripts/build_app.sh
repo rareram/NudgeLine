@@ -185,6 +185,11 @@ else
     fi
 fi
 
+# 프라이버시 매니페스트(PrivacyInfo.xcprivacy) 탑재
+if [[ -f "${ROOT_DIR}/Resources/PrivacyInfo.xcprivacy" ]]; then
+    cp "${ROOT_DIR}/Resources/PrivacyInfo.xcprivacy" "${RESOURCES_DIR}/"
+fi
+
 # 다국어 InfoPlist.strings 및 lproj 리소스 번들 복사
 for lproj in "${ROOT_DIR}/Resources/"*.lproj; do
     if [[ -d "${lproj}" ]]; then
@@ -193,6 +198,14 @@ for lproj in "${ROOT_DIR}/Resources/"*.lproj; do
 done
 
 if [[ "${IS_MAS}" == true ]]; then
+    # MAS 샌드박스에서는 NSAppleScript를 사용하지 않으므로 미사용 AppleEvents 권한 설명 제거
+    /usr/libexec/PlistBuddy -c "Delete :NSAppleEventsUsageDescription" "${APP_DIR}/Contents/Info.plist" 2>/dev/null || true
+    for strings_file in "${RESOURCES_DIR}/"*.lproj/InfoPlist.strings; do
+        if [[ -f "${strings_file}" ]]; then
+            sed -i '' '/"NSAppleEventsUsageDescription"/d' "${strings_file}"
+        fi
+    done
+
     ENTITLEMENTS_FILE="${ROOT_DIR}/Resources/NudgeLine.entitlements"
     echo ">> 4. Mac App Store 샌드박스 Ad-hoc 서명 적용 (${ENTITLEMENTS_FILE})..."
     codesign --force --deep --entitlements "${ENTITLEMENTS_FILE}" -s - -r="designated => identifier \"${BUNDLE_ID}\"" "${APP_DIR}"

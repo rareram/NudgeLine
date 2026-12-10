@@ -1,0 +1,8 @@
+/* Localized versions of Info.plist keys for Traditional Chinese */
+"CFBundleDisplayName" = "NudgeLine";
+"CFBundleName" = "NudgeLine";
+"NSCalendarsFullAccessUsageDescription" = "NudgeLine 需要存取行事曆權限，以在螢幕邊緣顯示今天的行程。";
+"NSCalendarsUsageDescription" = "NudgeLine 需要存取行事曆權限，以在螢幕邊緣顯示今天的行程。";
+"NSRemindersFullAccessUsageDescription" = "NudgeLine 需要存取提醒事項權限，以在螢幕邊緣顯示今天的待辦事項。";
+"NSRemindersUsageDescription" = "NudgeLine 需要存取提醒事項權限，以在螢幕邊緣顯示今天的待辦事項。";
+"NSAppleEventsUsageDescription" = "NudgeLine 需要控制行事曆的權限，以在行事曆 App 中開啟指定日期的行程。";

@@ -1,0 +1,8 @@
+/* Localized versions of Info.plist keys for Russian */
+"CFBundleDisplayName" = "NudgeLine";
+"CFBundleName" = "NudgeLine";
+"NSCalendarsFullAccessUsageDescription" = "NudgeLine требуется доступ к календарю для отображения расписания на сегодня вдоль края экрана.";
+"NSCalendarsUsageDescription" = "NudgeLine требуется доступ к календарю для отображения расписания на сегодня вдоль края экрана.";
+"NSRemindersFullAccessUsageDescription" = "NudgeLine требуется доступ к напоминаниям для отображения сегодняшних задач вдоль края экрана.";
+"NSRemindersUsageDescription" = "NudgeLine требуется доступ к напоминаниям для отображения сегодняшних задач вдоль края экрана.";
+"NSAppleEventsUsageDescription" = "NudgeLine требуется разрешение на управление Календарём для перехода к событиям на выбранную дату.";

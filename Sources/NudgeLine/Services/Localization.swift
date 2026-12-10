@@ -257,10 +257,15 @@ public struct L10n {
         case petCompanionSection
         case showPetCompanionLabel
         case petCharacterLabel
+        case petAccessoryAuto
+        case petAccessoryNone
+        case petAccessorySantaHat
+        case petAccessoryHelp
         case styleHangingCat
         case styleHangingDog
         case styleHangingWhiteTiger
         case styleHangingMoonBear
+        case styleHangingSapsaree
         case styleCustomPet
         case languageLabel
 
@@ -526,10 +531,15 @@ extension L10n.Key {
         case .petCompanionSection: return "대롱대롱 펫"
         case .showPetCompanionLabel: return "대롱대롱 펫 표시:"
         case .petCharacterLabel: return "펫 캐릭터:"
+        case .petAccessoryAuto: return "자동 (소품)"
+        case .petAccessoryNone: return "없음"
+        case .petAccessorySantaHat: return "산타모자"
+        case .petAccessoryHelp: return "펫 소품 (자동 선택 시 시즌에 맞춰 장착)"
         case .styleHangingCat: return "삼색고양이"
         case .styleHangingDog: return "진도백구"
         case .styleHangingWhiteTiger: return "백호"
         case .styleHangingMoonBear: return "반달곰"
+        case .styleHangingSapsaree: return "삽살이"
         case .styleCustomPet: return "사용자 설정 펫"
         case .languageLabel: return "언어:"
 
@@ -779,10 +789,15 @@ extension L10n.Key {
         case .petCompanionSection: return "Hanging Pet Companion"
         case .showPetCompanionLabel: return "Pet Companion:"
         case .petCharacterLabel: return "Pet Character:"
+        case .petAccessoryAuto: return "Auto (Accessory)"
+        case .petAccessoryNone: return "None"
+        case .petAccessorySantaHat: return "Santa Hat"
+        case .petAccessoryHelp: return "Pet accessory (Auto wears seasonal items automatically)"
         case .styleHangingCat: return "Calico Cat"
         case .styleHangingDog: return "White Jindo Dog"
         case .styleHangingWhiteTiger: return "White Tiger"
         case .styleHangingMoonBear: return "Moon Bear"
+        case .styleHangingSapsaree: return "Sapsali"
         case .styleCustomPet: return "Custom Pet"
         case .languageLabel: return "Language:"
 

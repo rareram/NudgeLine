@@ -55,12 +55,14 @@ public struct AboutView: View {
                     .buttonStyle(.bordered)
                     .controlSize(.small)
 
+                    #if !APP_STORE
                     Link(destination: UpdateService.releasesURL) {
                         Text(L10n.tr(.aboutReleaseNotes, lang: settings.language))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
+                    #endif
                 }
 
                 Link(destination: URL(string: "https://github.com/rareram/NudgeLine/issues")!) {
