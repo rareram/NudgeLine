@@ -113,6 +113,64 @@ extension OverlayPanel {
         return round(min(totalLength * 0.25, 140.0))
     }
 
+    public static let indicatorHitExtraThickness: CGFloat = 8.0
+    public static let indicatorHitHalfLength: CGFloat = 12.0
+
+    /// 현재 시각 인디케이터의 SwiftUI 기준 오프셋(세로 바는 상단 기준 Y, 가로 바는 좌측 기준 X)을 계산합니다.
+    /// 날짜 프리뷰 중이거나 표시 시간 범위 밖이면 nil을 반환합니다.
+    public static func currentIndicatorOffset(
+        at now: Date,
+        settings: AppSettings,
+        panelSize: CGSize,
+        isPreviewingDate: Bool
+    ) -> CGFloat? {
+        guard !isPreviewingDate else { return nil }
+        let dayStart = settings.startDate(for: now)
+        let dayEnd = settings.endDate(for: now)
+        let totalSec = max(60, dayEnd.timeIntervalSince(dayStart))
+        let curSec = now.timeIntervalSince(dayStart)
+        guard curSec >= 0 && curSec <= totalSec else { return nil }
+        let totalLength = settings.barPosition.isHorizontal ? panelSize.width : panelSize.height
+        return CGFloat(curSec / totalSec) * totalLength
+    }
+
+    /// 패널 로컬 좌표가 바 본체 또는 현재 시각 인디케이터 국소 확장 영역에 포함되는지 판정합니다.
+    public static func isPointInHitRegion(
+        localPoint: CGPoint,
+        panelSize: CGSize,
+        barPosition: BarPosition,
+        thickness: CGFloat,
+        indicatorOffset: CGFloat?,
+        isAppKitOrigin: Bool
+    ) -> Bool {
+        guard localPoint.x >= 0, localPoint.x <= panelSize.width,
+              localPoint.y >= 0, localPoint.y <= panelSize.height else {
+            return false
+        }
+
+        let isHorizontal = barPosition.isHorizontal
+        let swiftUIY = isAppKitOrigin ? (panelSize.height - localPoint.y) : localPoint.y
+        let cursorAlongBar = isHorizontal ? localPoint.x : swiftUIY
+
+        let hitThickness: CGFloat
+        if let indicatorOffset, abs(cursorAlongBar - indicatorOffset) <= indicatorHitHalfLength {
+            hitThickness = thickness + indicatorHitExtraThickness
+        } else {
+            hitThickness = thickness
+        }
+
+        switch barPosition {
+        case .left:
+            return localPoint.x <= hitThickness
+        case .right:
+            return localPoint.x >= (panelSize.width - hitThickness)
+        case .bottom:
+            return isAppKitOrigin
+                ? (localPoint.y <= hitThickness)
+                : (localPoint.y >= (panelSize.height - hitThickness))
+        }
+    }
+
     /// [Zero-Interference AppKit Handler] 마우스가 최상단 에지 바를 벗어나면 즉시 이벤트를 통과시켜 타 앱 간섭 방지
     public func handleMouseMoved(at mouseLoc: NSPoint) {
         // 전체화면 상태일 때는 마우스 이벤트를 완전히 통과시킵니다.
@@ -126,23 +184,26 @@ extension OverlayPanel {
         if mouseLoc == lastMouseLoc { return }
         lastMouseLoc = mouseLoc
         let panelRect = self.frame
+        let now = Date()
+        let isPreviewingDate = TimelineDatePreviewStore.shared.isPreviewingDate
+        let indicatorOffset = Self.currentIndicatorOffset(
+            at: now,
+            settings: settings,
+            panelSize: panelRect.size,
+            isPreviewingDate: isPreviewingDate
+        )
 
-        // 1. 마우스가 실제 타임라인 바 영역 안에 있는지 확인
+        // 1. 마우스가 실제 타임라인 바 또는 인디케이터 국소 영역 안에 있는지 확인
         let effectiveThickness = settings.expandOnHover ? max(settings.barWidth, settings.hoverWidth) : settings.barWidth
-        let hitMargin: CGFloat = effectiveThickness
-        let isInsideBar: Bool
-
-        switch settings.barPosition {
-        case .left:
-            let barRect = NSRect(x: panelRect.minX, y: panelRect.minY, width: hitMargin, height: panelRect.height)
-            isInsideBar = barRect.contains(mouseLoc)
-        case .right:
-            let barRect = NSRect(x: panelRect.maxX - hitMargin, y: panelRect.minY, width: hitMargin, height: panelRect.height)
-            isInsideBar = barRect.contains(mouseLoc)
-        case .bottom:
-            let barRect = NSRect(x: panelRect.minX, y: panelRect.minY, width: panelRect.width, height: hitMargin)
-            isInsideBar = barRect.contains(mouseLoc)
-        }
+        let localPoint = CGPoint(x: mouseLoc.x - panelRect.minX, y: mouseLoc.y - panelRect.minY)
+        let isInsideBar = Self.isPointInHitRegion(
+            localPoint: localPoint,
+            panelSize: panelRect.size,
+            barPosition: settings.barPosition,
+            thickness: effectiveThickness,
+            indicatorOffset: indicatorOffset,
+            isAppKitOrigin: true
+        )
 
         // 바 바깥 영역에서는 마우스 이벤트를 무시하여 뒤쪽 창이 클릭되도록 합니다.
         if isInsideBar {
@@ -163,23 +224,26 @@ extension OverlayPanel {
             return
         }
 
-        let now = Date()
-        let dayStart = settings.startDate(for: now)
-        let dayEnd = settings.endDate(for: now)
-        let totalSec = max(60, dayEnd.timeIntervalSince(dayStart))
-        let curSec = now.timeIntervalSince(dayStart)
-        let isInRange = curSec >= 0 && curSec <= totalSec
-        let isPreviewingDate = TimelineDatePreviewStore.shared.isPreviewingDate
-
-        if isInRange || isPreviewingDate {
-            let isHorizontal = settings.barPosition.isHorizontal
-            let totalLength = isHorizontal ? panelRect.width : panelRect.height
-            let anchorOffset: CGFloat
-            if isInRange {
+        let isHorizontal = settings.barPosition.isHorizontal
+        let totalLength = isHorizontal ? panelRect.width : panelRect.height
+        let anchorOffset: CGFloat?
+        if let indicatorOffset {
+            anchorOffset = indicatorOffset
+        } else if isPreviewingDate {
+            let dayStart = settings.startDate(for: now)
+            let dayEnd = settings.endDate(for: now)
+            let totalSec = max(60, dayEnd.timeIntervalSince(dayStart))
+            let curSec = now.timeIntervalSince(dayStart)
+            if curSec >= 0 && curSec <= totalSec {
                 anchorOffset = CGFloat(curSec / totalSec) * totalLength
             } else {
                 anchorOffset = Self.previewFallbackAnchorOffset(isHorizontal: isHorizontal, totalLength: totalLength)
             }
+        } else {
+            anchorOffset = nil
+        }
+
+        if let anchorOffset {
 
             let petScreenPoint: CGPoint
             switch settings.barPosition {
@@ -436,19 +500,23 @@ private final class EdgePassthroughHostingView<Content: View>: NSHostingView<Con
         return nil
     }
 
-    // 바 내부 영역 판정 (윈도우 좌표계 기준, 설정된 두께와 1:1 일치)
+    // 바 본체 및 인디케이터 국소 확장 영역 판정 (윈도우 좌표계 기준, AppKit 좌하단 원점)
     private func isHitInBar(windowPoint: NSPoint) -> Bool {
         let thickness = settings.expandOnHover ? max(settings.barWidth, settings.hoverWidth) : settings.barWidth
-        let hitMargin: CGFloat = thickness
-
-        switch settings.barPosition {
-        case .left:
-            return windowPoint.x >= 0 && windowPoint.x <= hitMargin
-        case .right:
-            return windowPoint.x >= (bounds.width - hitMargin) && windowPoint.x <= bounds.width
-        case .bottom:
-            return windowPoint.y >= 0 && windowPoint.y <= hitMargin
-        }
+        let indicatorOffset = OverlayPanel.currentIndicatorOffset(
+            at: Date(),
+            settings: settings,
+            panelSize: bounds.size,
+            isPreviewingDate: TimelineDatePreviewStore.shared.isPreviewingDate
+        )
+        return OverlayPanel.isPointInHitRegion(
+            localPoint: windowPoint,
+            panelSize: bounds.size,
+            barPosition: settings.barPosition,
+            thickness: thickness,
+            indicatorOffset: indicatorOffset,
+            isAppKitOrigin: true
+        )
     }
 
     // 메뉴 아이템 항상 활성화 유효성 검증

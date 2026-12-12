@@ -1,12 +1,7 @@
 # NudgeLine
 
 <p align="center">
-  <img src="docs/images/app_icon.png?v=2" width="128" height="128" alt="NudgeLine Icon" />
-</p>
-
-<p align="center">
-  <strong>Het schema van vandaag, subtiel rustend aan uw schermrand.</strong><br>
-  <em>macOS 15+ (Sequoia) / Swift 6, SwiftUI</em>
+  Een lichte, native macOS-tijdlijn aan je schermrand voor Apple Agenda en Herinneringen — met 1-klik vergaderen en geanimeerde mascottes.
 </p>
 
 <p align="center">
@@ -15,34 +10,35 @@
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Platform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift Version" />
   <img src="https://img.shields.io/badge/Architecture-Apple%20Silicon%20%2F%20Intel-success.svg" alt="Architecture" />
   <img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="License" />
 </p>
 
+<p align="center">
+  <img src="docs/images/preview_en.png" width="100%" alt="NudgeLine voorbeeld van de macOS-tijdlijn langs de schermrand met Apple Agenda-popover, herinneringsmarkering, 1-klik vergaderknop en geanimeerde mascotte" />
+</p>
+
 ---
 
 ## Waarom NudgeLine?
 
-In het 32-bits macOS-tijdperk vertrouwde de ontwikkelaar dagelijks op het klassieke hulpprogramma [PixelScheduler](https://pixelscheduler.art-mixture.com/). Na de overgang van macOS naar 64-bits stopte de ontwikkeling helaas. NudgeLine is ontstaan uit die nostalgie—opnieuw ontworpen als een moderne, native opvolger voor hedendaags macOS.
+In het 32-bits macOS-tijdperk gebruikte ik elke dag het kleine hulpprogramma [PixelScheduler](https://pixelscheduler.art-mixture.com/). Toen macOS naar 64-bits ging, stopte de ontwikkeling ervan en bleef er een leegte achter. NudgeLine is mijn moderne, native vervolg op dat idee.
 
-Het combineert het minimalistische tijdbalkconcept langs de schermrand van het origineel met interactieve geanimeerde mascottes die wegduiken voor uw cursor, verfijnde starteffecten en naadloze integratie met moderne videovergaderingen en Apple Herinneringen:
+Het behoudt de rustige tijdlijn langs je schermrand en voegt speelse mascottes toe die wegduiken voor je cursor, zachte seintjes voor vergaderingen, een handige minikalender en directe koppelingen met videobellen en Apple Herinneringen:
 
-- **Omgevingsbewust & zonder onderbreking (Zero Interference)**: Een subtiele balk van 1–10 px langs de schermrand houdt u op de hoogte van uw dag zonder dat u een agenda-venster hoeft te openen. Muisklikken en scrollen buiten de balk gaan 100% door naar de actieve werkruimte (browsers, editors), zodat uw workflow intact blijft.
-- **Productiviteit in 1 klik (1-Click Productivity Bridge)**: Neem direct deel aan vergaderingen op 11 platforms (Google Meet, Zoom, Teams, FaceTime, etc.), ontkoppel zakelijke beveiligingslinks (SafeLinks, Google Redirects) automatisch en open taak-URL's (Notion, Slack, Things, Obsidian) met native badges.
-- **Rustgevende feedback (Calm Sensory Feedback)**: Ontvang 5–20 minuten voor afspraken en herinneringen een kort tekstwolkje van het huisdier (of een zachte balk- en markerpuls). Wolkjes verdwijnen na 5 seconden of lossen direct op in wolkdeeltjes bij muisnadering. Geanimeerde mascottes (Lapjeskat, Jindo-hond, Witte tijger) verstoppen zich achter de schermrand en kunnen op elk moment worden gepauzeerd.
-- **100% native en privacygericht (Zero Overhead & Absolute Privacy)**: Zonder externe bibliotheken gebouwd in pure SwiftUI, AppKit en EventKit met een geheugengebruik van minder dan 25 MB in rust. Volledig offline zonder externe netwerkcommunicatie: alle agendapunten en herinneringen worden uitsluitend in het lokale geheugen van uw Mac verwerkt.
-
-<div align="center">
-  <video src="https://github.com/user-attachments/assets/63386ef2-a62a-44bb-a629-badb966f11a5" width="85%" controls></video>
-</div>
+- **Rustig en nooit in de weg**: Een smalle balk van 1–10 px langs je schermrand laat in één oogopslag zien hoe je dag verloopt, zonder een agendavenster te openen. Klikken en scrollen buiten de balk gaan gewoon door naar je browser of editor.
+- **In één klik naar je werk**: Stap direct in vergaderingen op 11 platforms (Google Meet, Zoom, Teams, FaceTime en meer), pak zakelijke SafeLinks automatisch uit en open taaklinks (Notion, Slack, Things, Obsidian) via nette badges.
+- **Zachte seintjes en 5 mascottes**: Krijg 5–20 minuten voor een afspraak of herinnering een kort tekstwolkje (of een subtiele puls op de balk). Wolkjes verdwijnen na 5 seconden of lossen direct op als je muis nadert. Vijf ingebouwde mascottes (Lapjeskat, Jindo-hond, Witte tijger, Maanbeer en Sapsali) houden je gezelschap en zijn op elk moment te pauzeren.
+- **100% native en privé**: Gebouwd met alleen SwiftUI, AppKit en EventKit—geen externe bibliotheken, minder dan 25 MB geheugen en nul tracking. Je agenda blijft altijd op je eigen Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Verstoppen (Kwispelende staart)" alt="Verstoppen (Kwispelende staart)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Verstoppen (Glurend hoofd)" alt="Verstoppen (Glurend hoofd)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Verdwijnen (Pletten)" alt="Verdwijnen (Pletten)" style="margin: 0 18px;" /><br>
-  <em>Geanimeerde mascottes vergezellen u tijdens uw werkdag en verstoppen zich achter de schermrand (6 verstopbewegingen ondersteund).</em>
+  <em>Je mascotte duikt achter de schermrand weg zodra je cursor in de buurt komt (6 bewegingen).</em>
 </p>
 
 ---
@@ -85,45 +81,47 @@ Omdat NudgeLine een open-sourceproject is en niet via de Mac App Store wordt ver
 3. **Apple Events-toestemming**:
    - Wanneer u op een afspraak klikt om deze in Apple Agenda te openen, kan macOS om toestemming vragen voor Apple Events.
 4. **Volledige privacygarantie**:
-   - NudgeLine bevat geen analyse- of trackingsoftware en verstuurt geen netwerktelemetrie. Uw gegevens blijven veilig op uw Mac.
+   - NudgeLine bevat geen analyse- of trackingsoftware en verstuurt geen netwerktelemetrie. Uw gegevens blijven veilig op uw Mac. Lees meer in het [Privacybeleid](PRIVACY.md).
 
 ---
 
 ## Belangrijkste functies
 
 ### 1. Tijdlijnbalk aan de schermrand
-- **Flexibele positie**: Plaats de balk aan de linker-, rechter- of onderrand van het scherm.
-- **Ondersteuning voor meerdere beeldschermen**: Weergeven op het hoofdscherm of spiegelen over alle aangesloten schermen.
-- **Aanpasbare dikte**: Van 1 tot 10 px, met optionele verbreding bij aanwijzen.
-- **Gedimde voltooide afspraken**: Afgelopen afspraken worden gedimd naar 35% dekking en herstellen bij aanwijzen.
-- **Overlappende afspraken**: Vloeiende ademende overgangen tussen gelijktijdige afspraken.
-- **Tijdmarkeringen**: Driehoekige inkeping, ronde koepel, uitstekend blok of puntring met optionele neongloed.
+- **Flexibele positie**: Plaats de balk aan de linker-, rechter- of onderrand van je scherm.
+- **Meerdere beeldschermen**: Alleen op het hoofdscherm of op alle aangesloten schermen tegelijk.
+- **Automatisch verbergen bij volledig scherm**: Verdwijnt vanzelf bij fullscreen video's en presentaties (ook op MacBooks met notch), met een extra optie voor schermdelen.
+- **Aanpasbare dikte**: Van 1 tot 10 px, met optionele verbreding zodra je eroverheen beweegt.
+- **Gedimde voorbije afspraken**: Afgelopen blokken vervagen zachtjes en krijgen hun kleur terug zodra je ze aanwijst.
+- **Overlappende afspraken**: Gelijktijdige afspraken lopen vloeiend in elkaar over zonder rommelig te worden.
+- **Tijdmarkeringen**: Driehoekje, ronde koepel, blokje of ringetje met optionele gloed.
 
-### 2. Interactieve popovers en snelle acties
-- **Informatiekaarten**: Wijs een segment aan om titel, tijd, locatie, notities en de deelnameknop te bekijken.
-- **Snelle weergave**: Geen onnodige weergavelagen voor een directe, soepele popover-ervaring.
-- **Hoog contrast**: Automatische aanpassing van tekst en knoppen voor lichte en donkere modus.
-- **Teller buiten het bereik**: Compact overzicht van dagactiviteiten en afspraken buiten het zichtbare venster (bijv. `3 buiten tijdlijn (21:00)`).
+### 2. Popovers en minikalender
+- **Actiekaarten**: Wijs een blok aan voor titel, tijd, locatie, notities en een knop om direct mee te bellen.
+- **Minikalender & datumvoorbeeld**: Kies een eerdere of toekomstige dag in de minikalender om die direct op je tijdlijn te bekijken; zodra je wegbeweegt springt hij vanzelf terug naar vandaag.
+- **Directe reactie & goed leesbaar**: Reageert zonder vertraging en blijft scherp in zowel de lichte als donkere modus.
+- **Overzicht buiten de tijdlijn**: Vat dagactiviteiten en afspraken buiten je werktijden netjes samen (bijv. `3 buiten tijdlijn (21:00)`).
 
-### 3. Geanimeerde mascottes en micro-interacties
-- **3 ingebouwde mascottes**: Lapjeskat, Jindo-hond en Witte tijger (3D-stijl animaties met 16 frames).
-- **Tekstwolkjes & meldingen vooraf**: Kies **Wolkje** (standaard) of **Tijdlijn** (balk- en markerpuls) 5–20 minuten voor afspraken en herinneringen. Wolkjes tonen een korte melding met een gelokaliseerd dierengeluid (Grom, Woef, Miauw) gedurende 5 seconden en lossen bij muisnadering direct op in wolkdeeltjes. Met **Uitgebreid** worden naast vergaderingen, prioritaire herinneringen en updates ook alle reguliere afspraken, herinneringen, een dagoverzicht en een extra melding 3 minuten vooraf getoond.
+### 3. Geanimeerde mascottes en interacties
+- **5 ingebouwde mascottes**: Lapjeskat, Jindo-hond, Witte tijger, Maanbeer en Sapsali (3D-stijl animaties met 16 frames).
+- **Seizoensaccessoires**: Rond Kerstmis (20–26 dec) zet je mascotte vanzelf een kerstmuts op, of schakel hem zelf aan of uit in Instellingen.
+- **Tekstwolkjes & meldingen vooraf**: Kies **Wolkje** (standaard) of **Tijdlijn** (subtiele puls) 5–20 minuten voor afspraken en herinneringen. Wolkjes blijven 5 seconden staan en lossen op zodra je cursor nadert. Met **Uitgebreid** krijg je ook gewone afspraken, herinneringen, een dagoverzicht en een extra seintje 3 minuten vooraf.
 - **6 verstopbewegingen**:
-  - `tailPeek`: Lichaam achter de schermrand, staart kwispelt.
-  - `headPeek`: Lichaam verstopt, hoofd gluurt tevoorschijn.
-  - `pop`: Krimpt snel en verdwijnt met een plop-effect.
-  - `vortex`: Draait weg in een draaikolk.
-  - `squish`: Drukt plat tegen de schermrand.
-  - `smoke`: Vervaagt zachtjes als rook.
-- **Aangepaste mascottes**: Importeer uw eigen PNG-reeksen met aanpasbare beeldsnelheid (FPS) en verstopafstand.
-- **Snooze-modus**: Klik op de huidige tijdmarkering om de mascotte tijdelijk te verbergen met een aftellende vloeibare golf.
+  - `tailPeek`: Lichaam weg, alleen een kwispelende staart blijft zichtbaar.
+  - `headPeek`: Lichaam verstopt, koppie gluurt om de hoek.
+  - `pop`: Krimpt weg met een vrolijke plop.
+  - `vortex`: Draait weg in een kleine draaikolk.
+  - `squish`: Drukt zich plat tegen de schermrand.
+  - `smoke`: Vervaagt zachtjes als een wolkje rook.
+- **Eigen mascottes**: Sleep je eigen PNG-reeks (tot 30 frames) naar binnen en stel FPS en verstoppositie live bij.
+- **Snooze-modus**: Klik op de tijdmarkering of tooltip om je mascotte even te laten rusten, met een rustige gloed en afteller.
 
 ### 4. Apple Herinneringen op de tijdlijn
-- **Tijdgebonden markeringen**: Toont de herinneringen van vandaag met een specifieke eindtijd direct op de balk.
+- **Tijdgebonden markeringen**: Herinneringen van vandaag met een vaste tijd staan precies op de juiste plek op de balk.
 - **Twee markerstijlen**:
-  - **SF Symbols-iconen**: Vlag, ruit, hart of ster in de kleur van de herinneringenlijst.
-  - **Traktaties**: Vis voor de kat, bot voor de hond, vlees voor de tijger.
-- **Interactieve checklist**: Vink voltooide herinneringen direct af vanuit het popover-venster.
+  - **SF Symbols**: Vlag, ruit, hart of ster in de kleur van je lijst.
+  - **Traktaties**: Vis voor de kat, bot voor de Jindo-hond en Sapsali, vlees voor de tijger, honingpot voor de Maanbeer.
+- **Direct afvinken**: Vink taken af vanuit de popover zonder de app Herinneringen te openen.
 
 ---
 
@@ -172,7 +170,7 @@ open "build/NudgeLine.app"
 
 ### Unittests uitvoeren
 
-Voer de volledige geautomatiseerde testsuite uit (61 tests verdeeld over 10 suites) die lokalisatie, herinneringen, afspraaksegmentatie, wolkjes-evaluatie en beveiligingsfilters valideert:
+Voer de volledige geautomatiseerde testsuite uit (69 tests verdeeld over 11 suites) voor lokalisatie, herinneringen, afspraaksegmentatie, wolkjes, fullscreen-detectie en beveiligingsfilters:
 
 ```bash
 ./scripts/run_tests.sh
@@ -211,6 +209,19 @@ NudgeLine ondersteunt 10 officiële talen conform de Apple macOS HIG-standaarden
 En een geheime verborgen taal die op speciale momenten of via verborgen interacties ontdekt kan worden.
 
 U kunt de weergavetaal op elk moment wijzigen via **Instellingen > Algemeen > Taal**.
+
+---
+
+## Veelgestelde vragen (FAQ)
+
+**Werkt NudgeLine met Google Agenda, Outlook of iCloud?**
+Ja. NudgeLine leest direct uit macOS Agenda (EventKit), dus elk **iCloud-, Google Calendar-, Outlook- of Exchange-account** dat aan je macOS Systeeminstellingen is gekoppeld verschijnt vanzelf — zonder extra inloggen.
+
+**Zit de balk in de weg bij fullscreen video's of schermdelen?**
+Nee. Klikken en scrollen buiten de balk gaan gewoon door naar je apps, en bij fullscreen video's, presentaties (ook op MacBooks met notch) en schermdelen verbergt NudgeLine zich automatisch.
+
+**Verlaat mijn agenda ooit mijn Mac?**
+Nooit. Alle afspraken en herinneringen blijven strikt in het lokale geheugen van je Mac, zonder tracking of telemetrie. Zie [PRIVACY.md](PRIVACY.md) voor details.
 
 ---
 

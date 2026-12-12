@@ -361,17 +361,20 @@ public struct TimelineBarView: View {
                     y: isHorizontal ? 0 : pos
                 )
 
-                // 3-1. 인디케이터 클릭 히트 타깃 (오늘 타임라인 전용 펫 스누즈 토글)
+                // 3-1. 인디케이터 클릭 히트 타깃 (오늘 타임라인 전용 펫 스누즈 토글, 호버 감지 반경과 1:1 일치)
                 if !isPreviewingDate && timeOffset != nil {
+                    let hitHalfLength = OverlayPanel.indicatorHitHalfLength
+                    let hitLength = hitHalfLength * 2
+                    let hitThickness = currentThickness + OverlayPanel.indicatorHitExtraThickness
                     Color.clear
                         .frame(
-                            width: isHorizontal ? 28 : currentThickness + 8,
-                            height: isHorizontal ? currentThickness + 8 : 28
+                            width: isHorizontal ? hitLength : hitThickness,
+                            height: isHorizontal ? hitThickness : hitLength
                         )
                         .contentShape(Rectangle())
                         .offset(
-                            x: isHorizontal ? pos - 14 : 0,
-                            y: isHorizontal ? 0 : pos - 14
+                            x: isHorizontal ? pos - hitHalfLength : 0,
+                            y: isHorizontal ? 0 : pos - hitHalfLength
                         )
                         .onTapGesture {
                             if settings.enablePetSnooze {
@@ -559,17 +562,17 @@ public struct TimelineBarView: View {
     ) {
         switch phase {
         case .active(let location):
-            // 물리 바 두께 범위 검사
+            // 물리 바 두께 및 현재 시각 인디케이터 국소 확장 영역 검사 (AppKit 히트 가드와 동일 기준)
             let effectiveThickness = isBarHovered && settings.expandOnHover ? settings.hoverWidth : settings.barWidth
-            let isWithinPhysicalBar: Bool
-            switch settings.barPosition {
-            case .left:
-                isWithinPhysicalBar = location.x >= 0 && location.x <= effectiveThickness
-            case .right:
-                isWithinPhysicalBar = location.x >= (geometry.size.width - effectiveThickness) && location.x <= geometry.size.width
-            case .bottom:
-                isWithinPhysicalBar = location.y >= (geometry.size.height - effectiveThickness) && location.y <= geometry.size.height
-            }
+            let activeIndicatorOffset = isPreviewingDate ? nil : timeOffset
+            let isWithinPhysicalBar = OverlayPanel.isPointInHitRegion(
+                localPoint: location,
+                panelSize: geometry.size,
+                barPosition: settings.barPosition,
+                thickness: effectiveThickness,
+                indicatorOffset: activeIndicatorOffset,
+                isAppKitOrigin: false
+            )
 
             guard isWithinPhysicalBar else {
                 if isBarHovered {
@@ -592,7 +595,7 @@ public struct TimelineBarView: View {
             let cursorCoord = isHorizontal ? location.x : location.y
 
             // 현재 시각 인디케이터 인접 감지 (12px 이내, 오늘 타임라인 전용)
-            if !isPreviewingDate, let timePos = timeOffset, abs(cursorCoord - timePos) <= 12 {
+            if !isPreviewingDate, let timePos = timeOffset, abs(cursorCoord - timePos) <= OverlayPanel.indicatorHitHalfLength {
                 if hoveredActiveId != "__TIME_TOOLTIP__" {
                     hoveredActiveId = "__TIME_TOOLTIP__"
                     hoveredFocusId = nil

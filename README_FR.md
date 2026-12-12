@@ -1,12 +1,7 @@
 # NudgeLine
 
 <p align="center">
-  <img src="docs/images/app_icon.png?v=2" width="128" height="128" alt="NudgeLine Icon" />
-</p>
-
-<p align="center">
-  <strong>L'emploi du temps d'aujourd'hui, discrètement posé au bord de votre écran.</strong><br>
-  <em>macOS 15+ (Sequoia) / Swift 6, SwiftUI</em>
+  Une barre de chronologie macOS légère et native au bord de l'écran pour Calendrier et Rappels Apple — avec accès aux réunions en 1 clic et compagnons animés.
 </p>
 
 <p align="center">
@@ -15,34 +10,35 @@
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Plateforme" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Version de Swift" />
   <img src="https://img.shields.io/badge/Architecture-Apple%20Silicon%20%2F%20Intel-success.svg" alt="Architecture" />
   <img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="Licence" />
 </p>
 
+<p align="center">
+  <img src="docs/images/preview_en.png" width="100%" alt="Aperçu de NudgeLine : barre de chronologie au bord de l'écran macOS avec carte Calendrier Apple, marqueur Rappels, bouton de réunion en 1 clic et compagnon animé" />
+</p>
+
 ---
 
 ## Pourquoi NudgeLine ?
 
-À l'époque de macOS 32 bits, le développeur appréciait et utilisait au quotidien un utilitaire classique nommé [PixelScheduler](https://pixelscheduler.art-mixture.com/). Après la transition de macOS vers le 64 bits, son développement s'est malheureusement arrêté. NudgeLine est né de cette nostalgie : conçu comme un successeur moderne et natif pour le macOS d'aujourd'hui.
+À l'époque de macOS 32 bits, j'utilisais tous les jours un petit utilitaire appelé [PixelScheduler](https://pixelscheduler.art-mixture.com/). Quand macOS est passé au 64 bits, il a cessé d'exister, et rien ne l'a vraiment remplacé. NudgeLine en reprend l'esprit pour le macOS d'aujourd'hui.
 
-Il reprend le concept original d'une ligne de temps discrète au bord de l'écran, enrichi de mascottes animées qui s'esquivent à l'approche du curseur, d'effets visuels de début d'événement et d'intégrations fluides avec les visioconférences modernes et les Rappels Apple :
+On retrouve cette fine ligne de temps posée au bord de l'écran, enrichie de petits compagnons qui se cachent à l'approche du curseur, de rappels tout en douceur avant vos réunions, d'un mini-calendrier et d'accès directs à vos visioconférences et Rappels Apple :
 
-- **Présence ambiante & Zéro interférence** : Une fine barre de 1 à 10 px le long du bord de l'écran vous permet de suivre votre journée sans ouvrir de fenêtre de calendrier. Les clics de souris et les défilements en dehors de la barre traversent directement l'espace de travail (navigateurs, éditeurs de code), sans jamais interrompre votre flux de travail.
-- **Pont de productivité en 1 clic** : Rejoignez instantanément vos réunions sur 11 plateformes (Google Meet, Zoom, Teams, FaceTime, etc.), déballez automatiquement les liens de sécurité d'entreprise (SafeLinks, redirections Google) et ouvrez directement vos liens de tâches (Notion, Slack, Things, Obsidian) grâce à des badges natifs.
-- **Rappels sensoriels discrets** : Recevez une courte bulle de bande dessinée de votre compagnon (ou une douce pulsation de la barre et des marqueurs) 5 à 20 minutes avant vos réunions et rappels. Les bulles disparaissent après 5 secondes ou se dissipent en nuages à l'approche du curseur. Les mascottes animées (Chat calico, Chien Jindo blanc, Tigre blanc) se cachent derrière le bord de l'écran et peuvent être mises en pause à tout moment.
-- **100% natif & Confidentialité totale** : Développé sans dépendance externe en pur SwiftUI, AppKit et EventKit, avec une empreinte mémoire inférieure à 25 Mo en veille. Zéro télémétrie réseau externe : tous vos événements de calendrier et rappels sont traités exclusivement en mémoire locale sur votre Mac.
-
-<div align="center">
-  <video src="https://github.com/user-attachments/assets/a3380d76-9313-4f39-83aa-e25fc015ea8e" width="85%" controls></video>
-</div>
+- **Discret et jamais dans vos pattes** : Une fine barre de 1 à 10 px longe le bord de l'écran pour suivre le rythme de votre journée sans ouvrir Calendrier. En dehors de la barre, vos clics et défilements passent directement à vos fenêtres actives.
+- **Accès en un clic** : Rejoignez vos appels sur 11 plateformes (Google Meet, Zoom, Teams, FaceTime, etc.), nettoyez automatiquement les liens SafeLinks d'entreprise et ouvrez vos tâches (Notion, Slack, Things, Obsidian) via de jolis badges natifs.
+- **Rappels doux et 5 compagnons** : 5 à 20 minutes avant une réunion ou un rappel, votre compagnon affiche une petite bulle (ou la barre pulse doucement). La bulle s'efface après 5 secondes ou se dissipe dès que la souris approche. Cinq mascottes intégrées (Chat calico, Chien Jindo, Tigre blanc, Ours lune et Sapsali) vous accompagnent et peuvent être mises en pause à tout moment.
+- **100 % natif et privé** : Développé uniquement avec SwiftUI, AppKit et EventKit — aucune dépendance externe, moins de 25 Mo en mémoire et zéro télémétrie. Votre emploi du temps ne quitte jamais votre Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Se cacher (Queue remuante)" alt="Se cacher (Queue remuante)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Se cacher (Tête curieuse)" alt="Se cacher (Tête curieuse)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Disparaître (Écrasé)" alt="Disparaître (Écrasé)" style="margin: 0 18px;" /><br>
-  <em>Les mascottes animées vous accompagnent discrètement et s'effacent derrière le bord de l'écran à l'approche du curseur (6 mouvements pris en charge).</em>
+  <em>Votre compagnon se glisse derrière le bord de l'écran dès que votre curseur s'approche (6 animations).</em>
 </p>
 
 ---
@@ -85,45 +81,47 @@ NudgeLine étant un projet open-source non distribué sur le Mac App Store, macO
 3. **Autorisation Apple Events** :
    - Lors d'un clic sur un événement pour ouvrir l'application Calendrier d'Apple à cette date spécifique, macOS peut demander une autorisation Apple Events.
 4. **Garantie de zéro télémétrie** :
-   - NudgeLine ne contient **aucun outil d'analyse, de traçage ou de télémétrie réseau**. Vos données restent strictement confinées sur votre Mac.
+   - NudgeLine ne contient **aucun outil d'analyse, de traçage ou de télémétrie réseau**. Vos données restent strictement confinées sur votre Mac. Consultez notre [Politique de confidentialité](PRIVACY.md).
 
 ---
 
 ## Fonctionnalités principales
 
 ### 1. Barre de chronologie au bord de l'écran
-- **Positionnement flexible** : Ancrez la barre le long du bord gauche, droit ou inférieur de votre écran.
-- **Multi-écrans** : Affichez la barre sur votre écran principal ou dupliquez-la sur tous les écrans connectés.
-- **Épaisseur personnalisable** : Épaisseur normale de 1 px à 10 px, avec extension optionnelle au survol.
-- **Atténuation des événements passés** : Les événements terminés s'atténuent à 35% d'opacité et de saturation, et retrouvent leurs couleurs vives au survol de la souris.
-- **Horaires superposés** : Transitions en fondu croisé alterné pour les événements simultanés.
-- **Indicateurs horaires** : Styles Triangle, Dôme arrondi, Bloc saillant ou Anneau ponctuel avec lueur néon optionnelle.
+- **Placement libre** : Fixez la barre sur le bord gauche, droit ou inférieur de votre écran.
+- **Multi-écrans** : Affichez-la sur l'écran principal ou sur tous vos écrans connectés.
+- **Masquage auto en plein écran** : S'efface automatiquement pendant les vidéos et présentations en plein écran (MacBook avec encoche inclus), avec une option pour le partage d'écran.
+- **Épaisseur ajustable** : De 1 à 10 px, avec un élargissement doux au survol.
+- **Événements passés adoucis** : Les créneaux terminés s'estompent légèrement et reprennent leurs couleurs au survol.
+- **Horaires superposés** : Les événements simultanés alternent en fondu croisé sans surcharger la barre.
+- **Indicateurs horaires** : Triangle, Dôme arrondi, Bloc saillant ou Anneau, avec lueur néon en option.
 
-### 2. Cartes contextuelles interactives & Actions instantanées
-- **Cartes détaillées** : Survolez un segment pour afficher le titre, l'horaire, le lieu, les notes et le bouton d'accès en 1 clic à la réunion.
-- **Réponse instantanée** : Rendu sans latence ni scintillement au survol du curseur.
-- **Contraste élevé adaptatif** : Ajuste automatiquement le contraste du texte et des boutons selon les modes Clair et Sombre.
-- **Compteur hors chronologie** : Résume proprement les événements de la journée entière et ceux situés hors de la plage horaire définie (ex. : `3 hors plage (21:00)`).
+### 2. Cartes contextuelles & Mini-calendrier
+- **Cartes d'action** : Survolez un créneau pour voir le titre, l'horaire, le lieu, les notes et un bouton pour rejoindre la réunion en 1 clic.
+- **Mini-calendrier & aperçu de date** : Choisissez n'importe quelle date passée ou future pour prévisualiser cette journée sur la barre — dès que vous éloignez le curseur, elle revient à aujourd'hui.
+- **Réactif et lisible** : Affichage instantané, contrasté et net en mode Clair comme en mode Sombre.
+- **Compteur hors plage** : Résume les événements sur toute la journée et ceux en dehors de vos horaires affichés (ex. : `3 hors plage (21:00)`).
 
-### 3. Mascottes animées & Interactions physiques
-- **3 mascottes intégrées** : Chat calico, Chien Jindo blanc et Tigre blanc (animations de style 3D en 16 images).
-- **Bulles du compagnon & rappels anticipés** : Choisissez **Bulle** (par défaut) ou **Chronologie** (pulsation de barre/marqueur) 5 à 20 minutes avant vos événements et rappels. Les bulles affichent un message court suivi du cri localisé du compagnon (Grrr, Ouaf, Miaou) pendant 5 secondes et se dissipent en nuages à l'approche du curseur. Cochez **Mode détaillé** pour inclure, en plus des réunions, rappels prioritaires et mises à jour, tous les événements, rappels ordinaires, un résumé quotidien et un rappel supplémentaire 3 minutes avant.
-- **6 mouvements de dissimulation fluides** :
-  - `tailPeek` : Corps caché derrière le bord, remuant la queue.
-  - `headPeek` : Corps caché, tête curieuse jetant un coup d'œil.
-  - `pop` : Rétrécit et s'efface avec un effet pop.
-  - `vortex` : Disparaît en tourbillon.
-  - `squish` : S'écrase doucement contre le bord de l'écran.
-  - `smoke` : Se dissipe progressivement dans une fumée légère.
-- **Mascottes personnalisées** : Importez vos propres séquences d'images PNG avec réglage des FPS et décalages en direct.
-- **Mise en pause (Snooze)** : Cliquez sur l'indicateur de temps ou le message d'aide pour masquer temporairement la mascotte. Affiche une lueur pulsée et un décompte en onde liquide.
+### 3. Mascottes animées & Interactions
+- **5 mascottes intégrées** : Chat calico, Chien Jindo, Tigre blanc, Ours lune et Sapsali (animations 3D en 16 images).
+- **Accessoires de saison** : Pendant les fêtes (20–26 déc.), votre compagnon enfile automatiquement un bonnet de Noël, activable ou désactivable à tout moment dans les Réglages.
+- **Bulles & rappels anticipés** : Choisissez **Bulle** (par défaut) ou **Chronologie** (pulsation douce) 5 à 20 minutes avant vos rendez-vous et rappels. Les bulles s'affichent 5 secondes et s'envolent en nuages quand la souris s'approche. Le **Mode détaillé** ajoute les événements courants, rappels ordinaires, un résumé matinal et un rappel 3 minutes avant.
+- **6 mouvements pour se cacher** :
+  - `tailPeek` : Se cache derrière le bord en remuant la queue.
+  - `headPeek` : Cache son corps et passe juste la tête.
+  - `pop` : Rétrécit et disparaît d'un petit pop.
+  - `vortex` : Tourbillonne avant de s'éclipser.
+  - `squish` : S'aplatit tout contre le bord.
+  - `smoke` : S'évapore en un léger nuage de fumée.
+- **Mascottes personnalisées** : Glissez vos propres séquences PNG (jusqu'à 30 images) et réglez les FPS et le décalage en direct.
+- **Mode pause (Snooze)** : Cliquez sur l'indicateur d'heure ou l'infobulle pour laisser votre compagnon se reposer, avec une douce lueur et un compte à rebours.
 
-### 4. Rappels Apple intégrés à la chronologie
-- **Marqueurs précis** : Affiche les rappels du jour ayant une heure définie directement sur la barre de chronologie.
+### 4. Rappels Apple sur la chronologie
+- **Marqueurs précis** : Les rappels du jour avec une heure définie apparaissent directement sur la barre.
 - **Deux styles de marqueurs** :
-  - **Symboles SF** : Icônes Drapeau, Diamant, Cœur ou Étoile reprenant la couleur de votre liste de rappels.
-  - **Friandises pour mascottes** : Objets adaptés à chaque mascotte (Poisson pour le chat, Os pour le chien, Viande pour le tigre).
-- **Liste interactive** : Cochez les rappels terminés directement depuis la carte contextuelle sans ouvrir l'application Rappels.
+  - **Symboles SF** : Drapeau, Diamant, Cœur ou Étoile aux couleurs de votre liste.
+  - **Friandises** : Poisson pour le chat, Os pour le Chien Jindo et le Sapsali, Viande pour le tigre, Pot de miel pour l'Ours lune.
+- **Validation en un clic** : Cochez vos rappels terminés depuis la carte sans même ouvrir l'app Rappels.
 
 ---
 
@@ -186,7 +184,7 @@ open "build/NudgeLine.app"
 
 ### Exécuter les tests unitaires
 
-Exécutez la suite de tests automatisés (61 tests répartis en 10 suites) couvrant la localisation, l'analyse des rappels, la segmentation des événements, les bulles d'alerte et les filtres de sécurité :
+Exécutez la suite de tests automatisés (69 tests répartis en 11 suites) couvrant la localisation, l'analyse des rappels, la segmentation des événements, les bulles, la détection plein écran et les filtres de sécurité :
 
 ```bash
 ./scripts/run_tests.sh
@@ -226,6 +224,19 @@ NudgeLine prend en charge nativement 10 langues conformes aux directives Apple H
 Ainsi qu'une langue secrète attendant d'être découverte lors d'occasions particulières ou au détour d'interactions subtiles.
 
 Changez votre langue d'affichage à tout moment dans **Réglages > Général > Langue**.
+
+---
+
+## Questions fréquentes (FAQ)
+
+**NudgeLine fonctionne-t-il avec Google Agenda, Outlook ou iCloud ?**
+Oui. NudgeLine lit directement le Calendrier macOS (EventKit) : tous vos comptes **iCloud, Google Calendar, Outlook ou Exchange** déjà configurés dans Réglages Système apparaissent automatiquement, sans connexion supplémentaire.
+
+**Est-ce gênant pour les vidéos en plein écran ou le partage d'écran ?**
+Non. Les clics et défilements hors de la barre passent directement à vos apps, et la barre se masque automatiquement pendant les vidéos et présentations en plein écran (MacBook avec encoche inclus) ainsi que lors du partage d'écran.
+
+**Mes données d'agenda quittent-elles mon Mac ?**
+Jamais. Vos événements et rappels sont traités uniquement en mémoire locale, sans analyse ni suivi. Plus d'infos dans [PRIVACY.md](PRIVACY.md).
 
 ---
 

@@ -1,12 +1,7 @@
 # NudgeLine
 
 <p align="center">
-  <img src="docs/images/app_icon.png?v=2" width="128" height="128" alt="NudgeLine Icon" />
-</p>
-
-<p align="center">
-  <strong>Ihr Tagesablauf, dezent am Bildschirmrand platziert.</strong><br>
-  <em>macOS 15+ (Sequoia) / Swift 6, SwiftUI</em>
+  Eine schlanke, native macOS-Zeitleiste am Bildschirmrand für Apple Kalender &amp; Erinnerungen — mit 1-Klick-Meeting-Beitritt und animierten Begleitern.
 </p>
 
 <p align="center">
@@ -15,34 +10,35 @@
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Plattform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift-Version" />
   <img src="https://img.shields.io/badge/Architecture-Apple%20Silicon%20%2F%20Intel-success.svg" alt="Architektur" />
   <img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="Lizenz" />
 </p>
 
+<p align="center">
+  <img src="docs/images/preview_en.png" width="100%" alt="NudgeLine Vorschau der macOS-Zeitleiste am Bildschirmrand mit Apple-Kalender-Popover, Erinnerungs-Markierung, 1-Klick-Meeting-Button und animiertem Begleiter" />
+</p>
+
 ---
 
 ## Warum NudgeLine?
 
-In der 32-Bit-Ära von macOS schätzte und nutzte der Entwickler täglich das klassische Dienstprogramm [PixelScheduler](https://pixelscheduler.art-mixture.com/). Nach dem Umstieg von macOS auf 64-Bit wurde dessen Entwicklung leider eingestellt. NudgeLine entstand aus dieser Sehnsucht: als moderner, nativer Nachfolger für das heutige macOS konzipiert.
+In der 32-Bit-Zeit von macOS habe ich jeden Tag ein kleines Tool namens [PixelScheduler](https://pixelscheduler.art-mixture.com/) genutzt. Mit dem Umstieg auf 64-Bit lief es leider nicht mehr weiter, und ein echter Ersatz fehlte. NudgeLine bringt diese Idee modern und nativ zurück auf das heutige macOS.
 
-Es greift das minimalistische Konzept einer Zeitleiste am Bildschirmrand auf und erweitert es um animierte Maskottchen, die Ihrem Mauszeiger ausweichen, feine visuelle Startereignisse und nahtlose Integrationen für moderne Videokonferenzen und Apple Erinnerungen:
+Es behält die ruhige Zeitleiste am Bildschirmrand bei und ergänzt sie um verspielte Begleiter, die vor dem Mauszeiger abtauchen, sanfte Hinweise vor Meetings, einen praktischen Mini-Kalender sowie direkte Links zu Videoanrufen und Apple Erinnerungen:
 
-- **Dezent & Störungsfrei (Zero Interference)**: Eine schmale Leiste von 1–10 px entlang des Bildschirmrandes hält Sie über Ihren Tag auf dem Laufenden, ohne dass Sie ein Kalenderfenster öffnen müssen. Mausklicks und Scrollen außerhalb der Leiste werden direkt an Ihren aktiven Arbeitsbereich (Browser, Code-Editoren) weitergeleitet, sodass Ihr Arbeitsfluss ungestört bleibt.
-- **1-Klick-Produktivitätsbrücke**: Treten Sie Meetings auf 11 Plattformen (Google Meet, Zoom, Teams, FaceTime usw.) mit einem einzigen Klick bei, bereinigen Sie automatisch Sicherheitslinks von Unternehmen (SafeLinks, Google Redirects) und öffnen Sie Aufgaben-URLs (Notion, Slack, Things, Obsidian) mit nativen Badges.
-- **Sanfte sensorische Hinweise**: Erhalten Sie 5–20 Minuten vor Meetings und Erinnerungen eine kurze Comic-Sprechblase Ihres Begleiters (oder ein dezentes Pulsieren von Zeitleiste und Markierung). Blasen verschwinden nach 5 Sekunden oder lösen sich bei Mausnähe sofort in Wolkenpartikel auf. Animierte Maskottchen (Glückskatze, Weißer Jindo-Hund, Weißer Tiger) weichen dem Mauszeiger aus und lassen sich jederzeit pausieren.
-- **100% nativ & Kompromissloser Datenschutz**: Ohne externe Abhängigkeiten in reinem SwiftUI, AppKit und EventKit entwickelt, mit einem Speicherbedarf von unter 25 MB im Ruhezustand. Völlig offline ohne externe Netzwerktelemetrie: Sämtliche Kalender- und Erinnerungsdaten werden ausschließlich im lokalen Arbeitsspeicher Ihres Mac verarbeitet.
-
-<div align="center">
-  <video src="https://github.com/user-attachments/assets/a3380d76-9313-4f39-83aa-e25fc015ea8e" width="85%" controls></video>
-</div>
+- **Ruhig und nie im Weg**: Eine schmale 1–10 px Leiste am Bildschirmrand zeigt dir den Verlauf deines Tages, ganz ohne Kalenderfenster. Klicks und Scrollen außerhalb der Leiste gehen direkt an deine offenen Apps durch.
+- **Mit einem Klick ins Meeting**: Tritt Anrufen auf 11 Plattformen (Google Meet, Zoom, Teams, FaceTime und mehr) direkt bei, löse Firmen-SafeLinks automatisch auf und öffne Aufgaben-Links (Notion, Slack, Things, Obsidian) über saubere Badges.
+- **Sanfte Hinweise & 5 Begleiter**: 5–20 Minuten vor einem Termin oder einer Erinnerung meldet sich dein Begleiter mit einer kleinen Sprechblase (oder einem dezenten Leisten-Puls). Blasen verschwinden nach 5 Sekunden oder lösen sich sofort auf, wenn du mit der Maus näher kommst. Fünf integrierte Begleiter (Glückskatze, Jindo-Hund, Weißer Tiger, Mondbär und Sapsali) leisten dir Gesellschaft und lassen sich jederzeit pausieren.
+- **100 % nativ & privat**: Rein mit SwiftUI, AppKit und EventKit gebaut — keine externen Abhängigkeiten, unter 25 MB Speicherbedarf und null Tracking. Deine Termine bleiben immer auf deinem Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Verstecken (Schwanzwedeln)" alt="Verstecken (Schwanzwedeln)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Verstecken (Kopf hervorlugen)" alt="Verstecken (Kopf hervorlugen)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Verschwinden (Quetschen)" alt="Verschwinden (Quetschen)" style="margin: 0 18px;" /><br>
-  <em>Animierte Maskottchen begleiten Ihren Arbeitstag und weichen dem Mauszeiger dezent hinter den Bildschirmrand aus (6 Versteck-Bewegungen unterstützt).</em>
+  <em>Dein Begleiter taucht hinter dem Bildschirmrand ab, sobald der Mauszeiger näher kommt (6 Animationen).</em>
 </p>
 
 ---
@@ -85,45 +81,47 @@ Da NudgeLine ein Open-Source-Projekt ist und nicht über den Mac App Store vertr
 3. **Apple Events-Berechtigung**:
    - Wenn Sie auf ein Ereignis klicken, um die Apple Kalender-App an diesem Tag zu öffnen, bittet macOS möglicherweise um die Berechtigung für Apple Events.
 4. **Keine Telemetrie garantiert**:
-   - NudgeLine enthält **keinerlei Analyse-, Tracking- oder Netzwerk-Telemetriedienste**. Ihre Daten bleiben ausschließlich auf Ihrem Mac geschützt.
+   - NudgeLine enthält **keinerlei Analyse-, Tracking- oder Netzwerk-Telemetriedienste**. Ihre Daten bleiben ausschließlich auf Ihrem Mac geschützt. Mehr dazu in der [Datenschutzerklärung](PRIVACY.md).
 
 ---
 
 ## Hauptfunktionen
 
-### 1. Zeitleistenleiste am Bildschirmrand
-- **Flexible Platzierung**: Verankern Sie die Leiste links, rechts oder am unteren Bildschirmrand.
-- **Mehrere Bildschirme**: Auf dem Hauptbildschirm anzeigen oder auf allen angeschlossenen Displays spiegeln.
-- **Anpassbare Dicke**: Standardbreite von 1 px bis 10 px, mit optionaler Vergrößerung beim Überfahren mit der Maus (Hover).
-- **Abblenden vergangener Termine**: Abgeschlossene Ereignisse werden auf 35% Deckkraft und Sättigung abgeblendet und kehren beim Überfahren mit dem Mauszeiger in voller Farbe zurück.
-- **Überlappende Termine**: Sanfte Überblendeffekte bei zeitgleichen Terminen.
-- **Uhrzeit-Indikatoren**: Dreieck, Runde Kuppel, Vorstehender Block oder Punktring mit optionalem Neon-Leuchten.
+### 1. Zeitleiste am Bildschirmrand
+- **Flexible Platzierung**: Links, rechts oder am unteren Bildschirmrand verankern.
+- **Mehrere Bildschirme**: Nur auf dem Hauptbildschirm oder gleichzeitig auf allen angeschlossenen Displays.
+- **Automatisches Ausblenden im Vollbild**: Blendet sich bei Vollbild-Videos und Präsentationen automatisch aus (auch auf MacBooks mit Notch), plus Option zum Ausblenden bei Bildschirmfreigabe.
+- **Anpassbare Breite**: Von 1 bis 10 px, auf Wunsch mit sanfter Verbreiterung beim Überfahren.
+- **Vergangene Termine abblenden**: Abgeschlossene Blöcke treten sanft zurück und leuchten beim Hover wieder voll auf.
+- **Überlappende Termine**: Zeitgleiche Ereignisse wechseln sanft im Cross-Fade, statt die Leiste zu überladen.
+- **Zeitindikatoren**: Dreieck, Runde Kuppel, Block oder Ring mit optionalem Neon-Leuchten.
 
-### 2. Interaktive Popover & Sofortaktionen
-- **Aktionskarten**: Zeigen Sie beim Überfahren eines Segments Titel, Uhrzeit, Ort, Notizen und die 1-Klick-Schaltfläche zur Konferenzteilnahme an.
-- **Verzögerungsfreie Reaktion**: Sofortiges, ruckelfreies Einblenden ohne störende Ladezeiten.
-- **Hoher Kontrast im Hell-/Dunkelmodus**: Automatische Anpassung von Text- und Schaltflächenkontrasten.
-- **Übersicht außerhalb der Leiste**: Fasst ganztägige Termine und Ereignisse außerhalb des gewählten Zeitfensters zusammen (z. B. `3 außerhalb des Zeitbereichs (21:00)`).
+### 2. Popover & Mini-Kalender
+- **Aktionskarten**: Fahre über ein Segment für Titel, Uhrzeit, Ort, Notizen und den 1-Klick-Meeting-Button.
+- **Mini-Kalender & Datumsvorschau**: Wähle im Mini-Kalender einen beliebigen vergangenen oder kommenden Tag für eine schnelle Vorschau auf der Leiste — sobald du wegfährst, springt sie automatisch zu heute zurück.
+- **Schnell & gut lesbar**: Reagiert ohne Verzögerung und bleibt im Hell- wie im Dunkelmodus klar ablesbar.
+- **Termine außerhalb der Leiste**: Fasst ganztägige Termine und Ereignisse außerhalb deiner Anzeigezeit kompakt zusammen (z. B. `3 außerhalb des Zeitbereichs (21:00)`).
 
-### 3. Animierte Maskottchen & Physische Interaktionen
-- **3 integrierte Begleiter**: Glückskatze, Weißer Jindo-Hund und Weißer Tiger (3D-Stil-Animationen mit 16 Frames).
-- **Sprechblasen & Vorab-Hinweise**: Wählen Sie **Blase** (Standard) oder **Zeitleiste** (Balken-/Markerpuls) 5–20 Minuten vor Terminen und Erinnerungen. Blasen zeigen eine kurze Meldung samt lokalisiertem Tierlaut (Roarr, Wuff, Miau) für 5 Sekunden und lösen sich bei Mausnähe in Wolkenpartikel auf. Mit **Erweitert** kommen zusätzlich zu Meetings, wichtigen Erinnerungen und Updates alle Termine, regulären Erinnerungen, eine Tagesübersicht sowie ein Zusatzhinweis 3 Minuten vorher hinzu.
-- **6 geschmeidige Versteck-Animationen**:
-  - `tailPeek`: Versteckt den Körper hinter dem Rand, Schwanz wedelt.
-  - `headPeek`: Versteckt den Körper, Kopf lugt neugierig hervor.
-  - `pop`: Schrumpft und verschwindet mit einem Plopp-Effekt.
-  - `vortex`: Rotiert in einem Wirbel heraus.
-  - `squish`: Drückt sich flach an den Rand.
-  - `smoke`: Löst sich sanft in Rauch auf.
-- **Eigene Maskottchen**: Importieren Sie eigene PNG-Bildsequenzen mit einstellbarer Bildrate (FPS) und Offset-Anpassung.
-- **Schlummermodus (Snooze)**: Klicken Sie auf den Zeitindikator oder Tooltip, um das Maskottchen vorübergehend auszublenden. Pulsierendes Leuchten mit flüssigem Wellen-Countdown.
+### 3. Animierte Begleiter & Interaktionen
+- **5 integrierte Begleiter**: Glückskatze, Jindo-Hund, Weißer Tiger, Mondbär und Sapsali (3D-Stil-Animationen mit 16 Frames).
+- **Saison-Accessoires**: In der Weihnachtszeit (20.–26. Dez.) trägt dein Begleiter automatisch eine Weihnachtsmütze — jederzeit in den Einstellungen ein- oder ausschaltbar.
+- **Sprechblasen & Vorab-Hinweise**: Wähle **Blase** (Standard) oder **Zeitleiste** (sanftes Pulsieren) 5–20 Minuten vor Terminen und Erinnerungen. Blasen bleiben 5 Sekunden sichtbar und lösen sich bei Mausnähe auf. Mit **Erweitert** kommen alle Termine, reguläre Erinnerungen, eine Tagesübersicht und ein Zusatzhinweis 3 Minuten vorher hinzu.
+- **6 Versteck-Animationen**:
+  - `tailPeek`: Körper versteckt, nur der Schwanz wedelt noch.
+  - `headPeek`: Körper weg, nur der Kopf lugt neugierig hervor.
+  - `pop`: Schrumpft mit einem kleinen Plopp weg.
+  - `vortex`: Dreht sich wie ein kleiner Wirbel weg.
+  - `squish`: Drückt sich flach gegen den Rand.
+  - `smoke`: Löst sich sanft wie Rauch auf.
+- **Eigene Begleiter**: Ziehe eigene PNG-Sequenzen (bis zu 30 Frames) hinein und passe FPS und Position live an.
+- **Schlummermodus (Snooze)**: Ein Klick auf den Zeitindikator oder Tooltip lässt den Begleiter kurz pausieren — mit sanftem Leuchten und Countdown.
 
 ### 4. Apple-Erinnerungen auf der Zeitleiste
-- **Präzise Markierungen**: Heutige Erinnerungen mit festgelegter Uhrzeit erscheinen direkt auf der Zeitleiste.
-- **Zwei Markierungsstile**:
-  - **SF Symbols**: Flagge, Diamant, Herz oder Stern in der Farbe der jeweiligen Erinnerungsliste.
-  - **Maskottchen-Leckerlis**: Passend zum gewählten Tier (Fisch für die Katze, Knochen für den Hund, Fleisch für den Tiger).
-- **Interaktives Abhaken**: Erledigen Sie Aufgaben direkt in der Popover-Karte, ohne die Erinnerungen-App zu öffnen.
+- **Genaue Markierungen**: Heutige Erinnerungen mit Uhrzeit erscheinen direkt an der passenden Stelle.
+- **Zwei Stile**:
+  - **SF Symbols**: Flagge, Diamant, Herz oder Stern in der Farbe deiner Liste.
+  - **Leckerlis**: Fisch für die Katze, Knochen für Jindo-Hund und Sapsali, Fleisch für den Tiger, Honigtopf für den Mondbär.
+- **Direkt abhaken**: Erledige Aufgaben direkt in der Karte, ohne die Erinnerungen-App zu öffnen.
 
 ---
 
@@ -186,7 +184,7 @@ open "build/NudgeLine.app"
 
 ### Automatische Tests ausführen
 
-Führen Sie die gesamte Testsuite aus (61 Tests in 10 Suiten), welche Lokalisierung, Erinnerungs-Parsing, Termin-Segmentierung, Sprechblasen-Auswertung und Sicherheitsfilter prüft:
+Führe die gesamte Testsuite aus (69 Tests in 11 Suiten), die Lokalisierung, Erinnerungs-Parsing, Termin-Segmentierung, Sprechblasen, Vollbild-Erkennung und Sicherheitsfilter prüft:
 
 ```bash
 ./scripts/run_tests.sh
@@ -226,6 +224,19 @@ NudgeLine unterstützt 10 Sprachen nativ gemäß den Apple macOS HIG-Richtlinien
 Sowie eine geheime Sprache, die zu besonderen Anlässen oder durch feine Interaktionen entdeckt werden kann.
 
 Sie können die Anzeigesprache jederzeit unter **Einstellungen > Allgemein > Sprache** ändern.
+
+---
+
+## Häufige Fragen (FAQ)
+
+**Funktioniert NudgeLine mit Google Kalender, Outlook oder iCloud?**
+Ja. NudgeLine liest direkt aus dem macOS-Kalender (EventKit). Alle **iCloud-, Google-Calendar-, Outlook- oder Exchange-Konten**, die in den macOS-Systemeinstellungen verknüpft sind, erscheinen automatisch — ganz ohne zusätzlichen Login.
+
+**Stört die Leiste bei Vollbild-Videos oder Bildschirmfreigabe?**
+Nein. Klicks und Scrollen außerhalb der Leiste gehen direkt an deine Apps durch, und bei Vollbild-Videos, Präsentationen (auch auf MacBooks mit Notch) sowie bei der Bildschirmfreigabe blendet sich NudgeLine automatisch aus.
+
+**Werden meine Kalenderdaten an externe Server gesendet?**
+Niemals. Alle Termine und Erinnerungen bleiben rein im lokalen Arbeitsspeicher deines Mac — ohne Tracking oder Telemetrie. Details findest du in [PRIVACY.md](PRIVACY.md).
 
 ---
 

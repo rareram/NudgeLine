@@ -43,7 +43,7 @@ struct RemindersTab: View {
                             }
                             .labelsHidden()
                             .pickerStyle(.menu)
-                            .frame(width: 165, alignment: .leading)
+                            .fixedSize()
                             Spacer()
                         }
                     }
@@ -57,13 +57,18 @@ struct RemindersTab: View {
                             }
                             .labelsHidden()
                             .pickerStyle(.menu)
-                            .frame(width: 165, alignment: .leading)
+                            .fixedSize()
 
-                            Button(L10n.tr(.previewLabel, lang: settings.language)) {
+                            Button {
                                 NotificationCenter.default.post(name: .previewReminderMarker, object: nil)
+                            } label: {
+                                Image(systemName: "play.fill")
+                                    .font(.system(size: 10, weight: .semibold))
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.small)
+                            .help(L10n.tr(.previewLabel, lang: settings.language))
+                            .accessibilityLabel(L10n.tr(.previewLabel, lang: settings.language))
 
                             Spacer()
                         }

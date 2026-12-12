@@ -1,12 +1,7 @@
 # NudgeLine
 
 <p align="center">
-  <img src="docs/images/app_icon.png?v=2" width="128" height="128" alt="NudgeLine Icon" />
-</p>
-
-<p align="center">
-  <strong>Today's schedule, quietly resting at your screen edge.</strong><br>
-  <em>macOS 15+ (Sequoia) / Swift 6, SwiftUI</em>
+  A lightweight, native macOS screen-edge timeline bar for Apple Calendar &amp; Reminders — with 1-click meeting join and animated desktop pets.
 </p>
 
 <p align="center">
@@ -15,34 +10,35 @@
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Platform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift Version" />
   <img src="https://img.shields.io/badge/Architecture-Apple%20Silicon%20%2F%20Intel-success.svg" alt="Architecture" />
   <img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="License" />
 </p>
 
+<p align="center">
+  <img src="docs/images/preview_en.png" width="100%" alt="NudgeLine macOS screen-edge timeline bar showing an Apple Calendar event popover, Reminders marker, 1-click Microsoft Teams join button, and animated desktop pet" />
+</p>
+
 ---
 
 ## Why NudgeLine?
 
-Back in the 32-bit macOS era, the developer personally loved and relied on a classic utility called [PixelScheduler](https://pixelscheduler.art-mixture.com/). After macOS transitioned to 64-bit, its development unfortunately ceased. NudgeLine was born out of that longing—crafted as a modern, native successor for today's macOS.
+Back in the 32-bit macOS days, I relied on a tiny app called [PixelScheduler](https://pixelscheduler.art-mixture.com/). When macOS moved to 64-bit, it stopped working, and nothing quite replaced it. NudgeLine is my modern, native take on that idea.
 
-It inherits the original's minimal screen-edge timeline concept, but reimagines it with playful animated mascots that dodge your cursor, rich event start effects, and seamless integrations for modern video conferences and Apple Reminders:
+It keeps the same quiet screen-edge timeline, then adds playful mascots that duck behind your bezel, gentle alerts before meetings, a quick mini calendar, and direct links to your video calls and Apple Reminders:
 
-- **Ambient & Zero Interference**: A slim 1–10px bar along your screen bezel keeps you aware of your day without opening a calendar window. Mouse clicks and scrolls pass right through outside the bar, so your active workspace (browsers, IDEs, editors) remains 100% uninterrupted.
-- **1-Click Productivity Bridge**: Instantly join meetings across 11 platforms (Google Meet, Zoom, Teams, FaceTime, etc.), automatically unwrap corporate security links (SafeLinks), and jump directly to task URLs (Notion, Slack, Things, Obsidian) with clean native badges.
-- **Calm Sensory Feedback**: Get a brief pet comic speech bubble (or a gentle timeline bar/marker pulse) 5–20 minutes before meetings and reminders. Bubbles stay for 5 seconds and puff away into cloud particles on mouse proximity. Mascots (Calico Cat, White Jindo Dog, White Tiger) hide behind your screen bezel as your cursor approaches and can be snoozed anytime.
-- **100% Native & Private**: Zero external dependencies, pure SwiftUI/AppKit/EventKit architecture, under 25MB memory footprint, and absolutely zero external network telemetry. All your data stays strictly on your Mac.
-
-<div align="center">
-  <video src="https://github.com/user-attachments/assets/a3380d76-9313-4f39-83aa-e25fc015ea8e" width="85%" controls></video>
-</div>
+- **Quiet & Out of Your Way**: A slim 1–10px bar sits along your screen edge so you always know how your day is pacing—without opening a calendar window. Clicks and scrolls pass right through outside the bar, leaving your browser, editor, or IDE untouched.
+- **One-Click Jump to Work**: Join calls across 11 platforms (Google Meet, Zoom, Teams, FaceTime, and more), automatically unwrap corporate SafeLinks, and open task links (Notion, Slack, Things, Obsidian) right from clean badges.
+- **Gentle Heads-Up**: Get a short comic speech bubble (or a subtle bar pulse) 5–20 minutes before a meeting or reminder. Bubbles fade after 5 seconds or puff away when your cursor gets close. Five built-in mascots (Calico Cat, Jindo Dog, White Tiger, Moon Bear, and Sapsali) peek around your screen edge, wear seasonal hats, and can be snoozed anytime.
+- **100% Native & Private**: Built purely with SwiftUI, AppKit, and EventKit—no third-party dependencies, under 25MB of memory, and zero tracking or telemetry. Your schedule never leaves your Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Hide - Tail Wag" alt="Hide - Tail Wag" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Hide - Head Peek" alt="Hide - Head Peek" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Disappear - Squish" alt="Disappear - Squish" style="margin: 0 18px;" /><br>
-  <em>Animated mascots quietly accompany your day and hide behind the bezel upon cursor proximity (6 motions supported).</em>
+  <em>Your mascot ducks behind the bezel when your cursor gets close (6 hide motions).</em>
 </p>
 
 ---
@@ -85,7 +81,7 @@ Because NudgeLine is an open-source project and not yet distributed through the 
 3. **Apple Events Permission**:
    - When clicking an event to open Apple Calendar at that specific date, macOS may ask for Apple Events permission.
 4. **Zero-Telemetry Guarantee**:
-   - NudgeLine contains **zero analytics, tracking, or network telemetry**. Your calendar events and reminders are processed entirely in memory on your Mac.
+   - NudgeLine contains **zero analytics, tracking, or network telemetry**. Your calendar events and reminders are processed entirely in memory on your Mac. See our [Privacy Policy](PRIVACY.md) for details.
 
 ---
 
@@ -94,36 +90,38 @@ Because NudgeLine is an open-source project and not yet distributed through the 
 ### 1. Screen-Edge Timeline Bar
 - **Flexible Placement**: Anchor the bar along the Left, Right, or Bottom screen edge.
 - **Multi-Display**: Show on your primary display or mirror across all connected screens.
+- **Auto-Hide When Presenting**: Automatically hides during fullscreen videos and presentations (including notch MacBooks), with an option to stay hidden during screen sharing.
 - **Customizable Thickness**: Default thickness from 1px to 10px, with optional expansion on hover.
-- **Past Event Dimming**: Completed events dim to 35% opacity and saturation, cleanly restoring to full color on mouse hover.
-- **Overlapping Schedules**: Alternating breathing cross-fade transitions for concurrent events.
+- **Past Event Dimming**: Completed events soften to 35% opacity and saturation, snapping back to full color on hover.
+- **Overlapping Schedules**: Concurrent events cross-fade smoothly instead of cluttering the bar.
 - **Time Indicators**: Triangle Tick, Round Dome, Protruding Block, or Point Ring shapes with optional neon glow.
 
-### 2. Interactive Popovers & Instant Actions
-- **Action Cards**: Hover over any event segment to view title, time, location, notes, and 1-click meeting join buttons.
-- **Fast Response**: Zero unnecessary view wrapping ensures instant, stutter-free hover rendering.
-- **Theme-Adaptive High Contrast**: Automatically adjusts contrast for buttons and text in Light and Dark modes.
-- **Smart Outside-Timeline Counter**: Neatly summarizes all-day events and schedules falling outside your configured display window (e.g., `3 outside timeline (21:00)`).
+### 2. Interactive Popovers & Mini Calendar
+- **Action Cards**: Hover over any event segment to see its title, time, location, notes, and a 1-click meeting join button.
+- **Mini Calendar & Date Preview**: Pick any past or upcoming date from the mini calendar to preview that day on your timeline—it automatically returns to today once you move away.
+- **Fast Response**: Snappy, stutter-free hover response with high-contrast Light and Dark mode readability.
+- **Smart Outside-Timeline Counter**: Summarizes all-day events and schedules outside your display window (e.g., `3 outside timeline (21:00)`).
 
 ### 3. Animated Mascots & Physical Interactions
-- **3 Built-in Mascots**: Calico Cat, White Jindo Dog, and White Tiger (16-frame 3D-style animations).
-- **Pet Speech Bubbles & Pre-event Alerts**: Choose **Bubble** (default) or **Timeline** (bar/marker pulse) 5–20 minutes before schedules and reminders. Bubbles show a short headline plus a localized pet sound (Roar, Woof, Meow) for 5 seconds and dissolve into cloud particles when your cursor nears. Enable **Detailed Alerts** to expand from key meetings, priority reminders, and updates to all events, regular reminders, a daily briefing, and an extra 3-minute reminder.
+- **5 Built-in Mascots**: Calico Cat, Jindo Dog, White Tiger, Moon Bear, and Sapsali (16-frame 3D-style animations).
+- **Seasonal Accessories**: Automatically wears a festive Santa Hat during the holiday season (Dec 20–26), or toggle it anytime from Settings.
+- **Pet Speech Bubbles & Pre-event Alerts**: Choose **Bubble** (default) or **Timeline** (bar/marker pulse) 5–20 minutes before schedules and reminders. Bubbles show a short headline plus a localized pet sound (Roar, Woof, Meow, Grrr) for 5 seconds and dissolve into cloud particles when your cursor nears. Enable **Detailed Alerts** to expand from key meetings and priority reminders to all events, regular reminders, a daily briefing, and an extra 3-minute reminder.
 - **6 Smooth Hide Motions**:
-  - `tailPeek`: Hides body behind the bezel with tail wagging.
-  - `headPeek`: Hides body with head peeking out.
-  - `pop`: Shrinks and disappears with a pop effect.
-  - `vortex`: Rotates into a vortex.
+  - `tailPeek`: Ducks behind the bezel with its tail wagging.
+  - `headPeek`: Hides its body and peeks out with just its head.
+  - `pop`: Shrinks away with a quick pop.
+  - `vortex`: Spins into a tiny vortex.
   - `squish`: Squishes flat against the bezel.
-  - `smoke`: Blurs away softly into smoke.
-- **Custom Pets**: Import your own PNG frame sequences with FPS controls and live hide-offset tuning.
-- **Pet Snooze**: Click the current time indicator or tooltip to temporarily hide the mascot. Displays a subtle breathing glow and a live liquid wave countdown.
+  - `smoke`: Softly fades away like a puff of smoke.
+- **Custom Pets**: Drop in your own PNG frame sequence (up to 30 frames) with FPS controls and live hide-offset tuning.
+- **Pet Snooze**: Click the current time indicator or tooltip to tuck the mascot away for a while, with a gentle breathing glow and countdown.
 
 ### 4. Apple Reminders on Timeline
-- **Pinpoint Markers**: Displays today's due-time reminders directly on the timeline bar.
+- **Pinpoint Markers**: Displays today's timed reminders right on the timeline bar.
 - **Two Marker Styles**:
-  - **SF Symbols**: Flag, Diamond, Heart, or Star icons matching your reminder list color.
-  - **Pet Treats**: Food items tailored to your mascot (Fish for Cat, Bone for Dog, Meat for Tiger).
-- **Interactive Checklist**: Check off completed reminders directly from the popover without opening the Reminders app.
+  - **SF Symbols**: Flag, Diamond, Heart, or Star icons in your reminder list color.
+  - **Pet Treats**: Treats matched to your mascot (Fish for Cat, Bone for Jindo Dog & Sapsali, Meat for Tiger, Honey Jar for Moon Bear).
+- **Interactive Checklist**: Check off completed reminders straight from the popover without opening the Reminders app.
 
 ---
 
@@ -186,7 +184,7 @@ open "build/NudgeLine.app"
 
 ### Running Unit Tests
 
-Run the full automated test suite (61 tests across 10 suites) covering localization, reminder parsing, event segmentation, speech-bubble evaluation, and security filters:
+Run the full automated test suite (69 tests across 11 suites) covering localization, reminder parsing, event segmentation, speech-bubble evaluation, fullscreen detection, and security filters:
 
 ```bash
 ./scripts/run_tests.sh
@@ -226,6 +224,19 @@ NudgeLine natively supports 10 languages adhering strictly to Apple macOS HIG st
 Plus a secret hidden language waiting to be discovered on special occasions or through subtle interactions.
 
 Change your language preference anytime in **Settings > General > Language**.
+
+---
+
+## FAQ
+
+**Does NudgeLine work with Google Calendar, Outlook, or iCloud?**
+Yes. NudgeLine reads directly from macOS Calendar (EventKit), so any **iCloud, Google Calendar, Outlook, or Exchange** account connected in macOS System Settings appears automatically—no extra login required.
+
+**Will it get in the way of fullscreen videos or screen sharing?**
+No. Clicks and scrolls outside the slim bar pass straight through to your apps, and NudgeLine automatically hides during fullscreen videos and presentations (including on notch MacBooks) as well as during screen sharing when enabled.
+
+**Does any of my schedule data leave my Mac?**
+Never. All calendar events and reminders stay strictly in local memory on your Mac with zero analytics or tracking. Read more in [PRIVACY.md](PRIVACY.md).
 
 ---
 

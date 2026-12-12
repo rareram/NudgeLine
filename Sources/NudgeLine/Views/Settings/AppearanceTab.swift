@@ -288,6 +288,7 @@ struct AppearanceTab: View {
                             }
                             .labelsHidden()
                             .pickerStyle(.menu)
+                            .fixedSize()
 
                             Picker("", selection: $settings.petAccessoryOption) {
                                 ForEach(PetAccessoryOption.allCases) { option in
@@ -296,10 +297,11 @@ struct AppearanceTab: View {
                             }
                             .labelsHidden()
                             .pickerStyle(.menu)
+                            .fixedSize()
                             .help(L10n.tr(.petAccessoryHelp, lang: settings.language))
                             .disabled(settings.selectedPetType == .custom)
 
-                            Spacer(minLength: 0)
+                            Spacer()
                         }
                     } label: {
                         Text(L10n.tr(.petCharacterLabel, lang: settings.language))

@@ -1946,7 +1946,7 @@ struct TimelineDatePreviewTests {
         #expect(PetAccessoryOption.auto.title(lang: .ko) == "자동 (소품)")
         #expect(PetAccessoryOption.none.title(lang: .ko) == "없음")
         #expect(PetAccessoryOption.santaHat.title(lang: .ko) == "산타모자")
-        #expect(PetAccessoryOption.auto.title(lang: .en) == "Auto (Accessory)")
+        #expect(PetAccessoryOption.auto.title(lang: .en) == "Auto (Item)")
         #expect(PetAccessoryOption.santaHat.title(lang: .en) == "Santa Hat")
     }
 
@@ -2003,6 +2003,86 @@ struct TimelineDatePreviewTests {
             safeAreaTop: 0,
             currentPid: 999,
             isRegularAppCheck: { _, _ in true }
+        ) == true)
+    }
+
+    @Test("시간 인디케이터 국소 히트 영역 확장 및 AppKit/SwiftUI 좌표계 일치 검증")
+    func testIndicatorLocalHitRegionExpansion() {
+        let verticalPanel = CGSize(width: 120, height: 1000)
+        let horizontalPanel = CGSize(width: 1440, height: 120)
+        let thickness: CGFloat = 6.0
+        let indicatorPos: CGFloat = 300.0 // SwiftUI 기준: 좌/우는 상단에서 300pt, 하단은 좌측에서 300pt
+
+        // 1. 좌측 바: 인디케이터 돌출부(thickness + 8 = 14pt) 허용, 반경(±12pt) 바깥은 기존 6pt만 허용
+        // AppKit Y = 1000 - 300 = 700
+        #expect(OverlayPanel.isPointInHitRegion(
+            localPoint: CGPoint(x: 13.0, y: 700.0),
+            panelSize: verticalPanel, barPosition: .left, thickness: thickness,
+            indicatorOffset: indicatorPos, isAppKitOrigin: true
+        ) == true)
+        #expect(OverlayPanel.isPointInHitRegion(
+            localPoint: CGPoint(x: 13.0, y: 300.0),
+            panelSize: verticalPanel, barPosition: .left, thickness: thickness,
+            indicatorOffset: indicatorPos, isAppKitOrigin: false
+        ) == true)
+        // 인디케이터 높이 바깥(±12pt 초과)에서는 7pt도 패스스루(false)
+        #expect(OverlayPanel.isPointInHitRegion(
+            localPoint: CGPoint(x: 7.0, y: 720.0),
+            panelSize: verticalPanel, barPosition: .left, thickness: thickness,
+            indicatorOffset: indicatorPos, isAppKitOrigin: true
+        ) == false)
+        // 확장 한계(+8pt 초과 = 15pt)에서는 패스스루(false)
+        #expect(OverlayPanel.isPointInHitRegion(
+            localPoint: CGPoint(x: 15.0, y: 700.0),
+            panelSize: verticalPanel, barPosition: .left, thickness: thickness,
+            indicatorOffset: indicatorPos, isAppKitOrigin: true
+        ) == false)
+
+        // 2. 우측 바: panelWidth(120) - 14 = 106pt까지 인디케이터 높이에서 허용
+        #expect(OverlayPanel.isPointInHitRegion(
+            localPoint: CGPoint(x: 107.0, y: 690.0), // swiftUIY = 310 (300 ± 12 이내)
+            panelSize: verticalPanel, barPosition: .right, thickness: thickness,
+            indicatorOffset: indicatorPos, isAppKitOrigin: true
+        ) == true)
+        #expect(OverlayPanel.isPointInHitRegion(
+            localPoint: CGPoint(x: 107.0, y: 310.0),
+            panelSize: verticalPanel, barPosition: .right, thickness: thickness,
+            indicatorOffset: indicatorPos, isAppKitOrigin: false
+        ) == true)
+        #expect(OverlayPanel.isPointInHitRegion(
+            localPoint: CGPoint(x: 107.0, y: 680.0), // swiftUIY = 320 (반경 초과)
+            panelSize: verticalPanel, barPosition: .right, thickness: thickness,
+            indicatorOffset: indicatorPos, isAppKitOrigin: true
+        ) == false)
+
+        // 3. 하단 바: AppKit은 y <= 14, SwiftUI는 y >= 106 (120 - 14)
+        #expect(OverlayPanel.isPointInHitRegion(
+            localPoint: CGPoint(x: 310.0, y: 13.0),
+            panelSize: horizontalPanel, barPosition: .bottom, thickness: thickness,
+            indicatorOffset: indicatorPos, isAppKitOrigin: true
+        ) == true)
+        #expect(OverlayPanel.isPointInHitRegion(
+            localPoint: CGPoint(x: 310.0, y: 107.0),
+            panelSize: horizontalPanel, barPosition: .bottom, thickness: thickness,
+            indicatorOffset: indicatorPos, isAppKitOrigin: false
+        ) == true)
+        #expect(OverlayPanel.isPointInHitRegion(
+            localPoint: CGPoint(x: 330.0, y: 13.0), // X 반경 초과
+            panelSize: horizontalPanel, barPosition: .bottom, thickness: thickness,
+            indicatorOffset: indicatorPos, isAppKitOrigin: true
+        ) == false)
+
+        // 4. 인디케이터 비가시(야간 범위 밖 / 날짜 프리뷰 중, nil) 시 확장 차단
+        #expect(OverlayPanel.isPointInHitRegion(
+            localPoint: CGPoint(x: 10.0, y: 700.0),
+            panelSize: verticalPanel, barPosition: .left, thickness: thickness,
+            indicatorOffset: nil, isAppKitOrigin: true
+        ) == false)
+        // 물리 바 본체(<= 6pt)는 여전히 허용
+        #expect(OverlayPanel.isPointInHitRegion(
+            localPoint: CGPoint(x: 5.0, y: 700.0),
+            panelSize: verticalPanel, barPosition: .left, thickness: thickness,
+            indicatorOffset: nil, isAppKitOrigin: true
         ) == true)
     }
 }

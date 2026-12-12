@@ -386,7 +386,8 @@ extension CustomPetEditorSheet {
               Int64(fileSize) <= maxFileSize else {
             return nil
         }
-        guard let img = NSImage(contentsOf: url) else { return nil }
+        guard let data = try? Data(contentsOf: url),
+              let img = NSImage(data: data) else { return nil }
         guard img.size.width <= maxDimension, img.size.height <= maxDimension else { return nil }
         return img
     }
