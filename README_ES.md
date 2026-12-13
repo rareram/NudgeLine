@@ -98,13 +98,13 @@ Dado que NudgeLine es un proyecto de código abierto y aún no se distribuye a t
 
 ### 2. Tarjetas emergentes y minicalendario
 - **Tarjetas de acción**: Pasa el cursor por cualquier bloque para ver título, hora, ubicación, notas y un botón para entrar a la reunión en 1 clic.
-- **Minicalendario y vista previa de fechas**: Elige cualquier día pasado o futuro para verlo en tu línea de tiempo; al apartar el cursor, vuelve automáticamente a hoy.
+- **Minicalendario y navegación por teclado**: Elige cualquier día con clic o con las flechas (`←/→/↑/↓`, `T` para hoy, `Enter` confirmar, `⌘+Enter` abrir en Calendario, `Esc` cancelar) para previsualizarlo en tu línea de tiempo antes de volver automáticamente a hoy.
 - **Rápido y legible**: Respuesta al instante y texto nítido tanto en modo Claro como en modo Oscuro.
 - **Resumen fuera de horario**: Agrupa los eventos de todo el día y los que quedan fuera de tu franja visible (ej.: `3 fuera de rango (21:00)`).
 
 ### 3. Mascotas animadas e interacciones
 - **5 mascotas integradas**: Gato calicó, Perro Jindo, Tigre blanco, Oso lunar y Sapsali (animaciones 3D de 16 fotogramas).
-- **Accesorios de temporada**: En Navidad (20–26 dic.), tu mascota se pone un gorro de Papá Noel automáticamente — o actívalo y desactívalo cuando quieras desde Ajustes.
+- **Accesorios combinables y banderas festivas**: Combina accesorios de cabeza (Gorro de Papá Noel, Patito de goma, Mini muñeco de nieve) con accesorios de pata (banderas de 11 países). En modo **Automático**, el gorro navideño (20–26 dic.) y la bandera local con un breve mensaje festivo aparecen solos en los días nacionales.
 - **Bocadillos y avisos previos**: Elige **Bocadillo** (predeterminado) o **Línea** (pulso suave) entre 5 y 20 minutos antes de tus citas y recordatorios. Los bocadillos duran 5 segundos y se disipan al acercar el cursor. Activa **Detallado** para añadir eventos normales, recordatorios habituales, un resumen diario y un aviso extra 3 minutos antes.
 - **6 formas de esconderse**:
   - `tailPeek`: Esconde el cuerpo y deja la cola moviéndose.
@@ -113,7 +113,7 @@ Dado que NudgeLine es un proyecto de código abierto y aún no se distribuye a t
   - `vortex`: Desaparece dando vueltas como un remolino.
   - `squish`: Se aplasta suavemente contra el borde.
   - `smoke`: Se esfuma como una nubecita de humo.
-- **Mascotas personalizadas**: Arrastra tus propios fotogramas PNG (hasta 30) y ajusta los FPS y la posición en vivo.
+- **Mascotas personalizadas compartibles (`.nudgepet`)**: Importa y exporta paquetes `.nudgepet` de un solo archivo (hasta 30 fotogramas, con validación de seguridad local en 5 pasos), ajuste fino de accesorios por arrastre/botones, emoji de premio, sonido y vista previa de ocultación ([guía `.nudgepet`](docs/pet-maker/README.md)).
 - **Pausa (Snooze)**: Haz clic en el indicador de hora o en la ayuda para dejar descansar a la mascota, con un brillo suave y cuenta atrás.
 
 ### 4. Recordatorios de Apple en la línea de tiempo
@@ -150,13 +150,17 @@ Abra la ubicación del evento en su servicio de mapas preferido:
 
 ---
 
-## Atajos y controles en la barra de menús
+## Atajos, filtros de Concentración y teclas globales
 
-- **Controles de la barra de menús**: Acceso rápido a Ajustes, Actualización instantánea, Buscar actualizaciones (con notas de versión de GitHub) y Acerca de NudgeLine.
-- **Ventana Acerca de nativa**: Ventana compacta de 320 pt con información de la versión, sitio web oficial, notas de versión de GitHub y enlaces de soporte.
+- **Asistente inicial en 3 pasos**: Te guía con los permisos, la posición de la barra y la mascota al iniciar por primera vez (puedes volver a abrirlo en **Ajustes > General**).
+- **Filtros de Concentración de macOS**: Oculta automáticamente la barra o la mascota según tu modo de Concentración sin modificar tus ajustes base.
+- **Atajos globales y esquema URL**: Asigna teclas globales para el minicalendario, mostrar/ocultar mascota, pausa y actualizar, o automatiza mediante `nudgeline://` (`refresh`, `toggle-pet`, `snooze`, `calendar`, `settings`).
+- **Controles de la barra de menús y Acerca de**: Acceso rápido a Ajustes, actualización instantánea, comprobación de actualizaciones (con notas de GitHub) y ventana Acerca de.
 - **Atajos de macOS (AppIntents)**:
-  - `Refresh Schedule`: Volver a consultar EventKit y actualizar la línea de tiempo.
-  - `Toggle Mascot`: Alternar la visibilidad de la mascota en la barra.
+  - `Refresh Schedule`: Actualizar la línea de tiempo al instante.
+  - `Toggle Mascot`: Mostrar u ocultar la mascota.
+  - `Snooze Mascot`: Pausar la mascota durante el tiempo configurado.
+  - `Open Mini Calendar`: Abrir el minicalendario para previsualizar fechas.
 
 ---
 

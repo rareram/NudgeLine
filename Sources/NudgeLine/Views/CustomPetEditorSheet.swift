@@ -1,6 +1,6 @@
-// 사용자 정의 펫 생성/편집 모달 시트 뷰
-import SwiftUI
+// .nudgepet 단일 번들 기반 사용자 정의 펫 가져오기·편집·드래그 미세조정·내보내기 모달 시트
 import AppKit
+import SwiftUI
 import UniformTypeIdentifiers
 
 // MARK: - 1. 커스텀 펫 편집기 모달 본체 (CustomPetEditorSheet)
@@ -9,241 +9,398 @@ public struct CustomPetEditorSheet: View {
     @ObservedObject private var petService = CustomPetService.shared
     @ObservedObject var settings: AppSettings
 
+    private let editingPet: CustomPet?
+    private let initialFileURL: URL?
+
     @State private var petName: String = ""
-    @State private var frames: [NSImage] = []
     @State private var fps: Double = 8.0
     @State private var leftHideOffset: Double = -23.0
     @State private var rightHideOffset: Double = 6.0
-    @State private var selectedFrameIndex: Int? = nil
-    @State private var isDropTargeted: Bool = false
+    @State private var supportsAccessories: Bool = true
+    @State private var headSocketX4x: Double = 0.0
+    @State private var headSocketY4x: Double = 0.0
+    @State private var eyesSocketX4x: Double = 0.0
+    @State private var eyesSocketY4x: Double = 0.0
+    @State private var pawSocketX4x: Double = 0.0
+    @State private var pawSocketY4x: Double = 0.0
+    @State private var accessoryItemOffsets4x: [String: NudgePetSocketPoint] = [:]
+    @State private var previewAccessory: PetSeasonalAccessory = .santaHat
+    @State private var headTrack4x: [CustomPetHeadTrackPoint] = []
+    @State private var snackEmoji: String = "🐾"
+    @State private var sound: String = ""
+    @State private var frames: [NSImage] = []
+    @State private var didReplaceFrames: Bool = false
 
-    public init(settings: AppSettings) {
+    @State private var dragStartSocket4x: CGPoint?
+    @State private var isDropTargeted: Bool = false
+    @State private var statusMessage: String?
+    @State private var isStatusError: Bool = false
+    @FocusState private var isSnackFocused: Bool
+
+    public init(
+        settings: AppSettings,
+        editingPet: CustomPet? = nil,
+        initialFileURL: URL? = nil
+    ) {
         self.settings = settings
+        self.editingPet = editingPet
+        self.initialFileURL = initialFileURL
+    }
+
+    private var canSave: Bool {
+        !petName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !frames.isEmpty
     }
 
     public var body: some View {
+        let lang = settings.language
+
         VStack(spacing: 0) {
-            // 헤더
+            // 1. 헤더
             HStack {
-                Text(L10n.tr(.customPetEditorTitle, lang: settings.language))
-                    .font(.headline)
-                    .fontWeight(.bold)
+                Text(L10n.tr(.customPetEditorTitle, lang: lang))
+                    .font(.system(size: 15, weight: .bold))
                 Spacer()
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 18)
-            .padding(.bottom, 12)
-
-            Divider()
-
-            // 메인 폼
-            VStack(alignment: .leading, spacing: 12) {
-                // 1. 펫 이름 입력
-                petNameSection
-
-                Divider()
-
-                // 2. 프레임 이미지 관리 (드래그앤드롭 + 툴바)
-                framesManagementSection
-
-                Divider()
-
-                // 3. 실시간 애니메이션 미리보기 및 재생 속도 조절
-                previewAndSpeedSection
-
-                Divider()
-
-                // 4. 숨김 오프셋 미세조절 (좌/우 실시간 힌지 프리뷰)
-                hideOffsetsSection
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
-
-            Spacer(minLength: 0)
-
-            Divider()
-
-            // 하단 액션 버튼 (취소 / 추가)
-            footerActions
-        }
-        .frame(width: 450, height: 537)
-    }
-}
-
-// MARK: - 2. 폼 서브뷰 컴포넌트
-extension CustomPetEditorSheet {
-    private var petNameSection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(L10n.tr(.petNameLabel, lang: settings.language))
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.secondary)
-
-            TextField(L10n.tr(.petNamePlaceholder, lang: settings.language), text: $petName)
-                .textFieldStyle(.roundedBorder)
-        }
-    }
-
-    private var framesManagementSection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(L10n.tr(.framesLabel, lang: settings.language))
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text(L10n.tr(.petFramesCount(frames.count), lang: settings.language))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            HStack(alignment: .top, spacing: 14) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.tr(.framesGuide, lang: settings.language))
-                        .font(.system(size: 10.5))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                Link(destination: NudgePetPackage.guideURL) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "book")
+                            .font(.system(size: 11))
+                        Text(L10n.tr(.petPackageGuideButton, lang: lang))
+                            .font(.system(size: 11, weight: .medium))
+                    }
                 }
-                .frame(width: 140, alignment: .leading)
+            }
+            .padding(.horizontal, 18)
+            .padding(.top, 14)
+            .padding(.bottom, 10)
 
-                VStack(spacing: 0) {
-                    ZStack {
-                        if frames.isEmpty {
-                            VStack(spacing: 6) {
-                                Image(systemName: "plus.viewfinder")
-                                    .font(.system(size: 24))
-                                    .foregroundStyle(.secondary)
-                                Text(L10n.tr(.dragDropGuide, lang: settings.language))
-                                    .font(.system(size: 10.5))
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.center)
-                            }
-                            .padding(8)
-                        } else {
-                            ScrollView(.horizontal, showsIndicators: true) {
-                                LazyHStack(spacing: 8) {
-                                    ForEach(Array(frames.enumerated()), id: \.offset) { index, frame in
-                                        ZStack(alignment: .topTrailing) {
-                                            Image(nsImage: frame)
-                                                .resizable()
-                                                .interpolation(.high)
-                                                .scaledToFit()
-                                                .frame(width: 44, height: 60)
-                                                .padding(4)
-                                                .background(
-                                                    RoundedRectangle(cornerRadius: 6)
-                                                        .fill(selectedFrameIndex == index ? Color.accentColor.opacity(0.2) : Color.clear)
-                                                )
-                                                .overlay(
-                                                    RoundedRectangle(cornerRadius: 6)
-                                                        .stroke(selectedFrameIndex == index ? Color.accentColor : Color.secondary.opacity(0.3), lineWidth: 1)
-                                                )
-                                                .onTapGesture {
-                                                    selectedFrameIndex = index
-                                                }
+            Divider()
 
-                                            Text("\(index + 1)")
-                                                .font(.system(size: 9, weight: .bold))
-                                                .foregroundStyle(.secondary)
-                                                .padding(2)
-                                        }
+            VStack(spacing: 12) {
+                // 2. .nudgepet 드롭존 & 실시간 프리뷰 (산타모자 드래그 + 미니 말풍선 + 먹이 배지)
+                packagePreviewArea
+
+                if let statusMessage {
+                    HStack(spacing: 6) {
+                        Image(systemName: isStatusError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                            .font(.system(size: 11))
+                        Text(statusMessage)
+                            .font(.system(size: 11))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                    }
+                    .foregroundStyle(isStatusError ? Color.red : Color.green)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 7)
+                            .fill((isStatusError ? Color.red : Color.green).opacity(0.10))
+                    )
+                }
+
+                // 3. 기본 정보 · 소품/속도 · 숨기 오프셋 2종 프리뷰 (업로드 전에도 전체 단계 구조 노출)
+                metadataAndTuningForm
+                    .disabled(frames.isEmpty)
+                    .opacity(frames.isEmpty ? 0.50 : 1.0)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+
+            Divider()
+
+            // 4. 하단 액션 바
+            HStack {
+                Button(L10n.tr(.petPackageExportButton, lang: lang)) {
+                    exportNudgePetFile()
+                }
+                .buttonStyle(.bordered)
+                .disabled(frames.isEmpty)
+
+                Spacer()
+
+                Button(L10n.tr(.cancelButton, lang: lang)) {
+                    dismiss()
+                }
+                .keyboardShortcut(.cancelAction)
+
+                Button(L10n.tr(editingPet != nil ? .okButton : .addButton, lang: lang)) {
+                    saveCustomPet()
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(!canSave)
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+        }
+        .frame(width: 468)
+        .fixedSize(horizontal: false, vertical: true)
+        .onAppear {
+            loadInitialStateIfNeeded()
+        }
+    }
+
+    // MARK: - 2. .nudgepet 드롭존 및 실시간 소품·말풍선·먹이 미리보기
+    private var packagePreviewArea: some View {
+        let lang = settings.language
+        let previewSize = CGSize(width: 74, height: 107)
+        let previewScale = previewSize.width / 160.0
+
+        return HStack(spacing: 14) {
+            // 좌측: 실시간 160x232 비율 애니메이션 + 드래그 가능한 소품 + 미니 말풍선 + 먹이 배지
+            ZStack {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color(nsColor: .underPageBackgroundColor))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(Color.primary.opacity(0.10), lineWidth: 1)
+                    )
+
+                if frames.isEmpty {
+                    VStack(spacing: 5) {
+                        Image(systemName: "square.and.arrow.down.on.square")
+                            .font(.system(size: 24, weight: .light))
+                            .foregroundStyle(isDropTargeted ? Color.accentColor : .secondary)
+                        Text(".nudgepet")
+                            .font(.system(size: 10, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                    }
+                } else {
+                    TimelineView(.animation(minimumInterval: 1.0 / max(1.0, fps))) { context in
+                        let index = Int(context.date.timeIntervalSince1970 * fps) % max(1, frames.count)
+                        if let img = frames[safe: index] {
+                            Image(nsImage: img)
+                                .resizable()
+                                .interpolation(.high)
+                                .scaledToFit()
+                                .frame(width: previewSize.width, height: previewSize.height)
+                                .overlay(alignment: .topLeading) {
+                                    if supportsAccessories {
+                                        previewAccessoryOverlay(
+                                            for: previewAccessory,
+                                            frameIndex: index,
+                                            previewSize: previewSize,
+                                            previewScale: previewScale
+                                        )
                                     }
                                 }
-                                .padding(8)
-                            }
                         }
                     }
-                    .frame(height: 100)
-                    .frame(maxWidth: .infinity)
-                    .background(
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(isDropTargeted ? Color.accentColor.opacity(0.1) : Color(NSColor.textBackgroundColor).opacity(0.5))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6)
-                            .stroke(isDropTargeted ? Color.accentColor : Color.secondary.opacity(0.25), lineWidth: 1)
-                    )
-                    .onDrop(of: [.fileURL], isTargeted: $isDropTargeted) { providers in
-                        handleDrop(providers: providers)
+
+                    // 실시간 의성어 미니 말풍선
+                    let trimmedSound = sound.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !trimmedSound.isEmpty {
+                        Text(trimmedSound)
+                            .font(.system(size: 9.5, weight: .semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(
+                                Capsule()
+                                    .fill(Color(nsColor: .windowBackgroundColor).opacity(0.92))
+                                    .overlay(Capsule().stroke(Color.primary.opacity(0.15), lineWidth: 0.8))
+                            )
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            .padding(5)
+                            .allowsHitTesting(false)
                     }
 
-                    // 하단 툴바
-                    HStack(spacing: 0) {
-                        Button(action: openFileDialog) {
-                            Image(systemName: "plus")
-                                .font(.system(size: 11, weight: .bold))
-                                .frame(width: 28, height: 22)
-                        }
-                        .buttonStyle(.plain)
-
-                        Divider().frame(height: 14)
-
-                        Button(action: deleteSelectedOrLastFrame) {
-                            Image(systemName: "minus")
-                                .font(.system(size: 11, weight: .bold))
-                                .frame(width: 28, height: 22)
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(frames.isEmpty)
-
-                        Spacer()
+                    // 실시간 먹이 이모지 배지
+                    let trimmedSnack = snackEmoji.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !trimmedSnack.isEmpty {
+                        Text(trimmedSnack)
+                            .font(.system(size: 13))
+                            .padding(3)
+                            .background(
+                                Circle()
+                                    .fill(Color(nsColor: .windowBackgroundColor).opacity(0.88))
+                                    .overlay(Circle().stroke(Color.primary.opacity(0.12), lineWidth: 0.8))
+                            )
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                            .padding(5)
+                            .allowsHitTesting(false)
                     }
-                    .background(Color(NSColor.controlBackgroundColor).opacity(0.7))
-                    .overlay(Rectangle().stroke(Color.secondary.opacity(0.2), lineWidth: 0.5))
                 }
-                .frame(maxWidth: .infinity)
             }
+            .frame(width: 118, height: 118)
+
+            // 우측: 파일 불러오기 안내/버튼 및 시즌 소품 허용 단일 체크박스
+            VStack(alignment: .leading, spacing: 8) {
+                if frames.isEmpty {
+                    Text(L10n.tr(.petPackageDropHint, lang: lang))
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("\(frames.count) frames · \(Int(fps)) FPS")
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
+
+                Button(L10n.tr(.petPackageImportButton, lang: lang)) {
+                    openNudgePetFilePanel()
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+
+                Toggle(L10n.tr(.petPackageSupportsAccessories, lang: lang), isOn: $supportsAccessories)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 11.5))
+                    .disabled(frames.isEmpty)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .frame(height: 138)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(isDropTargeted ? Color.accentColor.opacity(0.08) : Color(nsColor: .controlBackgroundColor))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .strokeBorder(
+                            isDropTargeted ? Color.accentColor : Color.primary.opacity(0.12),
+                            style: StrokeStyle(lineWidth: isDropTargeted ? 1.5 : 1, dash: frames.isEmpty ? [5, 3] : [])
+                        )
+                )
+        )
+        .onDrop(of: [UTType.fileURL], isTargeted: $isDropTargeted) { providers in
+            handleDroppedProviders(providers)
         }
     }
 
-    private var previewAndSpeedSection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(L10n.tr(.previewLabel, lang: settings.language))
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.secondary)
+    // MARK: - 3. 메타데이터 · 소품/속도 · 숨기 오프셋 2종 베젤 프리뷰
+    private var metadataAndTuningForm: some View {
+        let lang = settings.language
 
-            HStack(spacing: 14) {
-                LivePetPreviewBox(frames: frames, fps: fps)
-                    .frame(width: 80, height: 72)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color(NSColor.controlBackgroundColor))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color.secondary.opacity(0.25), lineWidth: 1)
-                    )
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(L10n.tr(.speedLabel, lang: settings.language)): \(String(format: "%.1f", fps)) FPS")
-                        .font(.system(size: 11))
+        return VStack(spacing: 10) {
+            // 3-1. 기본 정보 (이름, 먹이 + 순정 이모지 피커, 의성어)
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 8) {
+                GridRow {
+                    Text(L10n.tr(.petNameLabel, lang: lang))
+                        .font(.system(size: 12))
                         .foregroundStyle(.secondary)
-
-                    Slider(value: $fps, in: 2...20, step: 0.5)
-
-                    HStack {
-                        Text(L10n.tr(.speedSlow, lang: settings.language))
-                            .font(.system(size: 9.5))
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Text(L10n.tr(.speedFast, lang: settings.language))
-                            .font(.system(size: 9.5))
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(.horizontal, 2)
+                    TextField(L10n.tr(.petNamePlaceholder, lang: lang), text: $petName)
+                        .textFieldStyle(.roundedBorder)
                 }
-                .frame(maxWidth: .infinity)
+
+                GridRow {
+                    Text(L10n.tr(.petPackageSnackLabel, lang: lang))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                    HStack(spacing: 6) {
+                        TextField("🐾", text: $snackEmoji)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 44)
+                            .focused($isSnackFocused)
+                            .onChange(of: snackEmoji) { _, newValue in
+                                let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                                if trimmed.count > 1, let lastChar = trimmed.last {
+                                    snackEmoji = String(lastChar)
+                                }
+                            }
+
+                        Button(action: {
+                            isSnackFocused = true
+                            DispatchQueue.main.async {
+                                NSApp.orderFrontCharacterPalette(nil)
+                            }
+                        }) {
+                            Image(systemName: "face.smiling")
+                                .font(.system(size: 13))
+                                .frame(width: 24, height: 22)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .help(L10n.tr(.petPackageEmojiPickerHelp, lang: lang))
+                        .accessibilityLabel(L10n.tr(.petPackageEmojiPickerHelp, lang: lang))
+
+                        Text(L10n.tr(.petPackageSoundLabel, lang: lang))
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .padding(.leading, 4)
+                        TextField("", text: $sound)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                }
             }
+
+            Divider().opacity(0.5)
+
+            // 3-2. 소품 선택·X/Y 미세조정 (소품 허용 OFF 시 비활성) + 속도(FPS)
+            VStack(spacing: 6) {
+                Group {
+                    HStack(spacing: 6) {
+                        Text(L10n.tr(.petPackageAccessoryPreviewToggle, lang: lang))
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        Spacer()
+                        Picker("", selection: $previewAccessory) {
+                            ForEach(PetSeasonalAccessory.allCases) { item in
+                                Text(item.title(lang: lang)).tag(item)
+                            }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                        .controlSize(.small)
+                        .fixedSize()
+
+                        Button {
+                            resetActiveAccessoryOffset()
+                        } label: {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.system(size: 11))
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(activeAccessoryX == 0.0 && activeAccessoryY == 0.0)
+                    }
+
+                    sliderRow(
+                        title: L10n.tr(.petPackageSocketXLabel, lang: lang),
+                        value: activeAccessoryXBinding,
+                        range: -40...40,
+                        step: 0.5,
+                        unit: "px"
+                    )
+                    sliderRow(
+                        title: L10n.tr(.petPackageSocketYLabel, lang: lang),
+                        value: activeAccessoryYBinding,
+                        range: -40...40,
+                        step: 0.5,
+                        unit: "px"
+                    )
+                }
+                .disabled(!supportsAccessories)
+                .opacity(supportsAccessories ? 1.0 : 0.45)
+
+                sliderRow(
+                    title: L10n.tr(.speedLabel, lang: lang),
+                    value: $fps,
+                    range: 1...30,
+                    step: 1,
+                    unit: "fps"
+                )
+            }
+
+            Divider().opacity(0.5)
+
+            // 3-3. 숨기 오프셋 2종 실시간 베젤 프리뷰 (꼬리 살랑 / 머리 빼꼼)
+            hideOffsetsSection
         }
     }
 
     private var hideOffsetsSection: some View {
-        HStack(spacing: 16) {
-            // 좌측 숨김 (Tail Peek)
+        let lang = settings.language
+
+        return HStack(spacing: 14) {
+            // 좌측 숨김 (꼬리 살랑, -85도)
             HStack(spacing: 10) {
-                LivePetHidePreviewBox(frames: frames, rotation: -85.0, offset: leftHideOffset)
+                LivePetHidePreviewBox(frames: frames, rotation: -85.0, offset: leftHideOffset, lang: lang)
                     .frame(width: 80, height: 72)
                     .background(
                         RoundedRectangle(cornerRadius: 6)
-                            .fill(Color(NSColor.controlBackgroundColor))
+                            .fill(Color(nsColor: .controlBackgroundColor))
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 6)
@@ -251,54 +408,23 @@ extension CustomPetEditorSheet {
                     )
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.tr(.leftHideOffsetLabel, lang: settings.language))
+                    Text(L10n.tr(.leftHideOffsetLabel, lang: lang))
                         .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
 
-                    HStack(spacing: 0) {
-                        Button {
-                            leftHideOffset = max(-50.0, leftHideOffset - 1.0)
-                        } label: {
-                            Image(systemName: "arrowtriangle.backward.fill")
-                                .font(.system(size: 8))
-                                .frame(width: 22, height: 20)
-                        }
-                        .buttonStyle(.plain)
-
-                        Divider().frame(height: 12)
-
-                        Text("\(Int(leftHideOffset))px")
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                            .frame(width: 44, height: 20)
-
-                        Divider().frame(height: 12)
-
-                        Button {
-                            leftHideOffset = min(20.0, leftHideOffset + 1.0)
-                        } label: {
-                            Image(systemName: "arrowtriangle.forward.fill")
-                                .font(.system(size: 8))
-                                .frame(width: 22, height: 20)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .background(Color(NSColor.controlBackgroundColor).opacity(0.8))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4)
-                            .stroke(Color.secondary.opacity(0.3), lineWidth: 0.5)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                    offsetStepper(value: $leftHideOffset, min: -50.0, max: 20.0)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            // 우측 숨김 (Head Peek)
+            // 우측 숨김 (머리 빼꼼, +85도)
             HStack(spacing: 10) {
-                LivePetHidePreviewBox(frames: frames, rotation: 85.0, offset: rightHideOffset)
+                LivePetHidePreviewBox(frames: frames, rotation: 85.0, offset: rightHideOffset, lang: lang)
                     .frame(width: 80, height: 72)
                     .background(
                         RoundedRectangle(cornerRadius: 6)
-                            .fill(Color(NSColor.controlBackgroundColor))
+                            .fill(Color(nsColor: .controlBackgroundColor))
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 6)
@@ -306,210 +432,421 @@ extension CustomPetEditorSheet {
                     )
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.tr(.rightHideOffsetLabel, lang: settings.language))
+                    Text(L10n.tr(.rightHideOffsetLabel, lang: lang))
                         .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
 
-                    HStack(spacing: 0) {
-                        Button {
-                            rightHideOffset = max(-20.0, rightHideOffset - 1.0)
-                        } label: {
-                            Image(systemName: "arrowtriangle.backward.fill")
-                                .font(.system(size: 8))
-                                .frame(width: 22, height: 20)
-                        }
-                        .buttonStyle(.plain)
-
-                        Divider().frame(height: 12)
-
-                        Text("\(Int(rightHideOffset))px")
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                            .frame(width: 44, height: 20)
-
-                        Divider().frame(height: 12)
-
-                        Button {
-                            rightHideOffset = min(50.0, rightHideOffset + 1.0)
-                        } label: {
-                            Image(systemName: "arrowtriangle.forward.fill")
-                                .font(.system(size: 8))
-                                .frame(width: 22, height: 20)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .background(Color(NSColor.controlBackgroundColor).opacity(0.8))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4)
-                            .stroke(Color.secondary.opacity(0.3), lineWidth: 0.5)
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                    offsetStepper(value: $rightHideOffset, min: -30.0, max: 50.0)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private var footerActions: some View {
-        HStack(spacing: 12) {
-            Spacer()
-
-            Button(L10n.tr(.cancelButton, lang: settings.language)) {
-                dismiss()
+    private func offsetStepper(value: Binding<Double>, min minVal: Double, max maxVal: Double) -> some View {
+        HStack(spacing: 0) {
+            Button {
+                value.wrappedValue = max(minVal, value.wrappedValue - 1.0)
+            } label: {
+                Image(systemName: "arrowtriangle.backward.fill")
+                    .font(.system(size: 8))
+                    .frame(width: 22, height: 20)
             }
-            .keyboardShortcut(.cancelAction)
+            .buttonStyle(.plain)
 
-            Button(L10n.tr(.addButton, lang: settings.language)) {
-                saveCustomPet()
+            Divider().frame(height: 12)
+
+            Text("\(Int(value.wrappedValue))px")
+                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                .frame(width: 44, height: 20)
+
+            Divider().frame(height: 12)
+
+            Button {
+                value.wrappedValue = Swift.min(maxVal, value.wrappedValue + 1.0)
+            } label: {
+                Image(systemName: "arrowtriangle.forward.fill")
+                    .font(.system(size: 8))
+                    .frame(width: 22, height: 20)
             }
-            .keyboardShortcut(.defaultAction)
-            .buttonStyle(.borderedProminent)
-            .disabled(petName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || frames.isEmpty)
+            .buttonStyle(.plain)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 20)
-        .background(Color(NSColor.windowBackgroundColor))
-    }
-}
-
-// MARK: - 3. 파일 선택 및 드롭 I/O 핸들러
-extension CustomPetEditorSheet {
-    // 메모리 과열 및 OOM 방어를 위한 프레임 수(30장), 파일 크기(5MB), 해상도(1024px) 상한 규격
-    private static let maxFramesCount: Int = 30
-    private static let maxFileSize: Int64 = 5 * 1024 * 1024
-    private static let maxDimension: CGFloat = 1024
-
-    // 단일 파일 크기 및 해상도 유효성 검증 후 이미지 로드 (기준 초과 시 nil 반환)
-    private static func loadValidImage(from url: URL) -> NSImage? {
-        guard let values = try? url.resourceValues(forKeys: [.fileSizeKey]),
-              let fileSize = values.fileSize,
-              Int64(fileSize) <= maxFileSize else {
-            return nil
-        }
-        guard let data = try? Data(contentsOf: url),
-              let img = NSImage(data: data) else { return nil }
-        guard img.size.width <= maxDimension, img.size.height <= maxDimension else { return nil }
-        return img
+        .background(Color(nsColor: .controlBackgroundColor).opacity(0.8))
+        .overlay(
+            RoundedRectangle(cornerRadius: 4)
+                .stroke(Color.secondary.opacity(0.3), lineWidth: 0.5)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 4))
     }
 
-    private func openFileDialog() {
-        guard frames.count < Self.maxFramesCount else { return }
+    private func sliderRow(
+        title: String,
+        value: Binding<Double>,
+        range: ClosedRange<Double>,
+        step: Double,
+        unit: String
+    ) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .frame(width: 108, alignment: .leading)
+                .lineLimit(1)
+
+            Slider(value: value, in: range, step: step)
+
+            Text(step < 1 ? String(format: "%.1f %@", value.wrappedValue, unit) : "\(Int(value.wrappedValue)) \(unit)")
+                .font(.system(size: 11, design: .monospaced))
+                .foregroundStyle(.secondary)
+                .frame(width: 54, alignment: .trailing)
+
+            Stepper("", value: value, in: range, step: step)
+                .labelsHidden()
+                .controlSize(.small)
+                .accessibilityLabel(title)
+        }
+    }
+
+    // MARK: - 4. 초기 상태 로드, Import / Export 및 저장 핸들러
+    private func loadInitialStateIfNeeded() {
+        guard frames.isEmpty else { return }
+        if let editingPet {
+            petName = editingPet.name
+            fps = editingPet.fps
+            leftHideOffset = editingPet.leftHideOffset
+            rightHideOffset = editingPet.rightHideOffset
+            supportsAccessories = editingPet.supportsAccessories
+            headSocketX4x = editingPet.headSocketOffsetX4x
+            headSocketY4x = editingPet.headSocketOffsetY4x
+            eyesSocketX4x = editingPet.eyesSocketOffsetX4x
+            eyesSocketY4x = editingPet.eyesSocketOffsetY4x
+            pawSocketX4x = editingPet.pawSocketOffsetX4x
+            pawSocketY4x = editingPet.pawSocketOffsetY4x
+            accessoryItemOffsets4x = editingPet.accessoryItemOffsets4x
+            headTrack4x = editingPet.headTrack4x
+            snackEmoji = editingPet.snackEmoji
+            sound = editingPet.sound
+            frames = petService.getFrames(for: editingPet.id)
+        } else if let initialFileURL {
+            importNudgePet(from: initialFileURL)
+        }
+    }
+
+    private func openNudgePetFilePanel() {
         let panel = NSOpenPanel()
-        panel.allowsMultipleSelection = true
-        panel.canChooseDirectories = false
         panel.canChooseFiles = true
-        panel.allowedContentTypes = [.png]
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = [NudgePetPackage.contentType, .json]
 
-        if panel.runModal() == .OK {
-            let sortedURLs = panel.urls.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
-            let remainingSlots = max(0, Self.maxFramesCount - frames.count)
-            for url in sortedURLs.prefix(remainingSlots) {
-                if let img = Self.loadValidImage(from: url) {
-                    frames.append(img)
-                }
-            }
+        if panel.runModal() == .OK, let url = panel.url {
+            importNudgePet(from: url)
         }
     }
 
-    private func deleteSelectedOrLastFrame() {
-        if let idx = selectedFrameIndex, idx < frames.count {
-            frames.remove(at: idx)
-            selectedFrameIndex = nil
-        } else if !frames.isEmpty {
-            frames.removeLast()
+    private func handleDroppedProviders(_ providers: [NSItemProvider]) -> Bool {
+        guard let provider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }) else {
+            return false
         }
-    }
 
-    private func handleDrop(providers: [NSItemProvider]) -> Bool {
-        guard frames.count < Self.maxFramesCount else { return false }
-        let group = DispatchGroup()
-        let lock = NSLock()
-        var collected: [(name: String, image: NSImage)] = []
+        provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
+            let resolvedURL: URL?
+            if let data = item as? Data {
+                resolvedURL = URL(dataRepresentation: data, relativeTo: nil)
+            } else if let url = item as? URL {
+                resolvedURL = url
+            } else if let nsurl = item as? NSURL {
+                resolvedURL = nsurl as URL
+            } else {
+                resolvedURL = nil
+            }
 
-        for provider in providers {
-            group.enter()
-            provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
-                defer { group.leave() }
-                let resolvedURL: URL?
-                if let url = item as? URL {
-                    resolvedURL = url
-                } else if let data = item as? Data {
-                    resolvedURL = URL(dataRepresentation: data, relativeTo: nil)
-                } else {
-                    resolvedURL = nil
+            guard let fileURL = resolvedURL else { return }
+            do {
+                let decoded = try NudgePetPackage.decodeAndValidate(fileURL: fileURL)
+                DispatchQueue.main.async {
+                    applyDecodedPackage(decoded)
                 }
-
-                guard let url = resolvedURL, url.pathExtension.lowercased() == "png" else { return }
-                let accessed = url.startAccessingSecurityScopedResource()
-                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-
-                if let image = Self.loadValidImage(from: url) {
-                    lock.lock()
-                    collected.append((url.lastPathComponent, image))
-                    lock.unlock()
+            } catch {
+                DispatchQueue.main.async {
+                    showError(L10n.tr(.petPackageInvalidError, lang: settings.language))
                 }
             }
-        }
-
-        group.notify(queue: .main) {
-            let sortedImages = collected
-                .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-                .map(\.image)
-            let remainingSlots = max(0, Self.maxFramesCount - self.frames.count)
-            self.frames.append(contentsOf: sortedImages.prefix(remainingSlots))
         }
         return true
     }
 
-    private func saveCustomPet() {
-        let name = petName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty, !frames.isEmpty else { return }
-
-        if let saved = petService.savePet(
-            name: name,
-            fps: fps,
-            images: frames,
-            leftHideOffset: leftHideOffset,
-            rightHideOffset: rightHideOffset
-        ) {
-            settings.selectedCustomPetId = saved.id
-            settings.selectedPetType = .custom
+    private func importNudgePet(from url: URL) {
+        do {
+            let decoded = try NudgePetPackage.decodeAndValidate(fileURL: url)
+            applyDecodedPackage(decoded)
+        } catch {
+            showError(L10n.tr(.petPackageInvalidError, lang: settings.language))
         }
-        dismiss()
     }
-}
 
-// MARK: - 4. 커스텀 펫 실시간 애니메이션 미리보기 뷰 (100% Retina 크기: 40x58pt)
-private struct LivePetPreviewBox: View {
-    let frames: [NSImage]
-    let fps: Double
+    private func applyDecodedPackage(_ decoded: DecodedNudgePet) {
+        petName = decoded.name
+        fps = decoded.fps
+        leftHideOffset = decoded.leftHideOffset
+        rightHideOffset = decoded.rightHideOffset
+        supportsAccessories = decoded.supportsAccessories
+        headSocketX4x = decoded.headSocketOffsetX4x
+        headSocketY4x = decoded.headSocketOffsetY4x
+        eyesSocketX4x = decoded.eyesSocketOffsetX4x
+        eyesSocketY4x = decoded.eyesSocketOffsetY4x
+        pawSocketX4x = decoded.pawSocketOffsetX4x
+        pawSocketY4x = decoded.pawSocketOffsetY4x
+        accessoryItemOffsets4x = decoded.accessoryItemOffsets4x
+        headTrack4x = decoded.headTrack4x
+        snackEmoji = decoded.snackEmoji
+        sound = decoded.sound
+        frames = decoded.frames
+        didReplaceFrames = true
+        statusMessage = nil
+        isStatusError = false
+    }
 
-    var body: some View {
-        ZStack {
-            if frames.isEmpty {
-                Text(L10n.tr(.noFramePlaceholder))
-                    .font(.system(size: 10))
-                    .foregroundStyle(.secondary.opacity(0.5))
-            } else {
-                // fps 비정상 값(0, 음수, 무한대)에 따른 최소 갱신 간격 연산 오버플로 방어
-                let safeFps = (fps.isFinite && fps > 0) ? min(60.0, max(1.0, fps)) : 8.0
-                TimelineView(.animation(minimumInterval: 1.0 / safeFps)) { context in
-                    let count = max(1, frames.count)
-                    let index = Int(context.date.timeIntervalSince1970 * safeFps) % count
-                    if let image = frames[safe: index] {
-                        Image(nsImage: image)
-                            .resizable()
-                            .interpolation(.high)
-                            .scaledToFit()
-                            .frame(width: 40, height: 58)
-                    }
-                }
+    private func buildDraftPet(id: String = UUID().uuidString, createdAt: Date = Date()) -> CustomPet {
+        CustomPet(
+            id: id,
+            name: petName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Custom Pet" : petName.trimmingCharacters(in: .whitespacesAndNewlines),
+            fps: fps,
+            frameCount: frames.count,
+            createdAt: createdAt,
+            leftHideOffset: leftHideOffset,
+            rightHideOffset: rightHideOffset,
+            supportsAccessories: supportsAccessories,
+            headSocketOffsetX4x: headSocketX4x,
+            headSocketOffsetY4x: headSocketY4x,
+            eyesSocketOffsetX4x: eyesSocketX4x,
+            eyesSocketOffsetY4x: eyesSocketY4x,
+            pawSocketOffsetX4x: pawSocketX4x,
+            pawSocketOffsetY4x: pawSocketY4x,
+            accessoryItemOffsets4x: accessoryItemOffsets4x,
+            headTrack4x: headTrack4x,
+            snackEmoji: snackEmoji,
+            sound: sound
+        )
+    }
+
+    private func exportNudgePetFile() {
+        guard !frames.isEmpty else { return }
+        let draftPet = buildDraftPet()
+
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [NudgePetPackage.contentType]
+        let safeFileName = draftPet.name.replacingOccurrences(of: "/", with: "_")
+        panel.nameFieldStringValue = "\(safeFileName).\(NudgePetPackage.fileExtension)"
+
+        if panel.runModal() == .OK, let destURL = panel.url {
+            do {
+                let data = try NudgePetPackage.encode(pet: draftPet, frames: frames)
+                try data.write(to: destURL, options: .atomic)
+                statusMessage = L10n.tr(.petPackageExportSuccess, lang: settings.language)
+                isStatusError = false
+            } catch {
+                showError(L10n.tr(.petPackageInvalidError, lang: settings.language))
             }
         }
     }
+
+    private func saveCustomPet() {
+        guard canSave else { return }
+        if let editingPet {
+            let updated = buildDraftPet(id: editingPet.id, createdAt: editingPet.createdAt)
+            if let saved = petService.updatePet(updated, replacingFrames: didReplaceFrames ? frames : nil) {
+                settings.isPetEnabled = true
+                settings.selectedPetType = .custom
+                settings.selectedCustomPetId = saved.id
+                dismiss()
+            }
+        } else {
+            if let saved = petService.savePet(
+                name: petName,
+                fps: fps,
+                images: frames,
+                leftHideOffset: leftHideOffset,
+                rightHideOffset: rightHideOffset,
+                supportsAccessories: supportsAccessories,
+                headSocketOffsetX4x: headSocketX4x,
+                headSocketOffsetY4x: headSocketY4x,
+                eyesSocketOffsetX4x: eyesSocketX4x,
+                eyesSocketOffsetY4x: eyesSocketY4x,
+                pawSocketOffsetX4x: pawSocketX4x,
+                pawSocketOffsetY4x: pawSocketY4x,
+                accessoryItemOffsets4x: accessoryItemOffsets4x,
+                headTrack4x: headTrack4x,
+                snackEmoji: snackEmoji,
+                sound: sound
+            ) {
+                settings.isPetEnabled = true
+                settings.selectedPetType = .custom
+                settings.selectedCustomPetId = saved.id
+                dismiss()
+            }
+        }
+    }
+
+    private func showError(_ message: String) {
+        statusMessage = message
+        isStatusError = true
+    }
+
+    // MARK: - 4-2. 소품별 프리뷰 오버레이 및 2단 계층 오프셋 바인딩 (슬롯 기준 + 소품 개별 미세 오프셋)
+    private var activeAccessoryX: Double {
+        switch previewAccessory {
+        case .santaHat:
+            return headSocketX4x
+        case .nationalFlag:
+            return pawSocketX4x
+        default:
+            return accessoryItemOffsets4x[previewAccessory.rawValue]?.x ?? 0.0
+        }
+    }
+
+    private var activeAccessoryY: Double {
+        switch previewAccessory {
+        case .santaHat:
+            return headSocketY4x
+        case .nationalFlag:
+            return pawSocketY4x
+        default:
+            return accessoryItemOffsets4x[previewAccessory.rawValue]?.y ?? 0.0
+        }
+    }
+
+    private var activeAccessoryXBinding: Binding<Double> {
+        Binding(
+            get: { activeAccessoryX },
+            set: { newValue in
+                let clamped = min(40.0, max(-40.0, (newValue * 2.0).rounded() / 2.0))
+                setActiveAccessoryOffset(x: clamped, y: activeAccessoryY)
+            }
+        )
+    }
+
+    private var activeAccessoryYBinding: Binding<Double> {
+        Binding(
+            get: { activeAccessoryY },
+            set: { newValue in
+                let clamped = min(40.0, max(-40.0, (newValue * 2.0).rounded() / 2.0))
+                setActiveAccessoryOffset(x: activeAccessoryX, y: clamped)
+            }
+        )
+    }
+
+    private func setActiveAccessoryOffset(x: Double, y: Double) {
+        switch previewAccessory {
+        case .santaHat:
+            headSocketX4x = x
+            headSocketY4x = y
+        case .nationalFlag:
+            pawSocketX4x = x
+            pawSocketY4x = y
+        default:
+            if x == 0.0 && y == 0.0 {
+                accessoryItemOffsets4x.removeValue(forKey: previewAccessory.rawValue)
+            } else {
+                accessoryItemOffsets4x[previewAccessory.rawValue] = NudgePetSocketPoint(x: x, y: y)
+            }
+        }
+    }
+
+    private func resetActiveAccessoryOffset() {
+        setActiveAccessoryOffset(x: 0.0, y: 0.0)
+    }
+
+    private func effectivePreviewSocket4x(for accessory: PetSeasonalAccessory) -> CGPoint {
+        let baseX: Double = (accessory.slot == .hat) ? headSocketX4x : pawSocketX4x
+        let baseY: Double = (accessory.slot == .hat) ? headSocketY4x : pawSocketY4x
+        let item = accessoryItemOffsets4x[accessory.rawValue]
+        return CGPoint(x: baseX + (item?.x ?? 0.0), y: baseY + (item?.y ?? 0.0))
+    }
+
+    @ViewBuilder
+    private func previewAccessoryOverlay(
+        for accessory: PetSeasonalAccessory,
+        frameIndex: Int,
+        previewSize: CGSize,
+        previewScale: CGFloat
+    ) -> some View {
+        let effSocket4x = effectivePreviewSocket4x(for: accessory)
+        let dragGesture = DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                let origin = dragStartSocket4x ?? CGPoint(x: activeAccessoryX, y: activeAccessoryY)
+                if dragStartSocket4x == nil {
+                    dragStartSocket4x = origin
+                }
+                let dx4x = Double(value.translation.width / previewScale)
+                let dy4x = Double(value.translation.height / previewScale)
+                let nextX = min(40.0, max(-40.0, ((origin.x + dx4x) * 2.0).rounded() / 2.0))
+                let nextY = min(40.0, max(-40.0, ((origin.y + dy4x) * 2.0).rounded() / 2.0))
+                setActiveAccessoryOffset(x: nextX, y: nextY)
+            }
+            .onEnded { _ in
+                dragStartSocket4x = nil
+            }
+
+        switch accessory {
+        case .santaHat:
+            if let accImage = accessory.image {
+                let accLayout = accessory.layout(
+                    headSocketOffset4x: effSocket4x,
+                    headTrack4x: headTrack4x,
+                    frameIndex: frameIndex,
+                    petFrameSize: previewSize
+                )
+                Image(nsImage: accImage)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: accLayout.size.width, height: accLayout.size.height)
+                    .rotationEffect(accLayout.angle)
+                    .offset(x: accLayout.origin.x, y: accLayout.origin.y)
+                    .gesture(dragGesture)
+            }
+        case .rubberDuck:
+            let accLayout = accessory.layout(
+                headSocketOffset4x: effSocket4x,
+                headTrack4x: headTrack4x,
+                frameIndex: frameIndex,
+                petFrameSize: previewSize
+            )
+            RubberDuckAccessoryView(size: accLayout.size)
+                .rotationEffect(accLayout.angle)
+                .offset(x: accLayout.origin.x, y: accLayout.origin.y)
+                .gesture(dragGesture)
+        case .miniSnowman:
+            let accLayout = accessory.layout(
+                headSocketOffset4x: effSocket4x,
+                headTrack4x: headTrack4x,
+                frameIndex: frameIndex,
+                petFrameSize: previewSize
+            )
+            MiniSnowmanAccessoryView(size: accLayout.size)
+                .rotationEffect(accLayout.angle)
+                .offset(x: accLayout.origin.x, y: accLayout.origin.y)
+                .gesture(dragGesture)
+        case .nationalFlag:
+            let flagLayout = PetSeasonalAccessory.flagLayout(
+                pawSocketOffset4x: effSocket4x,
+                frameIndex: frameIndex,
+                petFrameSize: previewSize
+            )
+            NationalFlagAccessoryView(
+                flagEmoji: NationalHolidayCatalog.flagEmoji(for: settings.effectiveFlagRegionCode),
+                size: flagLayout.size,
+                waveAngle: flagLayout.waveAngle,
+                isMirrored: false
+            )
+            .offset(x: flagLayout.origin.x, y: flagLayout.origin.y)
+            .gesture(dragGesture)
+        }
+    }
 }
 
-// MARK: - 5. 커스텀 펫 실시간 숨김 모션 프리뷰 박스 (100% Retina 크기, 가로/세로 정중앙 정렬)
+// MARK: - 5. 커스텀 펫 실시간 숨김 모션 프리뷰 박스 (베젤 경계 시뮬레이션)
 private struct LivePetHidePreviewBox: View {
     private static let offScreenBlurRadius: CGFloat = 1.2
     private static let offScreenOpacity: Double = 0.65
@@ -518,28 +855,26 @@ private struct LivePetHidePreviewBox: View {
     let frames: [NSImage]
     let rotation: Double
     let offset: Double
+    let lang: AppLanguage
 
     var body: some View {
         GeometryReader { geo in
             ZStack {
                 if frames.isEmpty {
-                    Text(L10n.tr(.noFramePlaceholder))
+                    Text(L10n.tr(.noFramePlaceholder, lang: lang))
                         .font(.system(size: 9))
-                        .foregroundStyle(.secondary.opacity(0.5))
+                        .foregroundStyle(.secondary.opacity(0.6))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let image = frames.first {
-                    // 가상의 바 에지 가이드라인 (박스 가로/세로 정중앙: wallX = 40pt, centerY = 36pt)
                     let wallX = geo.size.width / 2.0
                     let centerY = geo.size.height / 2.0
 
                     ZStack(alignment: .topLeading) {
-                        // 1. 화면 바깥쪽(좌측) 어두운 배경 딤
                         Rectangle()
                             .fill(Color.black.opacity(Self.offScreenBgDimOpacity))
                             .frame(width: wallX, height: geo.size.height)
                             .position(x: wallX / 2.0, y: centerY)
 
-                        // 2. 화면 바깥으로 넘어간 펫 (은은하고 섬세한 소프트 블러 + 아웃포커싱 음영)
                         petImageView(image: image, wallX: wallX, centerY: centerY)
                             .blur(radius: Self.offScreenBlurRadius)
                             .opacity(Self.offScreenOpacity)
@@ -549,7 +884,6 @@ private struct LivePetHidePreviewBox: View {
                                     .position(x: wallX / 2.0, y: centerY)
                             )
 
-                        // 3. 화면 안쪽 펫 (100% 선명한 원본)
                         petImageView(image: image, wallX: wallX, centerY: centerY)
                             .mask(
                                 Rectangle()
@@ -557,7 +891,6 @@ private struct LivePetHidePreviewBox: View {
                                     .position(x: wallX + wallX / 2.0, y: centerY)
                             )
 
-                        // 4. 세로 화면 경계 가이드라인 (파란색 에지 라인)
                         Rectangle()
                             .fill(Color.accentColor.opacity(0.9))
                             .frame(width: 2, height: geo.size.height)

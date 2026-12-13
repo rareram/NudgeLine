@@ -2085,4 +2085,274 @@ struct TimelineDatePreviewTests {
             indicatorOffset: nil, isAppKitOrigin: true
         ) == true)
     }
+
+    @Test("최초 실행 온보딩 노출 정책, 3단계 전이 및 다국어 키 검증")
+    func testOnboardingPolicyAndSteps() {
+        // 1. 노출 정책 검증
+        #expect(OnboardingLaunchPolicy.shouldShowOnboarding(hasLaunchedBefore: false, arguments: ["NudgeLine"]) == true)
+        #expect(OnboardingLaunchPolicy.shouldShowOnboarding(hasLaunchedBefore: true, arguments: ["NudgeLine"]) == false)
+        #expect(OnboardingLaunchPolicy.shouldShowOnboarding(hasLaunchedBefore: true, arguments: ["NudgeLine", "--onboarding"]) == true)
+
+        // 2. 3단계 전이 및 경계 클램핑 검증
+        #expect(OnboardingStep.permissions.isFirst == true)
+        #expect(OnboardingStep.permissions.previous == .permissions)
+        #expect(OnboardingStep.permissions.next == .position)
+        #expect(OnboardingStep.position.next == .pet)
+        #expect(OnboardingStep.pet.isLast == true)
+        #expect(OnboardingStep.pet.next == .pet)
+        #expect(OnboardingStep.pet.previous == .position)
+
+        // 3. 핵심 온보딩 다국어 키 누락/공백 없음 검증 (11개 로케일)
+        for lang in AppLanguage.allCases where lang != .system {
+            #expect(!L10n.tr(.onboardingWindowTitle, lang: lang).isEmpty)
+            #expect(!L10n.tr(.onboardingWelcomeTitle, lang: lang).isEmpty)
+            #expect(!L10n.tr(.onboardingFinishButton, lang: lang).isEmpty)
+            #expect(!L10n.tr(.onboardingReopenButton, lang: lang).isEmpty)
+        }
+    }
+
+    @Test("집중 모드 필터 원본 설정 보존, 글로벌 단축키 포맷 및 nudgeline:// URL 라우터 검증")
+    func testFocusFilterHotkeysAndURLRouter() {
+        // 1. nudgeline:// URL Scheme 파싱 (정상 6종 + 대소문자/슬래시 정규화 + 미지원/타 스킴 차단)
+        #expect(NudgeLineURLRoute.parse(URL(string: "nudgeline://refresh")!) == .refresh)
+        #expect(NudgeLineURLRoute.parse(URL(string: "NUDGELINE://Toggle-Pet")!) == .togglePet)
+        #expect(NudgeLineURLRoute.parse(URL(string: "nudgeline://snooze")!) == .snooze)
+        #expect(NudgeLineURLRoute.parse(URL(string: "nudgeline://calendar")!) == .calendar)
+        #expect(NudgeLineURLRoute.parse(URL(string: "nudgeline://settings")!) == .settings)
+        #expect(NudgeLineURLRoute.parse(URL(string: "nudgeline://onboarding")!) == .onboarding)
+        #expect(NudgeLineURLRoute.parse(URL(string: "https://nudgeline.web.app/refresh")!) == nil)
+        #expect(NudgeLineURLRoute.parse(URL(string: "nudgeline://unknown-cmd")!) == nil)
+
+        // 2. 글로벌 단축키 수정키 방어 및 심볼 표시 포맷 검증
+        let invalidSingleKey = GlobalHotkeyCombo(keyCode: 8, carbonModifiers: 0) // 'C' 단독
+        #expect(invalidSingleKey.hasValidModifier == false)
+
+        let validCombo = GlobalHotkeyCombo(
+            keyCode: 8, // kVK_ANSI_C
+            carbonModifiers: GlobalHotkeyCombo.carbonModifiers(from: [.control, .option])
+        )
+        #expect(validCombo.hasValidModifier == true)
+        #expect(validCombo.displayString == "⌃⌥C")
+
+        // 3. 집중 모드 필터 적용/해제 시 사용자 원본 설정(isPetEnabled) 보존 검증
+        let settings = AppSettings.shared
+        let originalPetEnabled = settings.isPetEnabled
+        let originalHideBar = settings.focusFilterHideTimelineBar
+        let originalHidePet = settings.focusFilterHidePet
+        defer {
+            settings.isPetEnabled = originalPetEnabled
+            settings.applyFocusFilter(hideTimelineBar: originalHideBar, hidePet: originalHidePet)
+        }
+
+        settings.applyFocusFilter(hideTimelineBar: false, hidePet: false)
+        settings.isPetEnabled = true
+        #expect(settings.effectiveIsPetVisible == true)
+
+        settings.applyFocusFilter(hideTimelineBar: false, hidePet: true)
+        #expect(settings.isPetEnabled == true) // 원본 설정 보존
+        #expect(settings.effectiveIsPetVisible == false) // 런타임만 숨김
+
+        settings.applyFocusFilter(hideTimelineBar: true, hidePet: false)
+        #expect(settings.focusFilterHideTimelineBar == true)
+        #expect(settings.effectiveIsPetVisible == true)
+
+        settings.applyFocusFilter(hideTimelineBar: false, hidePet: false)
+        #expect(settings.focusFilterHideTimelineBar == false)
+        #expect(settings.effectiveIsPetVisible == true)
+    }
+
+    @Test("미니 달력 키보드 네비게이션(방향키·월 이동·오늘·확정·캘린더 열기·취소) 파서 검증")
+    func testMiniCalendarKeyCommandParsing() {
+        // 방향키 4종 (±1일 / ±7일)
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 123, charactersIgnoringModifiers: nil, modifierFlags: []) == .moveDay(-1))
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 124, charactersIgnoringModifiers: nil, modifierFlags: []) == .moveDay(1))
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 126, charactersIgnoringModifiers: nil, modifierFlags: []) == .moveDay(-7))
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 125, charactersIgnoringModifiers: nil, modifierFlags: []) == .moveDay(7))
+
+        // 월 이동 (Option+좌우, [ / ])
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 123, charactersIgnoringModifiers: nil, modifierFlags: [.option]) == .shiftMonth(-1))
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 124, charactersIgnoringModifiers: nil, modifierFlags: [.option]) == .shiftMonth(1))
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 33, charactersIgnoringModifiers: "[", modifierFlags: []) == .shiftMonth(-1))
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 30, charactersIgnoringModifiers: "]", modifierFlags: []) == .shiftMonth(1))
+
+        // 오늘 점프(T), 확정(Enter), 캘린더 열기(Cmd+Enter), 취소(Esc)
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 17, charactersIgnoringModifiers: "t", modifierFlags: []) == .jumpToToday)
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 17, charactersIgnoringModifiers: "T", modifierFlags: [.shift]) == .jumpToToday)
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 36, charactersIgnoringModifiers: "\r", modifierFlags: []) == .confirmAndClose)
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 36, charactersIgnoringModifiers: "\r", modifierFlags: [.command]) == .openCalendarApp)
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 53, charactersIgnoringModifiers: nil, modifierFlags: []) == .cancelAndReset)
+
+        // 관계없는 키나 의도치 않은 수정키 조합은 무시(nil)
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 17, charactersIgnoringModifiers: "t", modifierFlags: [.command]) == nil)
+        #expect(MiniCalendarKeyCommand.parse(keyCode: 0, charactersIgnoringModifiers: "a", modifierFlags: []) == nil)
+    }
+
+    @Test(".nudgepet 번들 라운드트립, 5단계 보안 검증 방어 및 커스텀 펫 소품 레이아웃 검증")
+    func testNudgePetPackageValidationAndLayout() throws {
+        // 1. 정상 라운드트립 (Export -> Import)
+        let sampleFrame = try #require(CatPetFrames.cachedImages.first)
+        let pet = CustomPet(
+            name: "몽이",
+            fps: 12.0,
+            frameCount: 2,
+            leftHideOffset: -20.0,
+            rightHideOffset: 8.0,
+            supportsAccessories: false,
+            headSocketOffsetX4x: -2.5,
+            headSocketOffsetY4x: 1.5,
+            eyesSocketOffsetX4x: 1.0,
+            eyesSocketOffsetY4x: -0.5,
+            pawSocketOffsetX4x: 3.0,
+            pawSocketOffsetY4x: 2.0,
+            accessoryItemOffsets4x: [
+                "rubberDuck": NudgePetSocketPoint(x: 1.5, y: 6.0),
+                "miniSnowman": NudgePetSocketPoint(x: 0.0, y: 0.0)
+            ],
+            headTrack4x: [
+                CustomPetHeadTrackPoint(dx: 0.0, dy: 0.0, ccwDeg: 0.0),
+                CustomPetHeadTrackPoint(dx: -2.0, dy: -1.0, ccwDeg: 3.0)
+            ],
+            snackEmoji: "🦴",
+            sound: "멍멍"
+        )
+
+        let exportedData = try NudgePetPackage.encode(pet: pet, frames: [sampleFrame, sampleFrame])
+        let decoded = try NudgePetPackage.decodeAndValidate(data: exportedData)
+        #expect(decoded.name == "몽이")
+        #expect(decoded.fps == 12.0)
+        #expect(decoded.frames.count == 2)
+        #expect(decoded.supportsAccessories == false)
+        #expect(decoded.headSocketOffsetX4x == -2.5)
+        #expect(decoded.headSocketOffsetY4x == 1.5)
+        #expect(decoded.eyesSocketOffsetX4x == 1.0)
+        #expect(decoded.eyesSocketOffsetY4x == -0.5)
+        #expect(decoded.pawSocketOffsetX4x == 3.0)
+        #expect(decoded.pawSocketOffsetY4x == 2.0)
+        #expect(decoded.accessoryItemOffsets4x["rubberDuck"] == NudgePetSocketPoint(x: 1.5, y: 6.0))
+        #expect(decoded.accessoryItemOffsets4x["miniSnowman"] == nil)
+        #expect(pet.effectiveSocketOffset4x(for: .rubberDuck) == CGPoint(x: -1.0, y: 7.5))
+        #expect(pet.effectiveSocketOffset4x(for: .santaHat) == CGPoint(x: -2.5, y: 1.5))
+        #expect(pet.effectiveSocketOffset4x(for: .nationalFlag) == CGPoint(x: 3.0, y: 2.0))
+        #expect(decoded.headTrack4x.count == 2)
+        #expect(decoded.snackEmoji == "🦴")
+        #expect(decoded.sound == "멍멍")
+
+        // 2. 커스텀 펫 소품 소켓 + 트랙 레이아웃 검증
+        let layout0 = PetSeasonalAccessory.santaHat.layout(
+            headSocketOffset4x: CGPoint(x: decoded.headSocketOffsetX4x, y: decoded.headSocketOffsetY4x),
+            headTrack4x: decoded.headTrack4x,
+            frameIndex: 0,
+            petFrameSize: CGSize(width: 40, height: 58)
+        )
+        let layout1 = PetSeasonalAccessory.santaHat.layout(
+            headSocketOffset4x: CGPoint(x: decoded.headSocketOffsetX4x, y: decoded.headSocketOffsetY4x),
+            headTrack4x: decoded.headTrack4x,
+            frameIndex: 1,
+            petFrameSize: CGSize(width: 40, height: 58)
+        )
+        #expect(layout1.origin.x < layout0.origin.x)
+        #expect(layout1.angle == Angle.degrees(-3.0))
+
+        // 3. 보안 검증: 미지원 스키마 버전 거부
+        let badVersionPkg = NudgePetPackage(schemaVersion: 99, name: "Bad", framesBase64: ["aGVsbG8="])
+        let badVersionData = try JSONEncoder().encode(badVersionPkg)
+        #expect(throws: NudgePetValidationError.unsupportedSchemaVersion(99)) {
+            _ = try NudgePetPackage.decodeAndValidate(data: badVersionData)
+        }
+
+        // 4. 보안 검증: 30프레임 초과 거부
+        let tooManyFramesPkg = NudgePetPackage(name: "TooMany", framesBase64: Array(repeating: "aGVsbG8=", count: 31))
+        let tooManyFramesData = try JSONEncoder().encode(tooManyFramesPkg)
+        #expect(throws: NudgePetValidationError.invalidFrameCount(31)) {
+            _ = try NudgePetPackage.decodeAndValidate(data: tooManyFramesData)
+        }
+
+        // 5. 보안 검증: PNG 매직바이트 위조 거부
+        let fakePngPkg = NudgePetPackage(name: "Fake", framesBase64: [Data("not-a-png".utf8).base64EncodedString()])
+        let fakePngData = try JSONEncoder().encode(fakePngPkg)
+        #expect(throws: NudgePetValidationError.invalidFrameImage(0)) {
+            _ = try NudgePetPackage.decodeAndValidate(data: fakePngData)
+        }
+    }
+
+    @Test("11개국 축하 국경일 국기 소품 자동 판정, 추모일 제외, 짧은 말풍선 명칭 및 수동 옵션 검증")
+    func testNationalFlagHolidayAccessory() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        func makeDate(month: Int, day: Int) -> Date {
+            cal.date(from: DateComponents(year: 2026, month: month, day: day, hour: 12))!
+        }
+
+        // 1. 한국 3.1절(대한독립만세) 및 광복절(8/15) 활성, 현충일(6/6 추모일) 제외
+        let krMarchFirst = NationalHolidayCatalog.activeHoliday(at: makeDate(month: 3, day: 1), calendar: cal, regionCode: "KR")
+        #expect(krMarchFirst?.shortTitle == "대한독립만세")
+        let krLiberation = NationalHolidayCatalog.activeHoliday(at: makeDate(month: 8, day: 15), calendar: cal, regionCode: "KR")
+        #expect(krLiberation?.shortTitle == "광복절")
+        #expect(krLiberation?.flagEmoji == "🇰🇷")
+        #expect(NationalHolidayCatalog.activeHoliday(at: makeDate(month: 6, day: 6), calendar: cal, regionCode: "KR") == nil)
+
+        // 2. 미국(7/4), 독일(10/3), 네덜란드(4/27 활성, 5/4 추모일 제외)
+        #expect(NationalHolidayCatalog.activeHoliday(at: makeDate(month: 7, day: 4), calendar: cal, regionCode: "US")?.shortTitle == "4th of July")
+        #expect(NationalHolidayCatalog.activeHoliday(at: makeDate(month: 10, day: 3), calendar: cal, regionCode: "DE")?.shortTitle == "3. Oktober")
+        #expect(NationalHolidayCatalog.activeHoliday(at: makeDate(month: 4, day: 27), calendar: cal, regionCode: "NL")?.shortTitle == "Koningsdag")
+        #expect(NationalHolidayCatalog.activeHoliday(at: makeDate(month: 5, day: 4), calendar: cal, regionCode: "NL") == nil)
+
+        // 3. 자동/수동 소품 해석 검증
+        #expect(PetAccessoryOption.auto.resolvedAccessory(at: makeDate(month: 8, day: 15), calendar: cal, regionCode: "KR") == .nationalFlag)
+        #expect(PetAccessoryOption.auto.resolvedAccessory(at: makeDate(month: 8, day: 15), calendar: cal, regionCode: "US") == nil)
+        #expect(PetAccessoryOption.nationalFlag.resolvedAccessory(at: makeDate(month: 5, day: 1), calendar: cal, regionCode: "US") == .nationalFlag)
+        #expect(PetAccessoryOption.none.resolvedAccessory(at: makeDate(month: 8, day: 15), calendar: cal, regionCode: "KR") == nil)
+
+        // 4. 모든 11개국 기념일 명칭이 108pt 말풍선 1줄 한계(12자 이내)를 준수하는지 검증
+        for holiday in NationalHolidayCatalog.holidays {
+            #expect(!holiday.shortTitle.isEmpty && holiday.shortTitle.count <= 12)
+        }
+    }
+
+    @Test("모자(산타/오리/눈사람) + 왼앞발(국기) 다중 동시 착용, 그룹 내 배타 토글 및 국가 수동 선택 검증")
+    @MainActor
+    func testMultiSlotAccessoryAndToggle() {
+        let settings = AppSettings.shared
+        let prevOption = settings.petAccessoryOption
+        let prevHat = settings.manualHatAccessory
+        let prevPaw = settings.manualPawAccessory
+        let prevRegion = settings.selectedFlagRegionCode
+        defer {
+            settings.petAccessoryOption = prevOption
+            settings.manualHatAccessory = prevHat
+            settings.manualPawAccessory = prevPaw
+            settings.selectedFlagRegionCode = prevRegion
+        }
+
+        // 초기 상태: none
+        settings.petAccessoryOption = .none
+        settings.manualHatAccessory = nil
+        settings.manualPawAccessory = nil
+        settings.selectedFlagRegionCode = nil
+
+        // 1. 노란 오리 선택 -> 모자 그룹에 오리 1개 활성
+        settings.toggleManualHatAccessory(.rubberDuck)
+        #expect(settings.petAccessoryOption == .custom)
+        #expect(settings.resolvedPetAccessories() == [.rubberDuck])
+
+        // 2. 작은 눈사람 선택 -> 모자 그룹 내 배타 교체
+        settings.toggleManualHatAccessory(.miniSnowman)
+        #expect(settings.resolvedPetAccessories() == [.miniSnowman])
+
+        // 3. 프랑스 국기 추가 -> 모자(눈사람) + 앞발(국기) 동시 착용
+        settings.toggleManualFlagAccessory(regionCode: "FR")
+        #expect(settings.selectedFlagRegionCode == "FR")
+        #expect(settings.effectiveFlagRegionCode == "FR")
+        #expect(settings.resolvedPetAccessories() == [.miniSnowman, .nationalFlag])
+
+        // 4. 눈사람 재클릭 -> 모자만 해제, 앞발 국기 유지
+        settings.toggleManualHatAccessory(.miniSnowman)
+        #expect(settings.resolvedPetAccessories() == [.nationalFlag])
+
+        // 5. 프랑스 국기 재클릭 -> 앞발도 해제되어 none 복귀
+        settings.toggleManualFlagAccessory(regionCode: "FR")
+        #expect(settings.petAccessoryOption == .none)
+        #expect(settings.selectedFlagRegionCode == nil)
+        #expect(settings.resolvedPetAccessories().isEmpty)
+    }
 }

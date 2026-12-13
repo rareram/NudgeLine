@@ -260,6 +260,57 @@ public struct L10n {
         case petAccessoryAuto
         case petAccessoryNone
         case petAccessorySantaHat
+        case petAccessoryFlag
+        case petAccessoryRubberDuck
+        case petAccessoryMiniSnowman
+        case petAccessoryGroupHat
+        case petAccessoryGroupPaw
+        case petAccessoryFlagAuto
+        case petAccessoryFlagSelectMenu
+        // 온보딩 3단계 가이드
+        case onboardingWindowTitle
+        case onboardingWelcomeTitle
+        case onboardingWelcomeSubtitle
+        case onboardingCalendarTitle
+        case onboardingCalendarDesc
+        case onboardingRemindersTitle
+        case onboardingRemindersDesc
+        case onboardingAllowButton
+        case onboardingGrantedBadge
+        case onboardingPrivacyNote
+        case onboardingPositionTitle
+        case onboardingPositionSubtitle
+        case onboardingPetTitle
+        case onboardingPetNone
+        case onboardingMenuBarTip
+        case onboardingSkipButton
+        case onboardingBackButton
+        case onboardingNextButton
+        case onboardingFinishButton
+        case onboardingReopenButton
+        // 글로벌 단축키 섹션
+        case hotkeysSectionTitle
+        case hotkeyMiniCalendarLabel
+        case hotkeyPetSnoozeLabel
+        case hotkeyRefreshLabel
+        case hotkeyNotSet
+        case hotkeyRecording
+        case hotkeyClearHelp
+        // .nudgepet 커스텀 펫 번들 에디터
+        case petPackageImportButton
+        case petPackageExportButton
+        case petPackageGuideButton
+        case petPackageDropHint
+        case petPackageInvalidError
+        case petPackageSnackLabel
+        case petPackageSoundLabel
+        case petPackageAccessoryPreviewToggle
+        case petPackageSocketXLabel
+        case petPackageSocketYLabel
+        case petPackageExportSuccess
+        case petPackageSupportsAccessories
+        case petPackageEmojiPickerHelp
+        case petPackageEditButton
         case petAccessoryHelp
         case styleHangingCat
         case styleHangingDog
@@ -534,6 +585,54 @@ extension L10n.Key {
         case .petAccessoryAuto: return "자동 (소품)"
         case .petAccessoryNone: return "없음"
         case .petAccessorySantaHat: return "산타모자"
+        case .petAccessoryFlag: return "국기"
+        case .petAccessoryRubberDuck: return "노란 오리"
+        case .petAccessoryMiniSnowman: return "작은 눈사람"
+        case .petAccessoryGroupHat: return "모자"
+        case .petAccessoryGroupPaw: return "앞발"
+        case .petAccessoryFlagAuto: return "국기 (시스템 지역)"
+        case .petAccessoryFlagSelectMenu: return "국기 선택"
+        case .onboardingWindowTitle: return "NudgeLine 시작 가이드"
+        case .onboardingWelcomeTitle: return "화면 모서리에 머무는 오늘의 타임라인"
+        case .onboardingWelcomeSubtitle: return "캘린더와 미리알림을 연결하면 하루 흐름을 한눈에 볼 수 있습니다."
+        case .onboardingCalendarTitle: return "캘린더 접근 권한"
+        case .onboardingCalendarDesc: return "오늘 일정을 화면 모서리 바에 표시합니다."
+        case .onboardingRemindersTitle: return "미리알림 접근 권한 (선택)"
+        case .onboardingRemindersDesc: return "시간이 지정된 할 일을 마커로 표시합니다."
+        case .onboardingAllowButton: return "허용하기"
+        case .onboardingGrantedBadge: return "허용됨"
+        case .onboardingPrivacyNote: return "외부 전송 없이 Mac 안에서만 안전하게 처리됩니다."
+        case .onboardingPositionTitle: return "타임라인 바 위치를 골라주세요"
+        case .onboardingPositionSubtitle: return "선택하는 즉시 화면 모서리에서 실제 위치를 확인할 수 있습니다."
+        case .onboardingPetTitle: return "함께할 마스코트 펫을 선택하세요"
+        case .onboardingPetNone: return "바만 표시"
+        case .onboardingMenuBarTip: return "팁: 메뉴바 아이콘을 클릭하면 미니 달력이, 우클릭하면 설정이 열립니다."
+        case .onboardingSkipButton: return "건너뛰기"
+        case .onboardingBackButton: return "이전"
+        case .onboardingNextButton: return "다음"
+        case .onboardingFinishButton: return "시작하기"
+        case .onboardingReopenButton: return "시작 가이드"
+        case .hotkeysSectionTitle: return "글로벌 단축키"
+        case .hotkeyMiniCalendarLabel: return "미니 달력 열기/닫기"
+        case .hotkeyPetSnoozeLabel: return "펫 잠시 숨김 토글"
+        case .hotkeyRefreshLabel: return "일정 새로고침"
+        case .hotkeyNotSet: return "단축키 지정"
+        case .hotkeyRecording: return "키 입력 중… (Esc)"
+        case .hotkeyClearHelp: return "단축키 해제"
+        case .petPackageImportButton: return ".nudgepet 불러오기"
+        case .petPackageExportButton: return ".nudgepet 내보내기"
+        case .petPackageGuideButton: return "제작 가이드"
+        case .petPackageDropHint: return ".nudgepet 파일을 끌어다 놓거나 불러오기 버튼을 누르세요."
+        case .petPackageInvalidError: return "올바르지 않거나 규격을 초과한 .nudgepet 파일입니다."
+        case .petPackageSnackLabel: return "먹이 이모지"
+        case .petPackageSoundLabel: return "말풍선 의성어"
+        case .petPackageAccessoryPreviewToggle: return "소품 미리보기 (산타모자)"
+        case .petPackageSocketXLabel: return "소품 가로 (X)"
+        case .petPackageSocketYLabel: return "소품 세로 (Y)"
+        case .petPackageExportSuccess: return ".nudgepet 파일로 저장했습니다."
+        case .petPackageSupportsAccessories: return "시즌 소품 허용 (산타모자 등)"
+        case .petPackageEmojiPickerHelp: return "macOS 이모지 선택기 열기"
+        case .petPackageEditButton: return "편집"
         case .petAccessoryHelp: return "펫 소품 (자동 선택 시 시즌에 맞춰 장착)"
         case .styleHangingCat: return "삼색고양이"
         case .styleHangingDog: return "진도백구"
@@ -792,6 +891,54 @@ extension L10n.Key {
         case .petAccessoryAuto: return "Auto (Item)"
         case .petAccessoryNone: return "None"
         case .petAccessorySantaHat: return "Santa Hat"
+        case .petAccessoryFlag: return "Flag"
+        case .petAccessoryRubberDuck: return "Rubber Duck"
+        case .petAccessoryMiniSnowman: return "Mini Snowman"
+        case .petAccessoryGroupHat: return "Head"
+        case .petAccessoryGroupPaw: return "Paw"
+        case .petAccessoryFlagAuto: return "Flag (System Region)"
+        case .petAccessoryFlagSelectMenu: return "Choose Flag"
+        case .onboardingWindowTitle: return "Welcome to NudgeLine"
+        case .onboardingWelcomeTitle: return "Today's schedule, at your screen edge"
+        case .onboardingWelcomeSubtitle: return "Connect Calendars and Reminders to keep your day in sight."
+        case .onboardingCalendarTitle: return "Calendar Access"
+        case .onboardingCalendarDesc: return "Shows today's events along your screen edge."
+        case .onboardingRemindersTitle: return "Reminders Access (Optional)"
+        case .onboardingRemindersDesc: return "Displays timed reminders as markers on the bar."
+        case .onboardingAllowButton: return "Allow"
+        case .onboardingGrantedBadge: return "Allowed"
+        case .onboardingPrivacyNote: return "100% local on your Mac. Zero tracking or external servers."
+        case .onboardingPositionTitle: return "Choose where your timeline sits"
+        case .onboardingPositionSubtitle: return "Select an edge to preview it live on your screen."
+        case .onboardingPetTitle: return "Pick a mascot to keep you company"
+        case .onboardingPetNone: return "Bar Only"
+        case .onboardingMenuBarTip: return "Tip: Click the menu bar icon for the mini calendar, or right-click for Settings."
+        case .onboardingSkipButton: return "Skip"
+        case .onboardingBackButton: return "Back"
+        case .onboardingNextButton: return "Next"
+        case .onboardingFinishButton: return "Get Started"
+        case .onboardingReopenButton: return "Welcome Guide"
+        case .hotkeysSectionTitle: return "Global Shortcuts"
+        case .hotkeyMiniCalendarLabel: return "Toggle Mini Calendar"
+        case .hotkeyPetSnoozeLabel: return "Toggle Pet Snooze"
+        case .hotkeyRefreshLabel: return "Refresh Schedule"
+        case .hotkeyNotSet: return "Record Shortcut"
+        case .hotkeyRecording: return "Press keys… (Esc)"
+        case .hotkeyClearHelp: return "Clear shortcut"
+        case .petPackageImportButton: return "Import .nudgepet"
+        case .petPackageExportButton: return "Export .nudgepet"
+        case .petPackageGuideButton: return "Pet Maker Guide"
+        case .petPackageDropHint: return "Drop a .nudgepet file here or click Import."
+        case .petPackageInvalidError: return "Invalid or oversized .nudgepet file."
+        case .petPackageSnackLabel: return "Treat Emoji"
+        case .petPackageSoundLabel: return "Pet Sound"
+        case .petPackageAccessoryPreviewToggle: return "Preview Accessory (Santa Hat)"
+        case .petPackageSocketXLabel: return "Accessory X"
+        case .petPackageSocketYLabel: return "Accessory Y"
+        case .petPackageExportSuccess: return "Exported .nudgepet file."
+        case .petPackageSupportsAccessories: return "Enable Seasonal Accessories"
+        case .petPackageEmojiPickerHelp: return "Open macOS Emoji Picker"
+        case .petPackageEditButton: return "Edit"
         case .petAccessoryHelp: return "Pet accessory (Auto wears seasonal items automatically)"
         case .styleHangingCat: return "Calico Cat"
         case .styleHangingDog: return "Jindo Dog"

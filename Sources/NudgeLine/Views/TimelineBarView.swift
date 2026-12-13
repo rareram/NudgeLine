@@ -232,6 +232,16 @@ public struct TimelineBarView: View {
                 clearSpeechBubbleImmediately()
             }
         }
+        .onReceive(settings.$focusFilterHidePet) { hidden in
+            if hidden {
+                clearSpeechBubbleImmediately()
+            }
+        }
+        .onReceive(settings.$focusFilterHideTimelineBar) { hidden in
+            if hidden {
+                clearSpeechBubbleImmediately()
+            }
+        }
         .onReceive(settings.$snoozeUntil) { _ in
             if settings.isPetSnoozed {
                 clearSpeechBubbleImmediately()
@@ -327,7 +337,7 @@ public struct TimelineBarView: View {
                 alertBubble: activeSpeechBubble,
                 previewDate: previewStore.previewDate,
                 petType: settings.selectedPetType,
-                isPetEnabled: settings.isPetEnabled,
+                isPetEnabled: settings.effectiveIsPetVisible,
                 isPetHiddenByHover: isPetHiddenByHover,
                 language: settings.language
             )
@@ -350,8 +360,8 @@ public struct TimelineBarView: View {
                     isSpeechBubblePuffDismissing: isAlertBubbleVisible ? isSpeechBubblePuffDismissing : false,
                     isSpeechBubbleAutoFading: isAlertBubbleVisible ? isSpeechBubbleAutoFading : false,
                     showIndicatorShape: !isPreviewingDate && timeOffset != nil,
-                    forceShowPetForPreview: isPreviewingDate && settings.isPetEnabled,
-                    isStandalonePreviewBubble: isPreviewingDate && !settings.isPetEnabled && !isAlertBubbleVisible,
+                    forceShowPetForPreview: isPreviewingDate && settings.effectiveIsPetVisible,
+                    isStandalonePreviewBubble: isPreviewingDate && !settings.effectiveIsPetVisible && !isAlertBubbleVisible,
                     indicatorPos: pos,
                     totalLength: totalLength,
                     isDark: isDark
@@ -990,9 +1000,10 @@ public struct TimelineBarView: View {
 
     // 펫 말풍선 트리거 평가 (사전 알림 > 업데이트 > 당일 브리핑)
     private func checkPetSpeechBubble(at time: Date) {
-        guard settings.isPetEnabled,
+        guard settings.effectiveIsPetVisible,
               !settings.isPetSnoozed,
               !panelState.isOccludedByFullScreen,
+              !settings.focusFilterHideTimelineBar,
               activeSpeechBubble == nil else {
             return
         }
@@ -1044,6 +1055,25 @@ public struct TimelineBarView: View {
         }
         #endif
 
+        // 2-1순위: 자동 소품 모드일 때만 시스템 지역 축하 국경일 당일 1회 기념일 이름 말풍선 (초기 로드 2.5초 후)
+        let todayKey = Self.dayKeyFormatter.string(from: time)
+        if settings.petAccessoryOption == .auto,
+           time.timeIntervalSince(appearedAt) >= 2.5,
+           let holiday = NationalHolidayCatalog.activeHoliday(at: time) {
+            let holidayKey = "holiday_\(todayKey)_\(holiday.regionCode)"
+            if !consumedSpeechKeys.contains(holidayKey) {
+                consumedSpeechKeys.insert(holidayKey)
+                let message = PetSpeechBubbleEvaluator.makeMessage(
+                    kind: .nationalHoliday(title: holiday.shortTitle),
+                    petType: settings.selectedPetType,
+                    language: settings.language,
+                    triggerKey: holidayKey
+                )
+                presentSpeechBubble(message)
+                return
+            }
+        }
+
         // 3순위: 당일 최초 1회 브리핑 (상세 레벨, 초기 로드 2.5초 후)
         guard settings.preEventAlertLevel == .detailed,
               calendarService.isAuthorized(),
@@ -1051,7 +1081,6 @@ public struct TimelineBarView: View {
             return
         }
 
-        let todayKey = Self.dayKeyFormatter.string(from: time)
         if let briefingKind = PetSpeechBubbleEvaluator.evaluateDailyBriefing(
             at: time,
             events: calendarService.events,
@@ -1126,7 +1155,7 @@ public struct TimelineBarView: View {
     }
 
     private func previewPetSpeechBubble() {
-        guard settings.isPetEnabled else { return }
+        guard settings.effectiveIsPetVisible else { return }
         let sampleMessage = PetSpeechBubbleEvaluator.makeMessage(
             kind: .meeting(minutes: settings.preEventAlertMinutes),
             petType: settings.selectedPetType,
@@ -1464,7 +1493,7 @@ private struct CurrentTimeIndicatorView: View {
             }
 
             // 3. 대롱대롱 펫 마스코트 및 말풍선
-            if settings.isPetEnabled {
+            if settings.effectiveIsPetVisible {
                 petCompanionView(forceVisibleWhileSnoozed: forceShowPetForPreview)
 
                 // 4. 펫 말풍선 (상단 72pt 미만 시 아래쪽 반전)

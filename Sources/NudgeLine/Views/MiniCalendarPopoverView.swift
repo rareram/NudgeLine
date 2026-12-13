@@ -13,6 +13,7 @@ public struct MiniCalendarPopoverView: View {
     let onClose: () -> Void
 
     @State private var displayedMonth: Date
+    @State private var keyMonitor: Any?
     @Environment(\.colorScheme) private var colorScheme
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
@@ -95,6 +96,10 @@ public struct MiniCalendarPopoverView: View {
             let base = previewStore.previewDate ?? Date()
             displayedMonth = base
             previewStore.loadBusyDayKeys(for: base, calendar: calendar, settings: settings)
+            installKeyMonitor()
+        }
+        .onDisappear {
+            removeKeyMonitor()
         }
         .onChange(of: displayedMonth) { _, newMonth in
             previewStore.loadBusyDayKeys(for: newMonth, calendar: calendar, settings: settings)
@@ -380,5 +385,112 @@ public struct MiniCalendarPopoverView: View {
     private func openSettings() {
         onClose()
         onOpenSettings()
+    }
+
+    // MARK: - 6. 키보드 네비게이션 (방향키 라이브 프리뷰, 월 이동, 오늘/확정/취소)
+    private func installKeyMonitor() {
+        removeKeyMonitor()
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard let command = MiniCalendarKeyCommand.parse(
+                keyCode: event.keyCode,
+                charactersIgnoringModifiers: event.charactersIgnoringModifiers,
+                modifierFlags: event.modifierFlags
+            ) else {
+                return event
+            }
+            handleKeyCommand(command)
+            return nil
+        }
+    }
+
+    private func removeKeyMonitor() {
+        if let monitor = keyMonitor {
+            NSEvent.removeMonitor(monitor)
+            keyMonitor = nil
+        }
+    }
+
+    private func handleKeyCommand(_ command: MiniCalendarKeyCommand) {
+        switch command {
+        case .moveDay(let delta):
+            moveSelectedDate(by: delta)
+        case .shiftMonth(let delta):
+            shiftMonth(by: delta)
+        case .jumpToToday:
+            jumpToToday()
+        case .confirmAndClose:
+            onClose()
+        case .openCalendarApp:
+            openCalendarApp()
+        case .cancelAndReset:
+            previewStore.resetToToday()
+            onClose()
+        }
+    }
+
+    private func moveSelectedDate(by days: Int) {
+        let base = previewStore.previewDate ?? Date()
+        guard let target = calendar.date(byAdding: .day, value: days, to: base) else { return }
+        if !calendar.isDate(target, equalTo: displayedMonth, toGranularity: .month) {
+            displayedMonth = target
+        }
+        previewStore.selectDate(target, calendar: calendar, settings: settings)
+    }
+}
+
+// MARK: - 7. 미니 달력 키보드 명령 순수 파서
+public enum MiniCalendarKeyCommand: Equatable, Sendable {
+    case moveDay(Int)
+    case shiftMonth(Int)
+    case jumpToToday
+    case confirmAndClose
+    case openCalendarApp
+    case cancelAndReset
+
+    public static func parse(
+        keyCode: UInt16,
+        charactersIgnoringModifiers: String?,
+        modifierFlags: NSEvent.ModifierFlags
+    ) -> MiniCalendarKeyCommand? {
+        let relevantModifiers = modifierFlags.intersection([.command, .option, .control, .shift])
+
+        switch keyCode {
+        case 123: // Left Arrow
+            if relevantModifiers == .option { return .shiftMonth(-1) }
+            if relevantModifiers.isEmpty { return .moveDay(-1) }
+            return nil
+        case 124: // Right Arrow
+            if relevantModifiers == .option { return .shiftMonth(1) }
+            if relevantModifiers.isEmpty { return .moveDay(1) }
+            return nil
+        case 126: // Up Arrow
+            return relevantModifiers.isEmpty ? .moveDay(-7) : nil
+        case 125: // Down Arrow
+            return relevantModifiers.isEmpty ? .moveDay(7) : nil
+        case 36, 76: // Return / Numpad Enter
+            if relevantModifiers == .command { return .openCalendarApp }
+            if relevantModifiers.isEmpty { return .confirmAndClose }
+            return nil
+        case 53: // Escape
+            return relevantModifiers.isEmpty ? .cancelAndReset : nil
+        default:
+            break
+        }
+
+        guard relevantModifiers.isEmpty || relevantModifiers == .shift,
+              let ch = charactersIgnoringModifiers?.lowercased() else {
+            return nil
+        }
+
+        switch ch {
+        case "t":
+            return .jumpToToday
+        case "[":
+            return .shiftMonth(-1)
+        case "]":
+            return .shiftMonth(1)
+        default:
+            return nil
+        }
     }
 }

@@ -173,8 +173,8 @@ extension OverlayPanel {
 
     /// [Zero-Interference AppKit Handler] 마우스가 최상단 에지 바를 벗어나면 즉시 이벤트를 통과시켜 타 앱 간섭 방지
     public func handleMouseMoved(at mouseLoc: NSPoint) {
-        // 전체화면 상태일 때는 마우스 이벤트를 완전히 통과시킵니다.
-        if panelState.isOccludedByFullScreen {
+        // 전체화면 또는 집중 모드 숨김 상태일 때는 마우스 이벤트를 완전히 통과시킵니다.
+        if panelState.isOccludedByFullScreen || settings.focusFilterHideTimelineBar {
             if !self.ignoresMouseEvents {
                 self.ignoresMouseEvents = true
             }
@@ -217,7 +217,7 @@ extension OverlayPanel {
         }
 
         // 2. 펫 캐릭터 주변에 마우스가 오면 숨김 애니메이션을 동작시킵니다.
-        guard settings.isPetEnabled else {
+        guard settings.effectiveIsPetVisible else {
             if panelState.isPetProximityHovered {
                 panelState.isPetProximityHovered = false
             }
@@ -345,6 +345,29 @@ extension OverlayPanel {
                 self?.collectionBehavior = hide ? [.canJoinAllSpaces, .stationary, .ignoresCycle] : [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
             }
             .store(in: &cancellables)
+
+        settings.$focusFilterHideTimelineBar
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.applyPanelVisibility()
+            }
+            .store(in: &cancellables)
+    }
+
+    private func applyPanelVisibility() {
+        let shouldHide = panelState.isOccludedByFullScreen || settings.focusFilterHideTimelineBar
+        if shouldHide {
+            if self.alphaValue != 0.0 {
+                self.alphaValue = 0.0
+                self.ignoresMouseEvents = true
+                PopoverPanel.shared.hide(delayed: false)
+            }
+        } else {
+            if self.alphaValue != 1.0 {
+                self.alphaValue = 1.0
+                self.ignoresMouseEvents = false
+            }
+        }
     }
 }
 
@@ -367,10 +390,7 @@ extension OverlayPanel {
             if self.panelState.isOccludedByFullScreen {
                 self.panelState.isOccludedByFullScreen = false
             }
-            if self.alphaValue != 1.0 {
-                self.alphaValue = 1.0
-                self.ignoresMouseEvents = false
-            }
+            applyPanelVisibility()
             return
         }
 
@@ -386,18 +406,7 @@ extension OverlayPanel {
             self.panelState.isOccludedByFullScreen = isOccluded
         }
 
-        if isOccluded {
-            if self.alphaValue != 0.0 {
-                self.alphaValue = 0.0
-                self.ignoresMouseEvents = true
-                PopoverPanel.shared.hide(delayed: false)
-            }
-        } else {
-            if self.alphaValue != 1.0 {
-                self.alphaValue = 1.0
-                self.ignoresMouseEvents = false
-            }
-        }
+        applyPanelVisibility()
     }
 
     // 노치 디스플레이 메뉴바 숨김 여부를 결합한 전체화면 판정 순수 함수

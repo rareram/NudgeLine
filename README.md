@@ -98,13 +98,13 @@ Because NudgeLine is an open-source project and not yet distributed through the 
 
 ### 2. Interactive Popovers & Mini Calendar
 - **Action Cards**: Hover over any event segment to see its title, time, location, notes, and a 1-click meeting join button.
-- **Mini Calendar & Date Preview**: Pick any past or upcoming date from the mini calendar to preview that day on your timeline—it automatically returns to today once you move away.
+- **Mini Calendar & Keyboard Date Preview**: Pick any past or upcoming date—or browse effortlessly with arrow keys (`←/→/↑/↓`, `T` for today, `Enter` to confirm, `⌘+Enter` to open in Calendar, `Esc` to cancel)—to preview that day on your timeline before automatically returning to today.
 - **Fast Response**: Snappy, stutter-free hover response with high-contrast Light and Dark mode readability.
 - **Smart Outside-Timeline Counter**: Summarizes all-day events and schedules outside your display window (e.g., `3 outside timeline (21:00)`).
 
 ### 3. Animated Mascots & Physical Interactions
 - **5 Built-in Mascots**: Calico Cat, Jindo Dog, White Tiger, Moon Bear, and Sapsali (16-frame 3D-style animations).
-- **Seasonal Accessories**: Automatically wears a festive Santa Hat during the holiday season (Dec 20–26), or toggle it anytime from Settings.
+- **Multi-Slot Accessories & Holiday Flags**: Mix and match a head accessory (Santa Hat, Rubber Duck, or Mini Snowman) with a paw accessory (national flags for 11 countries). In **Auto** mode, your mascot automatically puts on a Santa Hat during the holiday season (Dec 20–26) and waves your local flag with a short celebratory bubble on national holidays.
 - **Pet Speech Bubbles & Pre-event Alerts**: Choose **Bubble** (default) or **Timeline** (bar/marker pulse) 5–20 minutes before schedules and reminders. Bubbles show a short headline plus a localized pet sound (Roar, Woof, Meow, Grrr) for 5 seconds and dissolve into cloud particles when your cursor nears. Enable **Detailed Alerts** to expand from key meetings and priority reminders to all events, regular reminders, a daily briefing, and an extra 3-minute reminder.
 - **6 Smooth Hide Motions**:
   - `tailPeek`: Ducks behind the bezel with its tail wagging.
@@ -113,7 +113,7 @@ Because NudgeLine is an open-source project and not yet distributed through the 
   - `vortex`: Spins into a tiny vortex.
   - `squish`: Squishes flat against the bezel.
   - `smoke`: Softly fades away like a puff of smoke.
-- **Custom Pets**: Drop in your own PNG frame sequence (up to 30 frames) with FPS controls and live hide-offset tuning.
+- **Shareable Custom Pets (`.nudgepet`)**: Import and export single-file `.nudgepet` bundles (up to 30 frames, verified by a 5-stage local security check) with live drag/stepper accessory tuning, custom treat emojis, speech sounds, and hide-offset previews. See the [`.nudgepet` Format Guide](docs/pet-maker/README.md).
 - **Pet Snooze**: Click the current time indicator or tooltip to tuck the mascot away for a while, with a gentle breathing glow and countdown.
 
 ### 4. Apple Reminders on Timeline
@@ -150,13 +150,17 @@ Open event locations in your favorite map service:
 
 ---
 
-## Shortcuts & Menu Bar Controls
+## Shortcuts, Focus Filters & Menu Bar Controls
 
-- **Menu Bar Controls**: Quick access to Settings, Instant Refresh, Check for Updates (with GitHub Release Notes), and About NudgeLine.
-- **Native About Window**: A compact 320pt window displaying version identity, official website, GitHub release notes, and feedback links.
+- **3-Step First-Launch Onboarding**: Walks you through Calendar/Reminders permissions, screen-edge placement, and choosing your mascot (reopen anytime from **Settings > General**).
+- **macOS Focus Filters**: Automatically hide the timeline bar or mascot per Focus mode (Work, Personal, Do Not Disturb, etc.) without overwriting your base settings.
+- **Global Hotkeys & URL Scheme**: Bind system-wide shortcuts for Mini Calendar, Toggle Pet, Snooze Pet, and Refresh Schedule, or automate via `nudgeline://` URLs (`refresh`, `toggle-pet`, `snooze`, `calendar`, `settings`).
+- **Menu Bar Controls & Native About Window**: Quick access to Settings, Instant Refresh, Check for Updates (with GitHub Release Notes), and a compact About window.
 - **macOS Shortcuts (AppIntents)**:
   - `Refresh Schedule`: Re-query EventKit and update timeline events.
   - `Toggle Mascot`: Toggle mascot visibility on the timeline bar.
+  - `Snooze Mascot`: Temporarily tuck the mascot away for your configured duration.
+  - `Open Mini Calendar`: Pop open the mini calendar for quick date preview.
 
 ---
 

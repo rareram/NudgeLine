@@ -21,4 +21,15 @@ public enum PetType: String, Codable, CaseIterable, Identifiable, Sendable {
         case .sapsaree:   return CGPoint(x: -1.5, y: 2.0)
         }
     }
+
+    /// 기준 펫(160x232 @4x) 대비 펫별 왼앞발(깃대 하단 그립) 실측 소켓 오프셋
+    public var pawSocketOffset4x: CGPoint {
+        switch self {
+        case .calicoCat:  return CGPoint(x: 0.0, y: 0.0)
+        case .jindoDog:   return CGPoint(x: -1.0, y: 0.0)
+        case .whiteTiger: return CGPoint(x: 4.0, y: -1.0)
+        case .moonBear:   return CGPoint(x: 6.0, y: 2.0)
+        case .sapsaree:   return CGPoint(x: 5.0, y: -1.0)
+        }
+    }
 }

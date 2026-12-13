@@ -302,7 +302,13 @@ public enum ReminderMarkerStyle: String, Codable, CaseIterable, Identifiable, Se
         case .jindoDog, .sapsaree: return "🦴"
         case .calicoCat: return "🐟"
         case .moonBear: return "🍯"
-        case .custom: return "⭐"
+        case .custom:
+            if let petId = AppSettings.shared.selectedCustomPetId,
+               let customPet = CustomPetService.shared.customPets.first(where: { $0.id == petId }),
+               !customPet.snackEmoji.isEmpty {
+                return customPet.snackEmoji
+            }
+            return "⭐"
         }
     }
 }
@@ -345,10 +351,14 @@ public final class AppSettings: ObservableObject {
         static let enableHourlyAlertEffect = "settings_enable_hourly_alert_effect"
         static let eventTriggerEffectType = "settings_event_trigger_effect_type"
         static let isPetEnabled = "settings_is_pet_enabled"
+        static let globalHotkeys = "settings_global_hotkeys"
         static let selectedPetType = "settings_selected_pet_type"
         static let selectedCustomPetId = "settings_selected_custom_pet_id"
         static let petHideStyle = "settings_pet_hide_style"
         static let petAccessoryOption = "settings_pet_accessory_option"
+        static let manualHatAccessory = "settings_manual_hat_accessory"
+        static let manualPawAccessory = "settings_manual_paw_accessory"
+        static let selectedFlagRegionCode = "settings_selected_flag_region_code"
         static let enableSegmentRim = "settings_enable_segment_rim"
         static let enableSegmentGlow = "settings_enable_segment_glow"
         static let dimPastEvents = "settings_dim_past_events"
@@ -441,8 +451,157 @@ public final class AppSettings: ObservableObject {
         didSet { defaults.set(petAccessoryOption.rawValue, forKey: Keys.petAccessoryOption) }
     }
 
+    @Published public var manualHatAccessory: PetSeasonalAccessory? {
+        didSet { defaults.set(manualHatAccessory?.rawValue, forKey: Keys.manualHatAccessory) }
+    }
+
+    @Published public var manualPawAccessory: PetSeasonalAccessory? {
+        didSet { defaults.set(manualPawAccessory?.rawValue, forKey: Keys.manualPawAccessory) }
+    }
+
+    /// 수동 국기 선택 국가 코드 (nil이면 macOS 시스템 지역 자동)
+    @Published public var selectedFlagRegionCode: String? {
+        didSet { defaults.set(selectedFlagRegionCode, forKey: Keys.selectedFlagRegionCode) }
+    }
+
+    public var effectiveFlagRegionCode: String? {
+        selectedFlagRegionCode ?? NationalHolidayCatalog.currentRegionCode
+    }
+
+    public func resolvedPetAccessories(
+        at date: Date = Date(),
+        calendar: Calendar = Calendar.current
+    ) -> [PetSeasonalAccessory] {
+        petAccessoryOption.resolvedAccessories(
+            at: date,
+            calendar: calendar,
+            regionCode: effectiveFlagRegionCode,
+            manualHat: manualHatAccessory,
+            manualPaw: manualPawAccessory
+        )
+    }
+
+    public func toggleManualHatAccessory(_ accessory: PetSeasonalAccessory) {
+        guard accessory.slot == .hat else { return }
+        if petAccessoryOption != .custom {
+            manualHatAccessory = accessory
+            manualPawAccessory = (petAccessoryOption == .nationalFlag) ? .nationalFlag : nil
+            petAccessoryOption = .custom
+        } else if manualHatAccessory == accessory {
+            manualHatAccessory = nil
+            if manualPawAccessory == nil {
+                petAccessoryOption = .none
+            }
+        } else {
+            manualHatAccessory = accessory
+        }
+    }
+
+    public func toggleManualFlagAccessory(regionCode: String? = nil) {
+        if let regionCode {
+            if petAccessoryOption == .custom && manualPawAccessory == .nationalFlag && selectedFlagRegionCode == regionCode {
+                manualPawAccessory = nil
+                selectedFlagRegionCode = nil
+                if manualHatAccessory == nil {
+                    petAccessoryOption = .none
+                }
+                return
+            }
+            selectedFlagRegionCode = regionCode
+            if petAccessoryOption != .custom {
+                manualHatAccessory = (petAccessoryOption == .santaHat) ? .santaHat : nil
+                petAccessoryOption = .custom
+            }
+            manualPawAccessory = .nationalFlag
+            return
+        }
+
+        // 시스템 지역 국기 토글
+        if petAccessoryOption != .custom {
+            manualHatAccessory = (petAccessoryOption == .santaHat) ? .santaHat : nil
+            selectedFlagRegionCode = nil
+            manualPawAccessory = .nationalFlag
+            petAccessoryOption = .custom
+        } else if manualPawAccessory == .nationalFlag && selectedFlagRegionCode == nil {
+            manualPawAccessory = nil
+            if manualHatAccessory == nil {
+                petAccessoryOption = .none
+            }
+        } else {
+            selectedFlagRegionCode = nil
+            manualPawAccessory = .nationalFlag
+        }
+    }
+
+    public func accessoryMenuSummary(lang: AppLanguage) -> String {
+        switch petAccessoryOption {
+        case .auto:
+            return L10n.tr(.petAccessoryAuto, lang: lang)
+        case .none:
+            return L10n.tr(.petAccessoryNone, lang: lang)
+        case .santaHat:
+            return L10n.tr(.petAccessorySantaHat, lang: lang)
+        case .nationalFlag:
+            return "\(NationalHolidayCatalog.flagEmoji(for: effectiveFlagRegionCode)) \(L10n.tr(.petAccessoryFlag, lang: lang))"
+        case .custom:
+            var parts: [String] = []
+            if let hat = manualHatAccessory {
+                parts.append(hat.title(lang: lang))
+            }
+            if manualPawAccessory == .nationalFlag {
+                parts.append(NationalHolidayCatalog.flagEmoji(for: effectiveFlagRegionCode))
+            }
+            return parts.isEmpty ? L10n.tr(.petAccessoryNone, lang: lang) : parts.joined(separator: " · ")
+        }
+    }
+
     @Published public var selectedCustomPetId: String? {
         didSet { defaults.set(selectedCustomPetId, forKey: Keys.selectedCustomPetId) }
+    }
+
+    // macOS 집중 모드 필터 런타임 오버라이드 (영속 저장하지 않아 집중 모드 종료 시 원본 설정 100% 보존)
+    @Published public var focusFilterHideTimelineBar: Bool = false
+    @Published public var focusFilterHidePet: Bool = false
+
+    public var effectiveIsPetVisible: Bool {
+        isPetEnabled && !focusFilterHidePet
+    }
+
+    public func applyFocusFilter(hideTimelineBar: Bool, hidePet: Bool) {
+        if focusFilterHideTimelineBar != hideTimelineBar {
+            focusFilterHideTimelineBar = hideTimelineBar
+        }
+        if focusFilterHidePet != hidePet {
+            focusFilterHidePet = hidePet
+        }
+    }
+
+    // 글로벌 단축키 설정 (기본값 미지정으로 타 앱 충돌 방지)
+    @Published public var globalHotkeys: [GlobalHotkeyAction: GlobalHotkeyCombo] = [:] {
+        didSet { saveGlobalHotkeys() }
+    }
+
+    public func hotkey(for action: GlobalHotkeyAction) -> GlobalHotkeyCombo? {
+        globalHotkeys[action]
+    }
+
+    public func setHotkey(_ combo: GlobalHotkeyCombo?, for action: GlobalHotkeyAction) {
+        if let combo, combo.hasValidModifier {
+            globalHotkeys[action] = combo
+        } else {
+            globalHotkeys.removeValue(forKey: action)
+        }
+        GlobalHotkeyService.shared.registerAll(from: self)
+    }
+
+    private func saveGlobalHotkeys() {
+        var rawDict: [String: GlobalHotkeyCombo] = [:]
+        for (action, combo) in globalHotkeys {
+            rawDict[action.rawValue] = combo
+        }
+        if let data = try? JSONEncoder().encode(rawDict) {
+            defaults.set(data, forKey: Keys.globalHotkeys)
+        }
     }
 
     // 로컬 개발 빌드 판별 (Bundle ID 접미사 및 컴파일 플래그)
@@ -764,6 +923,20 @@ public final class AppSettings: ObservableObject {
         let savedAccessory = defaults.string(forKey: Keys.petAccessoryOption) ?? ""
         self.petAccessoryOption = PetAccessoryOption(rawValue: savedAccessory) ?? .auto
 
+        if let rawHat = defaults.string(forKey: Keys.manualHatAccessory) {
+            self.manualHatAccessory = PetSeasonalAccessory(rawValue: rawHat)
+        } else {
+            self.manualHatAccessory = nil
+        }
+
+        if let rawPaw = defaults.string(forKey: Keys.manualPawAccessory) {
+            self.manualPawAccessory = PetSeasonalAccessory(rawValue: rawPaw)
+        } else {
+            self.manualPawAccessory = nil
+        }
+
+        self.selectedFlagRegionCode = defaults.string(forKey: Keys.selectedFlagRegionCode)
+
         let savedPosition = defaults.string(forKey: Keys.barPosition) ?? BarPosition.left.rawValue
         self.barPosition = BarPosition(rawValue: savedPosition) ?? .left
 
@@ -808,6 +981,17 @@ public final class AppSettings: ObservableObject {
         self.preEventAlertMinutes = defaults.object(forKey: Keys.preEventAlertMinutes) != nil ? defaults.integer(forKey: Keys.preEventAlertMinutes) : 5
 
         self.enableReminders = defaults.bool(forKey: Keys.enableReminders)
+
+        if let hotkeyData = defaults.data(forKey: Keys.globalHotkeys),
+           let decoded = try? JSONDecoder().decode([String: GlobalHotkeyCombo].self, from: hotkeyData) {
+            var loaded: [GlobalHotkeyAction: GlobalHotkeyCombo] = [:]
+            for (rawKey, combo) in decoded {
+                if let action = GlobalHotkeyAction(rawValue: rawKey), combo.hasValidModifier {
+                    loaded[action] = combo
+                }
+            }
+            self.globalHotkeys = loaded
+        }
         let savedReminderProximity = defaults.integer(forKey: Keys.reminderProximityMinutes)
         self.reminderProximityMinutes = savedReminderProximity > 0 ? savedReminderProximity : 60
         let savedMarkerStyle = defaults.string(forKey: Keys.reminderMarkerStyle) ?? ReminderMarkerStyle.flag.rawValue

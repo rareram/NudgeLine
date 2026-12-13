@@ -5,6 +5,8 @@ struct AppearanceTab: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject private var petService = CustomPetService.shared
     @State private var isShowingCustomPetEditor: Bool = false
+    @State private var editingCustomPet: CustomPet? = nil
+    @State private var pendingImportPetURL: URL? = nil
 
     private var petSelectionBinding: Binding<String> {
         Binding<String>(
@@ -290,16 +292,10 @@ struct AppearanceTab: View {
                             .pickerStyle(.menu)
                             .fixedSize()
 
-                            Picker("", selection: $settings.petAccessoryOption) {
-                                ForEach(PetAccessoryOption.allCases) { option in
-                                    Text(option.title(lang: settings.language)).tag(option)
-                                }
-                            }
-                            .labelsHidden()
-                            .pickerStyle(.menu)
-                            .fixedSize()
-                            .help(L10n.tr(.petAccessoryHelp, lang: settings.language))
-                            .disabled(settings.selectedPetType == .custom)
+                            petAccessoryMenu
+                                .fixedSize()
+                                .help(L10n.tr(.petAccessoryHelp, lang: settings.language))
+                                .disabled(isAccessoryControlDisabled)
 
                             Spacer()
                         }
@@ -326,12 +322,24 @@ struct AppearanceTab: View {
 
                     // Custom Pet Management & List
                     VStack(alignment: .leading, spacing: 6) {
-                        HStack {
+                        HStack(spacing: 6) {
                             Text(L10n.tr(.customPetSection, lang: settings.language))
                                 .font(.subheadline)
                                 .fontWeight(.medium)
                             Spacer()
+                            if settings.selectedPetType == .custom,
+                               let selectedId = settings.selectedCustomPetId,
+                               let activeCustomPet = petService.customPets.first(where: { $0.id == selectedId }) {
+                                Button(L10n.tr(.petPackageEditButton, lang: settings.language)) {
+                                    editingCustomPet = activeCustomPet
+                                    pendingImportPetURL = nil
+                                    isShowingCustomPetEditor = true
+                                }
+                                .font(.caption)
+                            }
                             Button(L10n.tr(.addCustomPet, lang: settings.language)) {
+                                editingCustomPet = nil
+                                pendingImportPetURL = nil
                                 isShowingCustomPetEditor = true
                             }
                             .font(.caption)
@@ -353,6 +361,11 @@ struct AppearanceTab: View {
                                                 settings.selectedPetType = .custom
                                                 settings.selectedCustomPetId = pet.id
                                             },
+                                            onEdit: {
+                                                editingCustomPet = pet
+                                                pendingImportPetURL = nil
+                                                isShowingCustomPetEditor = true
+                                            },
                                             onDelete: {
                                                 petService.deletePet(id: pet.id)
                                             }
@@ -373,8 +386,22 @@ struct AppearanceTab: View {
             .formStyle(.columns)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .sheet(isPresented: $isShowingCustomPetEditor) {
-                CustomPetEditorSheet(settings: settings)
+            .sheet(isPresented: $isShowingCustomPetEditor, onDismiss: {
+                editingCustomPet = nil
+                pendingImportPetURL = nil
+            }) {
+                CustomPetEditorSheet(
+                    settings: settings,
+                    editingPet: editingCustomPet,
+                    initialFileURL: pendingImportPetURL
+                )
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .openNudgePetFile)) { notification in
+                if let url = notification.object as? URL {
+                    editingCustomPet = nil
+                    pendingImportPetURL = url
+                    isShowingCustomPetEditor = true
+                }
             }
             .onChange(of: settings.enablePreEventAlert) { _, _ in
                 SettingsWindowController.shared.resizeWindow()
@@ -388,6 +415,87 @@ struct AppearanceTab: View {
             .onChange(of: settings.enablePetSnooze) { _, _ in
                 SettingsWindowController.shared.resizeWindow()
             }
+        }
+    }
+
+    private var isAccessoryControlDisabled: Bool {
+        guard settings.selectedPetType == .custom,
+              let id = settings.selectedCustomPetId,
+              let customPet = petService.customPets.first(where: { $0.id == id }) else {
+            return false
+        }
+        return !customPet.supportsAccessories
+    }
+
+    @ViewBuilder
+    private var petAccessoryMenu: some View {
+        let lang = settings.language
+        let isFlagActive = (settings.petAccessoryOption == .custom && settings.manualPawAccessory == .nationalFlag)
+            || settings.petAccessoryOption == .nationalFlag
+
+        Menu {
+            Toggle(isOn: Binding(
+                get: { settings.petAccessoryOption == .auto },
+                set: { _ in
+                    settings.petAccessoryOption = .auto
+                    settings.manualHatAccessory = nil
+                    settings.manualPawAccessory = nil
+                }
+            )) {
+                Text(L10n.tr(.petAccessoryAuto, lang: lang))
+            }
+
+            Toggle(isOn: Binding(
+                get: { settings.petAccessoryOption == .none },
+                set: { _ in
+                    settings.petAccessoryOption = .none
+                    settings.manualHatAccessory = nil
+                    settings.manualPawAccessory = nil
+                }
+            )) {
+                Text(L10n.tr(.petAccessoryNone, lang: lang))
+            }
+
+            Divider()
+
+            Section(L10n.tr(.petAccessoryGroupHat, lang: lang)) {
+                ForEach(PetSeasonalAccessory.hatAccessories) { accessory in
+                    let isSelected = (settings.petAccessoryOption == .custom && settings.manualHatAccessory == accessory)
+                        || (settings.petAccessoryOption == .santaHat && accessory == .santaHat)
+                    Toggle(isOn: Binding(
+                        get: { isSelected },
+                        set: { _ in settings.toggleManualHatAccessory(accessory) }
+                    )) {
+                        Text(accessory.title(lang: lang))
+                    }
+                }
+            }
+
+            Section(L10n.tr(.petAccessoryGroupPaw, lang: lang)) {
+                Toggle(isOn: Binding(
+                    get: { isFlagActive && settings.selectedFlagRegionCode == nil },
+                    set: { _ in settings.toggleManualFlagAccessory(regionCode: nil) }
+                )) {
+                    let sysFlag = NationalHolidayCatalog.flagEmoji(for: NationalHolidayCatalog.currentRegionCode)
+                    Text("\(sysFlag) \(L10n.tr(.petAccessoryFlagAuto, lang: lang))")
+                }
+
+                Menu(L10n.tr(.petAccessoryFlagSelectMenu, lang: lang)) {
+                    ForEach(NationalHolidayCatalog.supportedRegionCodes, id: \.self) { code in
+                        let isCodeSelected = isFlagActive && settings.selectedFlagRegionCode == code
+                        Toggle(isOn: Binding(
+                            get: { isCodeSelected },
+                            set: { _ in settings.toggleManualFlagAccessory(regionCode: code) }
+                        )) {
+                            let flag = NationalHolidayCatalog.flagEmoji(for: code)
+                            let name = NationalHolidayCatalog.localizedRegionName(for: code, language: lang)
+                            Text("\(flag) \(name)")
+                        }
+                    }
+                }
+            }
+        } label: {
+            Text(settings.accessoryMenuSummary(lang: lang))
         }
     }
 }
@@ -426,6 +534,7 @@ private struct CustomPetThumbItem: View {
     let pet: CustomPet
     let isSelected: Bool
     let onSelect: () -> Void
+    let onEdit: () -> Void
     let onDelete: () -> Void
 
     var body: some View {
@@ -455,6 +564,7 @@ private struct CustomPetThumbItem: View {
                 .lineLimit(1)
                 .frame(width: 44)
         }
+        .onTapGesture(count: 2, perform: onEdit)
         .onTapGesture(perform: onSelect)
     }
 }

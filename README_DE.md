@@ -98,13 +98,13 @@ Da NudgeLine ein Open-Source-Projekt ist und nicht über den Mac App Store vertr
 
 ### 2. Popover & Mini-Kalender
 - **Aktionskarten**: Fahre über ein Segment für Titel, Uhrzeit, Ort, Notizen und den 1-Klick-Meeting-Button.
-- **Mini-Kalender & Datumsvorschau**: Wähle im Mini-Kalender einen beliebigen vergangenen oder kommenden Tag für eine schnelle Vorschau auf der Leiste — sobald du wegfährst, springt sie automatisch zu heute zurück.
+- **Mini-Kalender & Tastatur-Vorschau**: Wähle beliebige Tage per Klick oder Pfeiltasten (`←/→/↑/↓`, `T` für heute, `Enter` bestätigen, `⌘+Enter` in Kalender öffnen, `Esc` abbrechen) für eine Live-Vorschau auf der Leiste — danach springt sie automatisch zu heute zurück.
 - **Schnell & gut lesbar**: Reagiert ohne Verzögerung und bleibt im Hell- wie im Dunkelmodus klar ablesbar.
 - **Termine außerhalb der Leiste**: Fasst ganztägige Termine und Ereignisse außerhalb deiner Anzeigezeit kompakt zusammen (z. B. `3 außerhalb des Zeitbereichs (21:00)`).
 
 ### 3. Animierte Begleiter & Interaktionen
 - **5 integrierte Begleiter**: Glückskatze, Jindo-Hund, Weißer Tiger, Mondbär und Sapsali (3D-Stil-Animationen mit 16 Frames).
-- **Saison-Accessoires**: In der Weihnachtszeit (20.–26. Dez.) trägt dein Begleiter automatisch eine Weihnachtsmütze — jederzeit in den Einstellungen ein- oder ausschaltbar.
+- **Kombinierbare Accessoires & Feiertags-Flaggen**: Kombiniere Kopf-Accessoires (Weihnachtsmütze, Quietscheente, Mini-Schneemann) mit Pfoten-Accessoires (Nationalflaggen für 11 Länder). Im **Automatik**-Modus erscheinen Weihnachtsmütze (20.–26. Dez.) sowie die lokale Flagge samt kurzer Feier-Sprechblase an Nationalfeiertagen ganz von selbst.
 - **Sprechblasen & Vorab-Hinweise**: Wähle **Blase** (Standard) oder **Zeitleiste** (sanftes Pulsieren) 5–20 Minuten vor Terminen und Erinnerungen. Blasen bleiben 5 Sekunden sichtbar und lösen sich bei Mausnähe auf. Mit **Erweitert** kommen alle Termine, reguläre Erinnerungen, eine Tagesübersicht und ein Zusatzhinweis 3 Minuten vorher hinzu.
 - **6 Versteck-Animationen**:
   - `tailPeek`: Körper versteckt, nur der Schwanz wedelt noch.
@@ -113,7 +113,7 @@ Da NudgeLine ein Open-Source-Projekt ist und nicht über den Mac App Store vertr
   - `vortex`: Dreht sich wie ein kleiner Wirbel weg.
   - `squish`: Drückt sich flach gegen den Rand.
   - `smoke`: Löst sich sanft wie Rauch auf.
-- **Eigene Begleiter**: Ziehe eigene PNG-Sequenzen (bis zu 30 Frames) hinein und passe FPS und Position live an.
+- **Teilbare eigene Begleiter (`.nudgepet`)**: Importiere und exportiere kompakte `.nudgepet`-Pakete (bis zu 30 Frames, 5-stufig lokal geprüft) mit Drag-&-Stepper-Positionierung je Accessoire, eigenem Leckerli-Emoji, Laut und Versteck-Vorschau ([`.nudgepet`-Spezifikation](docs/pet-maker/README.md)).
 - **Schlummermodus (Snooze)**: Ein Klick auf den Zeitindikator oder Tooltip lässt den Begleiter kurz pausieren — mit sanftem Leuchten und Countdown.
 
 ### 4. Apple-Erinnerungen auf der Zeitleiste
@@ -150,13 +150,17 @@ Eigene Badges für Aufgaben- und Projekt-URLs in Notizen und Erinnerungen:
 
 ---
 
-## Kurzbefehle & Menüleiste
+## Kurzbefehle, Fokusfilter & globale Tastenkürzel
 
-- **Menüleisten-Steuerung**: Schnellzugriff auf Einstellungen, Sofortige Aktualisierung, Update-Prüfung (mit GitHub-Versionshinweisen) und Über NudgeLine.
-- **Natives Info-Fenster**: Kompaktes 320-pt-Fenster mit Versionsangaben, offizieller Website, GitHub-Versionshinweisen und Feedback-Links.
+- **3-Schritte-Startassistent**: Führt beim ersten Start durch Berechtigungen, Leistenposition und Begleiter-Auswahl (jederzeit unter **Einstellungen > Allgemein** erneut aufrufbar).
+- **macOS-Fokusfilter**: Blendet Zeitleiste oder Begleiter je Fokusmodus automatisch aus, ohne deine Grundeinstellungen zu überschreiben.
+- **Globale Tastenkürzel & URL-Schema**: Belege systemweite Shortcuts für Mini-Kalender, Begleiter ein/aus, Schlummermodus und Aktualisieren oder automatisiere per `nudgeline://` (`refresh`, `toggle-pet`, `snooze`, `calendar`, `settings`).
+- **Menüleisten-Steuerung & Info-Fenster**: Schnellzugriff auf Einstellungen, Aktualisierung, Update-Prüfung (mit GitHub-Versionshinweisen) und Über NudgeLine.
 - **macOS-Kurzbefehle (AppIntents)**:
-  - `Refresh Schedule`: Zeitplan aus EventKit neu abfragen und aktualisieren.
-  - `Toggle Mascot`: Sichtbarkeit des Maskottchens auf der Zeitleiste umschalten.
+  - `Refresh Schedule`: Zeitplan sofort neu abfragen.
+  - `Toggle Mascot`: Sichtbarkeit des Begleiters umschalten.
+  - `Snooze Mascot`: Begleiter für die gewählte Dauer pausieren.
+  - `Open Mini Calendar`: Mini-Kalender für die Datumsvorschau öffnen.
 
 ---
 

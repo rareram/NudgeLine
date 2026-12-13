@@ -12,6 +12,17 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
     public var createdAt: Date
     public var leftHideOffset: Double
     public var rightHideOffset: Double
+    public var supportsAccessories: Bool
+    public var headSocketOffsetX4x: Double
+    public var headSocketOffsetY4x: Double
+    public var eyesSocketOffsetX4x: Double
+    public var eyesSocketOffsetY4x: Double
+    public var pawSocketOffsetX4x: Double
+    public var pawSocketOffsetY4x: Double
+    public var accessoryItemOffsets4x: [String: NudgePetSocketPoint]
+    public var headTrack4x: [CustomPetHeadTrackPoint]
+    public var snackEmoji: String
+    public var sound: String
 
     public init(
         id: String = UUID().uuidString,
@@ -20,7 +31,18 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
         frameCount: Int,
         createdAt: Date = Date(),
         leftHideOffset: Double = -23.0,
-        rightHideOffset: Double = 6.0
+        rightHideOffset: Double = 6.0,
+        supportsAccessories: Bool = true,
+        headSocketOffsetX4x: Double = 0.0,
+        headSocketOffsetY4x: Double = 0.0,
+        eyesSocketOffsetX4x: Double = 0.0,
+        eyesSocketOffsetY4x: Double = 0.0,
+        pawSocketOffsetX4x: Double = 0.0,
+        pawSocketOffsetY4x: Double = 0.0,
+        accessoryItemOffsets4x: [String: NudgePetSocketPoint] = [:],
+        headTrack4x: [CustomPetHeadTrackPoint] = [],
+        snackEmoji: String = "🐾",
+        sound: String = ""
     ) {
         self.id = id
         self.name = name
@@ -30,10 +52,27 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
         self.createdAt = createdAt
         self.leftHideOffset = leftHideOffset
         self.rightHideOffset = rightHideOffset
+        self.supportsAccessories = supportsAccessories
+        self.headSocketOffsetX4x = headSocketOffsetX4x.isFinite ? min(40.0, max(-40.0, headSocketOffsetX4x)) : 0.0
+        self.headSocketOffsetY4x = headSocketOffsetY4x.isFinite ? min(40.0, max(-40.0, headSocketOffsetY4x)) : 0.0
+        self.eyesSocketOffsetX4x = eyesSocketOffsetX4x.isFinite ? min(40.0, max(-40.0, eyesSocketOffsetX4x)) : 0.0
+        self.eyesSocketOffsetY4x = eyesSocketOffsetY4x.isFinite ? min(40.0, max(-40.0, eyesSocketOffsetY4x)) : 0.0
+        self.pawSocketOffsetX4x = pawSocketOffsetX4x.isFinite ? min(40.0, max(-40.0, pawSocketOffsetX4x)) : 0.0
+        self.pawSocketOffsetY4x = pawSocketOffsetY4x.isFinite ? min(40.0, max(-40.0, pawSocketOffsetY4x)) : 0.0
+        self.accessoryItemOffsets4x = accessoryItemOffsets4x
+        self.headTrack4x = Array(headTrack4x.prefix(30))
+        self.snackEmoji = snackEmoji.isEmpty ? "🐾" : snackEmoji
+        self.sound = sound
     }
 
     enum CodingKeys: String, CodingKey {
         case id, name, fps, frameCount, createdAt, leftHideOffset, rightHideOffset
+        case supportsAccessories
+        case headSocketOffsetX4x, headSocketOffsetY4x
+        case eyesSocketOffsetX4x, eyesSocketOffsetY4x
+        case pawSocketOffsetX4x, pawSocketOffsetY4x
+        case accessoryItemOffsets4x
+        case headTrack4x, snackEmoji, sound
     }
 
     public init(from decoder: Decoder) throws {
@@ -48,6 +87,36 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
         self.createdAt = try container.decode(Date.self, forKey: .createdAt)
         self.leftHideOffset = try container.decodeIfPresent(Double.self, forKey: .leftHideOffset) ?? -23.0
         self.rightHideOffset = try container.decodeIfPresent(Double.self, forKey: .rightHideOffset) ?? 6.0
+        self.supportsAccessories = try container.decodeIfPresent(Bool.self, forKey: .supportsAccessories) ?? true
+        self.headSocketOffsetX4x = try container.decodeIfPresent(Double.self, forKey: .headSocketOffsetX4x) ?? 0.0
+        self.headSocketOffsetY4x = try container.decodeIfPresent(Double.self, forKey: .headSocketOffsetY4x) ?? 0.0
+        self.eyesSocketOffsetX4x = try container.decodeIfPresent(Double.self, forKey: .eyesSocketOffsetX4x) ?? 0.0
+        self.eyesSocketOffsetY4x = try container.decodeIfPresent(Double.self, forKey: .eyesSocketOffsetY4x) ?? 0.0
+        self.pawSocketOffsetX4x = try container.decodeIfPresent(Double.self, forKey: .pawSocketOffsetX4x) ?? 0.0
+        self.pawSocketOffsetY4x = try container.decodeIfPresent(Double.self, forKey: .pawSocketOffsetY4x) ?? 0.0
+        self.accessoryItemOffsets4x = try container.decodeIfPresent([String: NudgePetSocketPoint].self, forKey: .accessoryItemOffsets4x) ?? [:]
+        self.headTrack4x = try container.decodeIfPresent([CustomPetHeadTrackPoint].self, forKey: .headTrack4x) ?? []
+        self.snackEmoji = try container.decodeIfPresent(String.self, forKey: .snackEmoji) ?? "🐾"
+        self.sound = try container.decodeIfPresent(String.self, forKey: .sound) ?? ""
+    }
+
+    /// 슬롯 기준 좌표 + 소품별 개별 미세 오프셋을 합산한 최종 4x 소켓 오프셋 반환
+    public func effectiveSocketOffset4x(for accessory: PetSeasonalAccessory) -> CGPoint {
+        let baseX: Double
+        let baseY: Double
+        switch accessory.slot {
+        case .hat:
+            baseX = headSocketOffsetX4x
+            baseY = headSocketOffsetY4x
+        case .paw:
+            baseX = pawSocketOffsetX4x
+            baseY = pawSocketOffsetY4x
+        }
+        let item = accessoryItemOffsets4x[accessory.rawValue]
+        return CGPoint(
+            x: baseX + (item?.x ?? 0.0),
+            y: baseY + (item?.y ?? 0.0)
+        )
     }
 }
 
@@ -159,7 +228,18 @@ extension CustomPetService {
         fps: Double,
         images: [NSImage],
         leftHideOffset: Double = -23.0,
-        rightHideOffset: Double = 6.0
+        rightHideOffset: Double = 6.0,
+        supportsAccessories: Bool = true,
+        headSocketOffsetX4x: Double = 0.0,
+        headSocketOffsetY4x: Double = 0.0,
+        eyesSocketOffsetX4x: Double = 0.0,
+        eyesSocketOffsetY4x: Double = 0.0,
+        pawSocketOffsetX4x: Double = 0.0,
+        pawSocketOffsetY4x: Double = 0.0,
+        accessoryItemOffsets4x: [String: NudgePetSocketPoint] = [:],
+        headTrack4x: [CustomPetHeadTrackPoint] = [],
+        snackEmoji: String = "🐾",
+        sound: String = ""
     ) -> CustomPet? {
         guard !images.isEmpty else { return nil }
         // 최대 30개 프레임으로 제한하여 메모리 및 디스크 과열 방어
@@ -188,7 +268,18 @@ extension CustomPetService {
                 fps: fps,
                 frameCount: clampedImages.count,
                 leftHideOffset: leftHideOffset,
-                rightHideOffset: rightHideOffset
+                rightHideOffset: rightHideOffset,
+                supportsAccessories: supportsAccessories,
+                headSocketOffsetX4x: headSocketOffsetX4x,
+                headSocketOffsetY4x: headSocketOffsetY4x,
+                eyesSocketOffsetX4x: eyesSocketOffsetX4x,
+                eyesSocketOffsetY4x: eyesSocketOffsetY4x,
+                pawSocketOffsetX4x: pawSocketOffsetX4x,
+                pawSocketOffsetY4x: pawSocketOffsetY4x,
+                accessoryItemOffsets4x: accessoryItemOffsets4x,
+                headTrack4x: headTrack4x,
+                snackEmoji: snackEmoji,
+                sound: sound
             )
             let metaURL = petDir.appendingPathComponent("metadata.json")
             let metaData = try JSONEncoder().encode(pet)
@@ -203,6 +294,56 @@ extension CustomPetService {
             try? fileManager.removeItem(at: petDir)
             return nil
         }
+    }
+
+    // 기존 커스텀 펫 메타데이터 및 선택적 프레임 업데이트
+    @discardableResult
+    public func updatePet(
+        _ pet: CustomPet,
+        replacingFrames newFrames: [NSImage]? = nil
+    ) -> CustomPet? {
+        guard UUID(uuidString: pet.id) != nil else { return nil }
+        let petDir = petsDirectoryURL.appendingPathComponent(pet.id)
+        guard fileManager.fileExists(atPath: petDir.path) else { return nil }
+
+        do {
+            var updated = pet
+            if let newFrames, !newFrames.isEmpty {
+                let clamped = Array(newFrames.prefix(30))
+                if let oldFiles = try? fileManager.contentsOfDirectory(at: petDir, includingPropertiesForKeys: nil) {
+                    for file in oldFiles where file.pathExtension.lowercased() == "png" {
+                        try? fileManager.removeItem(at: file)
+                    }
+                }
+                for (index, img) in clamped.enumerated() {
+                    let frameURL = petDir.appendingPathComponent(String(format: "frame_%03d.png", index))
+                    guard let tiff = img.tiffRepresentation,
+                          let bitmap = NSBitmapImageRep(data: tiff),
+                          let pngData = bitmap.representation(using: .png, properties: [:]) else {
+                        throw NSError(domain: "CustomPetError", code: 2)
+                    }
+                    try pngData.write(to: frameURL)
+                }
+                updated.frameCount = clamped.count
+                cacheLock.withLock {
+                    imageCache[pet.id] = clamped
+                }
+            }
+
+            let metaURL = petDir.appendingPathComponent("metadata.json")
+            let metaData = try JSONEncoder().encode(updated)
+            try metaData.write(to: metaURL)
+            loadAllPets()
+            return updated
+        } catch {
+            return nil
+        }
+    }
+
+    /// .nudgepet 단일 JSON 번들 내보내기
+    public func exportPackageData(for pet: CustomPet) throws -> Data {
+        let frames = getFrames(for: pet.id)
+        return try NudgePetPackage.encode(pet: pet, frames: frames)
     }
 
     // 커스텀 펫 삭제 및 디렉토리 정리

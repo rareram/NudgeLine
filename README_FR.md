@@ -98,13 +98,13 @@ NudgeLine étant un projet open-source non distribué sur le Mac App Store, macO
 
 ### 2. Cartes contextuelles & Mini-calendrier
 - **Cartes d'action** : Survolez un créneau pour voir le titre, l'horaire, le lieu, les notes et un bouton pour rejoindre la réunion en 1 clic.
-- **Mini-calendrier & aperçu de date** : Choisissez n'importe quelle date passée ou future pour prévisualiser cette journée sur la barre — dès que vous éloignez le curseur, elle revient à aujourd'hui.
+- **Mini-calendrier & navigation au clavier** : Parcourez n'importe quelle date au clic ou aux flèches (`←/→/↑/↓`, `T` pour aujourd'hui, `Enter` valider, `⌘+Enter` ouvrir dans Calendrier, `Esc` annuler) afin d'afficher un aperçu en direct avant de revenir automatiquement à aujourd'hui.
 - **Réactif et lisible** : Affichage instantané, contrasté et net en mode Clair comme en mode Sombre.
 - **Compteur hors plage** : Résume les événements sur toute la journée et ceux en dehors de vos horaires affichés (ex. : `3 hors plage (21:00)`).
 
 ### 3. Mascottes animées & Interactions
 - **5 mascottes intégrées** : Chat calico, Chien Jindo, Tigre blanc, Ours lune et Sapsali (animations 3D en 16 images).
-- **Accessoires de saison** : Pendant les fêtes (20–26 déc.), votre compagnon enfile automatiquement un bonnet de Noël, activable ou désactivable à tout moment dans les Réglages.
+- **Accessoires combinables & drapeaux de fête nationale** : Associez un accessoire de tête (Bonnet de Noël, Canard en plastique, Mini bonhomme de neige) à un accessoire de patte (drapeaux de 11 pays). En mode **Automatique**, le bonnet de Noël (20–26 déc.) et le drapeau local accompagné d'une courte bulle festive apparaissent automatiquement les jours fériés nationaux.
 - **Bulles & rappels anticipés** : Choisissez **Bulle** (par défaut) ou **Chronologie** (pulsation douce) 5 à 20 minutes avant vos rendez-vous et rappels. Les bulles s'affichent 5 secondes et s'envolent en nuages quand la souris s'approche. Le **Mode détaillé** ajoute les événements courants, rappels ordinaires, un résumé matinal et un rappel 3 minutes avant.
 - **6 mouvements pour se cacher** :
   - `tailPeek` : Se cache derrière le bord en remuant la queue.
@@ -113,7 +113,7 @@ NudgeLine étant un projet open-source non distribué sur le Mac App Store, macO
   - `vortex` : Tourbillonne avant de s'éclipser.
   - `squish` : S'aplatit tout contre le bord.
   - `smoke` : S'évapore en un léger nuage de fumée.
-- **Mascottes personnalisées** : Glissez vos propres séquences PNG (jusqu'à 30 images) et réglez les FPS et le décalage en direct.
+- **Mascottes personnalisées partageables (`.nudgepet`)** : Importez et exportez des paquets `.nudgepet` autonomes (jusqu'à 30 images, vérifiés par un contrôle de sécurité local en 5 étapes) avec réglage par glisser-déposer par accessoire, friandise, cri et aperçu de masquage ([guide `.nudgepet`](docs/pet-maker/README.md)).
 - **Mode pause (Snooze)** : Cliquez sur l'indicateur d'heure ou l'infobulle pour laisser votre compagnon se reposer, avec une douce lueur et un compte à rebours.
 
 ### 4. Rappels Apple sur la chronologie
@@ -150,13 +150,17 @@ Ouvrez le lieu d'un événement dans votre service de cartes favori :
 
 ---
 
-## Raccourcis & Barre des menus
+## Raccourcis, filtres de Concentration & touches globales
 
-- **Contrôles de la barre des menus** : Accès rapide aux Réglages, à l'Actualisation instantanée, à la Recherche de mises à jour (avec notes de version GitHub) et À propos de NudgeLine.
-- **Fenêtre À propos native** : Une fenêtre épurée de 320 pt présentant la version, le site officiel, les notes de version GitHub et les liens de support.
+- **Assistant de démarrage en 3 étapes** : Configure les autorisations, l'emplacement de la barre et la mascotte dès le premier lancement (rouvrable à tout moment depuis **Réglages > Général**).
+- **Filtres de Concentration macOS** : Masque automatiquement la barre ou la mascotte selon le mode Concentration actif, sans modifier vos réglages habituels.
+- **Raccourcis globaux & schéma URL** : Assignez des raccourcis système au mini-calendrier, à la mascotte, à la pause et à l'actualisation, ou automatisez via `nudgeline://` (`refresh`, `toggle-pet`, `snooze`, `calendar`, `settings`).
+- **Barre des menus & fenêtre À propos** : Accès rapide aux Réglages, à l'actualisation, aux mises à jour (avec notes GitHub) et à la fenêtre À propos.
 - **Raccourcis macOS (AppIntents)** :
-  - `Refresh Schedule` : Actualiser les événements et interroger EventKit.
-  - `Toggle Mascot` : Basculer la visibilité de la mascotte sur la chronologie.
+  - `Refresh Schedule` : Actualiser instantanément les événements.
+  - `Toggle Mascot` : Afficher ou masquer la mascotte.
+  - `Snooze Mascot` : Mettre la mascotte en pause.
+  - `Open Mini Calendar` : Ouvrir le mini-calendrier.
 
 ---
 

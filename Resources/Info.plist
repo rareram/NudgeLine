@@ -38,5 +38,52 @@
     <string>NudgeLine needs reminders access to visualize today's scheduled tasks along your screen edges.</string>
     <key>NSAppleEventsUsageDescription</key>
     <string>NudgeLine needs permission to control Calendar to view events on specific dates.</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.rareram.NudgeLine</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>nudgeline</string>
+            </array>
+        </dict>
+    </array>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>NudgeLine Pet Package</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>LSHandlerRank</key>
+            <string>Owner</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>com.rareram.nudgeline.pet</string>
+            </array>
+        </dict>
+    </array>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>com.rareram.nudgeline.pet</string>
+            <key>UTTypeDescription</key>
+            <string>NudgeLine Pet Package</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.json</string>
+                <string>public.data</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>nudgepet</string>
+                </array>
+            </dict>
+        </dict>
+    </array>
 </dict>
 </plist>

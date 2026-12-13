@@ -21,16 +21,78 @@ struct InteractiveCustomPetView: View {
         let hideStyle = settings.petHideStyle
 
         if !frames.isEmpty {
+            let frameSize = CGSize(width: isHorizontal ? 35 : 40, height: isHorizontal ? 50 : 58)
+            let supportsAccessories = pet?.supportsAccessories ?? true
+            let headTrack4x = pet?.headTrack4x ?? []
+            let isRightEdge = !isHorizontal && settings.barPosition == .right
+
             TimelineView(.animation(minimumInterval: 1.0 / max(1.0, fps))) { context in
                 let count = max(1, frames.count)
                 let index = Int(context.date.timeIntervalSince1970 * fps) % count
+                let accessories = supportsAccessories ? settings.resolvedPetAccessories(at: context.date) : []
+
                 if let image = frames[safe: index] {
                     Image(nsImage: image)
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
-                        .frame(width: isHorizontal ? 35 : 40, height: isHorizontal ? 50 : 58)
-                        .scaleEffect(x: (!isHorizontal && settings.barPosition == .right) ? -1.0 : 1.0, y: 1.0)
+                        .frame(width: frameSize.width, height: frameSize.height)
+                        .overlay(alignment: .topLeading) {
+                            ForEach(accessories) { accessory in
+                                let effSocket4x = pet?.effectiveSocketOffset4x(for: accessory) ?? .zero
+                                switch accessory {
+                                case .santaHat:
+                                    if let accImage = accessory.image {
+                                        let accLayout = accessory.layout(
+                                            headSocketOffset4x: effSocket4x,
+                                            headTrack4x: headTrack4x,
+                                            frameIndex: index,
+                                            petFrameSize: frameSize
+                                        )
+                                        Image(nsImage: accImage)
+                                            .resizable()
+                                            .interpolation(.high)
+                                            .frame(width: accLayout.size.width, height: accLayout.size.height)
+                                            .rotationEffect(accLayout.angle)
+                                            .offset(x: accLayout.origin.x, y: accLayout.origin.y)
+                                    }
+                                case .rubberDuck:
+                                    let accLayout = accessory.layout(
+                                        headSocketOffset4x: effSocket4x,
+                                        headTrack4x: headTrack4x,
+                                        frameIndex: index,
+                                        petFrameSize: frameSize
+                                    )
+                                    RubberDuckAccessoryView(size: accLayout.size)
+                                        .rotationEffect(accLayout.angle)
+                                        .offset(x: accLayout.origin.x, y: accLayout.origin.y)
+                                case .miniSnowman:
+                                    let accLayout = accessory.layout(
+                                        headSocketOffset4x: effSocket4x,
+                                        headTrack4x: headTrack4x,
+                                        frameIndex: index,
+                                        petFrameSize: frameSize
+                                    )
+                                    MiniSnowmanAccessoryView(size: accLayout.size)
+                                        .rotationEffect(accLayout.angle)
+                                        .offset(x: accLayout.origin.x, y: accLayout.origin.y)
+                                case .nationalFlag:
+                                    let flagLayout = PetSeasonalAccessory.flagLayout(
+                                        pawSocketOffset4x: effSocket4x,
+                                        frameIndex: index,
+                                        petFrameSize: frameSize
+                                    )
+                                    NationalFlagAccessoryView(
+                                        flagEmoji: NationalHolidayCatalog.flagEmoji(for: settings.effectiveFlagRegionCode),
+                                        size: flagLayout.size,
+                                        waveAngle: flagLayout.waveAngle,
+                                        isMirrored: isRightEdge
+                                    )
+                                    .offset(x: flagLayout.origin.x, y: flagLayout.origin.y)
+                                }
+                            }
+                        }
+                        .scaleEffect(x: isRightEdge ? -1.0 : 1.0, y: 1.0)
                 }
             }
             // 1. 소멸 투명도

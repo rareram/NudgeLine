@@ -22,7 +22,10 @@ struct InteractivePetView: View {
             isRightEdge: settings.barPosition == .right,
             isAnimating: true,
             accentColor: accentColor,
-            accessoryOption: settings.petAccessoryOption
+            accessoryOption: settings.petAccessoryOption,
+            manualHat: settings.manualHatAccessory,
+            manualPaw: settings.manualPawAccessory,
+            flagRegionCode: settings.effectiveFlagRegionCode
         )
         // 1. 소멸 투명도
         .opacity(calculateOpacity(isHovered: isHovered, hideStyle: hideStyle))

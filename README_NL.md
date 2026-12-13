@@ -98,13 +98,13 @@ Omdat NudgeLine een open-sourceproject is en niet via de Mac App Store wordt ver
 
 ### 2. Popovers en minikalender
 - **Actiekaarten**: Wijs een blok aan voor titel, tijd, locatie, notities en een knop om direct mee te bellen.
-- **Minikalender & datumvoorbeeld**: Kies een eerdere of toekomstige dag in de minikalender om die direct op je tijdlijn te bekijken; zodra je wegbeweegt springt hij vanzelf terug naar vandaag.
+- **Minikalender & toetsenbordnavigatie**: Kies een datum met de muis of pijltjestoetsen (`←/→/↑/↓`, `T` voor vandaag, `Enter` bevestigen, `⌘+Enter` openen in Agenda, `Esc` annuleren) om die dag live te bekijken voordat de balk vanzelf terugkeert naar vandaag.
 - **Directe reactie & goed leesbaar**: Reageert zonder vertraging en blijft scherp in zowel de lichte als donkere modus.
 - **Overzicht buiten de tijdlijn**: Vat dagactiviteiten en afspraken buiten je werktijden netjes samen (bijv. `3 buiten tijdlijn (21:00)`).
 
 ### 3. Geanimeerde mascottes en interacties
 - **5 ingebouwde mascottes**: Lapjeskat, Jindo-hond, Witte tijger, Maanbeer en Sapsali (3D-stijl animaties met 16 frames).
-- **Seizoensaccessoires**: Rond Kerstmis (20–26 dec) zet je mascotte vanzelf een kerstmuts op, of schakel hem zelf aan of uit in Instellingen.
+- **Combineerbare accessoires & feestdagvlaggen**: Combineer hoofdaccessoires (Kerstmuts, Badeendje, Mini-sneeuwpop) met pootaccessoires (nationale vlaggen voor 11 landen). In de modus **Automatisch** verschijnen de kerstmuts (20–26 dec) en je lokale vlag met korte feestwolk vanzelf op nationale feestdagen.
 - **Tekstwolkjes & meldingen vooraf**: Kies **Wolkje** (standaard) of **Tijdlijn** (subtiele puls) 5–20 minuten voor afspraken en herinneringen. Wolkjes blijven 5 seconden staan en lossen op zodra je cursor nadert. Met **Uitgebreid** krijg je ook gewone afspraken, herinneringen, een dagoverzicht en een extra seintje 3 minuten vooraf.
 - **6 verstopbewegingen**:
   - `tailPeek`: Lichaam weg, alleen een kwispelende staart blijft zichtbaar.
@@ -113,7 +113,7 @@ Omdat NudgeLine een open-sourceproject is en niet via de Mac App Store wordt ver
   - `vortex`: Draait weg in een kleine draaikolk.
   - `squish`: Drukt zich plat tegen de schermrand.
   - `smoke`: Vervaagt zachtjes als een wolkje rook.
-- **Eigen mascottes**: Sleep je eigen PNG-reeks (tot 30 frames) naar binnen en stel FPS en verstoppositie live bij.
+- **Deelbare eigen mascottes (`.nudgepet`)**: Importeer en exporteer `.nudgepet`-bundels in één bestand (tot 30 frames, lokaal gecontroleerd in 5 beveiligingsstappen) met live slepen en fijninstelling per accessoire, eigen traktatie-emoji, geluid en verstopvoorbeeld ([`.nudgepet`-gids](docs/pet-maker/README.md)).
 - **Snooze-modus**: Klik op de tijdmarkering of tooltip om je mascotte even te laten rusten, met een rustige gloed en afteller.
 
 ### 4. Apple Herinneringen op de tijdlijn
@@ -143,6 +143,15 @@ Herkenbare badges voor taak- en project-URL's in notities en herinneringen:
 
 ### 3. Kaartendiensten (5 diensten)
 Locaties openen in uw voorkeursdienst: Apple Maps, Google Maps, OpenStreetMap (plus Naver Map en Kakao Map in het Koreaans).
+
+---
+
+## Snelkoppelingen, Focus-filters & globale sneltoetsen
+
+- **Startgids in 3 stappen**: Begeleidt je bij eerste start door machtigingen, balkpositie en mascottekeuze (altijd opnieuw te openen via **Instellingen > Algemeen**).
+- **macOS Focus-filters**: Verbergt tijdlijn of mascotte automatisch per Focus-modus zonder je standaardinstellingen te overschrijven.
+- **Globale sneltoetsen & URL-schema**: Koppel systeemwijde sneltoetsen voor minikalender, mascotte tonen/verbergen, snooze en vernieuwen, of automatiseer via `nudgeline://` (`refresh`, `toggle-pet`, `snooze`, `calendar`, `settings`).
+- **macOS Opdrachten (AppIntents)**: `Refresh Schedule`, `Toggle Mascot`, `Snooze Mascot` en `Open Mini Calendar`.
 
 ---
 

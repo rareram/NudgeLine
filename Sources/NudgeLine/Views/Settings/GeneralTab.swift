@@ -145,6 +145,26 @@ struct GeneralTab: View {
 
                     Toggle(L10n.tr(.hideOnFullScreenLabel, lang: settings.language), isOn: $settings.hideOnFullScreen)
                 }
+
+                Divider().opacity(0.4).padding(.vertical, 4)
+
+                Section(header: Text(L10n.tr(.hotkeysSectionTitle, lang: settings.language)).fontWeight(.semibold)) {
+                    HotkeyRecorderRow(
+                        label: L10n.tr(.hotkeyMiniCalendarLabel, lang: settings.language),
+                        action: .toggleMiniCalendar,
+                        settings: settings
+                    )
+                    HotkeyRecorderRow(
+                        label: L10n.tr(.hotkeyPetSnoozeLabel, lang: settings.language),
+                        action: .togglePetSnooze,
+                        settings: settings
+                    )
+                    HotkeyRecorderRow(
+                        label: L10n.tr(.hotkeyRefreshLabel, lang: settings.language),
+                        action: .refreshSchedule,
+                        settings: settings
+                    )
+                }
             }
             .formStyle(.columns)
             .padding(.horizontal, 16)
@@ -187,6 +207,12 @@ struct GeneralTab: View {
                     Text("·")
                         .foregroundStyle(.tertiary)
                     Link(L10n.tr(.githubRepo, lang: settings.language), destination: UpdateService.repoURL)
+                    Text("·")
+                        .foregroundStyle(.tertiary)
+                    Button(L10n.tr(.onboardingReopenButton, lang: settings.language)) {
+                        OnboardingWindowController.shared.show(resetStep: true)
+                    }
+                    .buttonStyle(.link)
                 }
                 .font(.system(size: 11))
 
@@ -422,5 +448,103 @@ extension GeneralTab {
         }
 
         return prints
+    }
+}
+
+// MARK: - 4. 글로벌 단축키 녹음 행 (HotkeyRecorderRow)
+private struct HotkeyRecorderRow: View {
+    let label: String
+    let action: GlobalHotkeyAction
+    @ObservedObject var settings: AppSettings
+
+    @State private var isRecording: Bool = false
+    @State private var keyMonitor: Any?
+
+    var body: some View {
+        let currentCombo = settings.hotkey(for: action)
+        let lang = settings.language
+
+        LabeledContent(label) {
+            HStack(spacing: 6) {
+                Button(action: {
+                    if isRecording {
+                        stopRecording()
+                    } else {
+                        startRecording()
+                    }
+                }) {
+                    Text(buttonTitle(currentCombo: currentCombo, lang: lang))
+                        .font(.system(size: 11, weight: isRecording ? .semibold : .medium, design: currentCombo != nil && !isRecording ? .monospaced : .default))
+                        .foregroundStyle(isRecording ? Color.accentColor : (currentCombo != nil ? Color.primary : Color.secondary))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 3)
+                        .background(
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(isRecording ? Color.accentColor.opacity(0.12) : Color(nsColor: .controlBackgroundColor))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .stroke(isRecording ? Color.accentColor : Color.primary.opacity(0.15), lineWidth: 1)
+                                )
+                        )
+                }
+                .buttonStyle(.plain)
+
+                if currentCombo != nil && !isRecording {
+                    Button(action: {
+                        settings.setHotkey(nil, for: action)
+                    }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help(L10n.tr(.hotkeyClearHelp, lang: lang))
+                    .accessibilityLabel(L10n.tr(.hotkeyClearHelp, lang: lang))
+                }
+
+                Spacer()
+            }
+        }
+        .onDisappear {
+            stopRecording()
+        }
+    }
+
+    private func buttonTitle(currentCombo: GlobalHotkeyCombo?, lang: AppLanguage) -> String {
+        if isRecording {
+            return L10n.tr(.hotkeyRecording, lang: lang)
+        }
+        if let currentCombo {
+            return currentCombo.displayString
+        }
+        return L10n.tr(.hotkeyNotSet, lang: lang)
+    }
+
+    private func startRecording() {
+        stopRecording()
+        isRecording = true
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            // Esc(keyCode 53) 누르면 녹음 취소
+            if event.keyCode == 53 {
+                stopRecording()
+                return nil
+            }
+            let modifiers = GlobalHotkeyCombo.carbonModifiers(from: event.modifierFlags)
+            let combo = GlobalHotkeyCombo(keyCode: UInt32(event.keyCode), carbonModifiers: modifiers)
+            if combo.hasValidModifier {
+                settings.setHotkey(combo, for: action)
+                stopRecording()
+                return nil
+            }
+            return nil
+        }
+    }
+
+    private func stopRecording() {
+        isRecording = false
+        if let monitor = keyMonitor {
+            NSEvent.removeMonitor(monitor)
+            keyMonitor = nil
+        }
     }
 }

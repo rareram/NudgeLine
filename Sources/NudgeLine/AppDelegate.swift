@@ -30,12 +30,19 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
         startGlobalMouseTracking()
         startPresentationTracking()
         scheduleBurstChecks()
+        setupGlobalHotkeys()
+        syncCurrentFocusFilter()
+
+        let shouldShowOnboarding = OnboardingLaunchPolicy.shouldShowOnboarding(
+            hasLaunchedBefore: UserDefaults.standard.bool(forKey: OnboardingLaunchPolicy.hasLaunchedBeforeKey)
+        )
 
         // 캘린더 접근 권한 확인 및 초기 1회 즉시 데이터 로드
+        // 최초 실행 온보딩이 예정된 경우, 1단계 안내 후 사용자가 직접 허용하도록 시스템 팝업을 지연합니다.
         if calendarService.isAuthorized() {
             calendarService.loadCalendars()
             calendarService.fetchEvents(settings: settings)
-        } else {
+        } else if !shouldShowOnboarding {
             calendarService.requestAccess()
         }
 
@@ -51,25 +58,98 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
         // 백그라운드에서 최신 릴리스 존재 여부를 조용히 확인합니다.
         checkLatestReleaseSilently()
 
-        // 앱을 처음 실행했을 때 사용자가 설정을 인지할 수 있도록 설정창을 한 번 열어줍니다.
-        checkFirstLaunchAndOpenSettings()
+        // 최초 실행(또는 --onboarding 인자 전달 시) 3단계 시작 가이드를 열어줍니다.
+        if shouldShowOnboarding {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                OnboardingWindowController.shared.show(resetStep: true)
+            }
+        }
     }
 
     public func applicationWillTerminate(_ notification: Notification) {
+        GlobalHotkeyService.shared.unregisterAll()
         stopPopoverDismissMonitor()
         stopGlobalMouseTracking()
         stopPresentationTracking()
         overlayPanels.forEach { $0.cleanup() }
     }
 
-    private func checkFirstLaunchAndOpenSettings() {
-        let hasLaunchedBeforeKey = "hasLaunchedBefore"
-        guard !UserDefaults.standard.bool(forKey: hasLaunchedBeforeKey) else { return }
-
-        UserDefaults.standard.set(true, forKey: hasLaunchedBeforeKey)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
-            self?.openSettings()
+    // nudgeline:// URL Scheme 및 Finder .nudgepet 더블클릭 수신 라우팅
+    public func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls {
+            if url.isFileURL && url.pathExtension.lowercased() == NudgePetPackage.fileExtension {
+                openNudgePetImporter(with: url)
+                continue
+            }
+            guard let route = NudgeLineURLRoute.parse(url) else { continue }
+            handleURLRoute(route)
         }
+    }
+
+    private func openNudgePetImporter(with fileURL: URL) {
+        SettingsWindowController.shared.tabManager.selectedTab = .appearance
+        openSettings()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            NotificationCenter.default.post(name: .openNudgePetFile, object: fileURL)
+        }
+    }
+
+    private func setupGlobalHotkeys() {
+        GlobalHotkeyService.shared.onAction = { [weak self] action in
+            self?.handleHotkeyAction(action)
+        }
+        GlobalHotkeyService.shared.registerAll(from: settings)
+
+        NotificationCenter.default.publisher(for: .openMiniCalendarFromIntent)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.toggleMiniCalendarFromAction()
+            }
+            .store(in: &cancellables)
+    }
+
+    private func syncCurrentFocusFilter() {
+        Task { @MainActor in
+            if let current = try? await NudgeLineFocusFilter.current {
+                AppSettings.shared.applyFocusFilter(
+                    hideTimelineBar: current.hideTimelineBar,
+                    hidePet: current.hidePet
+                )
+            }
+        }
+    }
+
+    private func handleHotkeyAction(_ action: GlobalHotkeyAction) {
+        switch action {
+        case .toggleMiniCalendar:
+            toggleMiniCalendarFromAction()
+        case .togglePetSnooze:
+            settings.togglePetSnooze()
+        case .refreshSchedule:
+            refreshAction()
+        }
+    }
+
+    private func handleURLRoute(_ route: NudgeLineURLRoute) {
+        switch route {
+        case .refresh:
+            refreshAction()
+        case .togglePet:
+            settings.isPetEnabled.toggle()
+        case .snooze:
+            settings.togglePetSnooze()
+        case .calendar:
+            toggleMiniCalendarFromAction()
+        case .settings:
+            openSettings()
+        case .onboarding:
+            OnboardingWindowController.shared.show(resetStep: true)
+        }
+    }
+
+    private func toggleMiniCalendarFromAction() {
+        guard let button = statusItem?.button else { return }
+        toggleMiniCalendarPopover(relativeTo: button)
     }
 }
 
@@ -183,6 +263,8 @@ extension AppDelegate {
         applyMiniCalendarAppearance(to: popover)
         TimelineDatePreviewStore.shared.setCalendarPopoverOpen(true, settings: settings)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        NSApp.activate(ignoringOtherApps: true)
+        popover.contentViewController?.view.window?.makeKey()
         startPopoverDismissMonitor()
     }
 

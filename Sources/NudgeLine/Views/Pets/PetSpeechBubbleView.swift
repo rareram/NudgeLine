@@ -15,6 +15,7 @@ public enum PetSpeechBubbleKind: Equatable, Sendable {
     case goodMorning
     case updateAvailable
     case datePreview(dateText: String)
+    case nationalHoliday(title: String)
 }
 
 public struct PetSpeechBubbleMessage: Equatable, Identifiable, Sendable {
@@ -214,6 +215,8 @@ public enum PetSpeechBubbleEvaluator {
             primaryText = L10n.tr(.bubbleNewUpdate, lang: language)
         case .datePreview(let dateText):
             primaryText = dateText
+        case .nationalHoliday(let title):
+            primaryText = title
         }
 
         let soundText: String?
@@ -227,7 +230,13 @@ public enum PetSpeechBubbleEvaluator {
         case .moonBear:
             soundText = L10n.tr(.petSoundBear, lang: language)
         case .custom:
-            soundText = nil
+            if let petId = AppSettings.shared.selectedCustomPetId,
+               let customPet = CustomPetService.shared.customPets.first(where: { $0.id == petId }),
+               !customPet.sound.isEmpty {
+                soundText = customPet.sound
+            } else {
+                soundText = nil
+            }
         }
 
         let tone: PetSpeechBubbleTone

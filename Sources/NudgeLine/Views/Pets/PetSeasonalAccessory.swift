@@ -1,53 +1,236 @@
-// 기본 내장 펫 4종용 시즌 소품(산타모자 등) 에셋 및 공통 16프레임 머리 트랙 배치 엔진
+// 기본 내장 펫용 시즌·장식 소품(산타모자, 노란 오리, 작은 눈사람, 국기 등) 에셋 및 공통 16프레임 머리 트랙 배치 엔진
 import AppKit
 import SwiftUI
 
-// MARK: - 1. 사용자 소품 선택 옵션 (자동 / 없음 / 개별 소품)
+// MARK: - 1. 사용자 소품 선택 옵션 (자동 / 없음 / 개별·다중 소품)
 public enum PetAccessoryOption: String, Codable, CaseIterable, Identifiable, Sendable {
-    case auto     = "auto"     // 시즌 기간에 맞춰 자동 장착
-    case none     = "none"     // 소품 미착용
-    case santaHat = "santaHat" // 산타모자 수동 고정 착용
+    case auto         = "auto"         // 시즌 기간 및 국경일에 맞춰 자동 장착
+    case none         = "none"         // 소품 미착용
+    case santaHat     = "santaHat"     // 산타모자 단독 고정 (하위 호환)
+    case nationalFlag = "nationalFlag" // 국기 단독 고정 (하위 호환)
+    case custom       = "custom"       // 슬롯별 다중 수동 조합 (모자 + 앞발 등)
 
     public var id: String { rawValue }
 
     public func title(lang: AppLanguage = .system) -> String {
         switch self {
-        case .auto:     return L10n.tr(.petAccessoryAuto, lang: lang)
-        case .none:     return L10n.tr(.petAccessoryNone, lang: lang)
-        case .santaHat: return L10n.tr(.petAccessorySantaHat, lang: lang)
+        case .auto:         return L10n.tr(.petAccessoryAuto, lang: lang)
+        case .none:         return L10n.tr(.petAccessoryNone, lang: lang)
+        case .santaHat:     return L10n.tr(.petAccessorySantaHat, lang: lang)
+        case .nationalFlag: return L10n.tr(.petAccessoryFlag, lang: lang)
+        case .custom:       return L10n.tr(.petAccessoryAuto, lang: lang)
         }
     }
 
-    /// 현재 선택 옵션과 기준 시각에 따라 실제 착용할 소품 결정
-    public func resolvedAccessory(at date: Date = Date(), calendar: Calendar = Calendar.current) -> PetSeasonalAccessory? {
+    /// 현재 선택 옵션과 기준 시각·시스템 지역에 따라 실제 착용할 단일 소품 결정 (하위 호환)
+    public func resolvedAccessory(
+        at date: Date = Date(),
+        calendar: Calendar = Calendar.current,
+        regionCode: String? = NationalHolidayCatalog.currentRegionCode
+    ) -> PetSeasonalAccessory? {
         switch self {
         case .none:
             return nil
         case .auto:
-            return PetSeasonalAccessory.activeAccessory(at: date, calendar: calendar)
+            return PetSeasonalAccessory.activeAccessory(at: date, calendar: calendar, regionCode: regionCode)
         case .santaHat:
             return .santaHat
+        case .nationalFlag:
+            return .nationalFlag
+        case .custom:
+            return nil
+        }
+    }
+
+    /// 다중 슬롯(모자 + 앞발) 지원 소품 목록 해석
+    public func resolvedAccessories(
+        at date: Date = Date(),
+        calendar: Calendar = Calendar.current,
+        regionCode: String? = NationalHolidayCatalog.currentRegionCode,
+        manualHat: PetSeasonalAccessory? = nil,
+        manualPaw: PetSeasonalAccessory? = nil
+    ) -> [PetSeasonalAccessory] {
+        switch self {
+        case .none:
+            return []
+        case .auto:
+            if let active = PetSeasonalAccessory.activeAccessory(at: date, calendar: calendar, regionCode: regionCode) {
+                return [active]
+            }
+            return []
+        case .santaHat:
+            return [.santaHat]
+        case .nationalFlag:
+            return [.nationalFlag]
+        case .custom:
+            var result: [PetSeasonalAccessory] = []
+            if let hat = manualHat, hat.slot == .hat {
+                result.append(hat)
+            }
+            if let paw = manualPaw, paw.slot == .paw {
+                result.append(paw)
+            }
+            return result
         }
     }
 }
 
+public enum PetAccessorySlot: String, Codable, CaseIterable, Sendable {
+    case hat  = "hat"  // 머리 위 (산타모자, 노란 오리, 작은 눈사람)
+    case paw  = "paw"  // 왼앞발 (국기 등)
+}
+
+// MARK: - 1-2. 11개국 축하 국경일 카탈로그 (Locale.current.region 기반, 추모일 제외)
+public struct NationalHolidayInfo: Equatable, Sendable {
+    public let regionCode: String
+    public let month: Int
+    public let day: Int
+    /// 108pt 말풍선 1줄 폭에 잘림 없이 들어가는 현지 짧은 기념일 명칭
+    public let shortTitle: String
+
+    public init(regionCode: String, month: Int, day: Int, shortTitle: String) {
+        self.regionCode = regionCode
+        self.month = month
+        self.day = day
+        self.shortTitle = shortTitle
+    }
+
+    public var flagEmoji: String {
+        NationalHolidayCatalog.flagEmoji(for: regionCode)
+    }
+}
+
+public enum NationalHolidayCatalog {
+    /// macOS 시스템 지역 코드 (앱 UI 언어가 아닌 시스템 지역 기준)
+    public static var currentRegionCode: String? {
+        Locale.current.region?.identifier.uppercased()
+    }
+
+    /// 공식 지원 10개 언어권 대표 10개국 + 캐나다 (양력 고정 축하 국경일, 추모일 제외)
+    public static let holidays: [NationalHolidayInfo] = [
+        // 대한민국 (5대 국경일, 6/6 현충일 추모일 제외)
+        NationalHolidayInfo(regionCode: "KR", month: 3,  day: 1,  shortTitle: "대한독립만세"),
+        NationalHolidayInfo(regionCode: "KR", month: 7,  day: 17, shortTitle: "제헌절"),
+        NationalHolidayInfo(regionCode: "KR", month: 8,  day: 15, shortTitle: "광복절"),
+        NationalHolidayInfo(regionCode: "KR", month: 10, day: 3,  shortTitle: "개천절"),
+        NationalHolidayInfo(regionCode: "KR", month: 10, day: 9,  shortTitle: "한글날"),
+        // 미국 & 캐나다
+        NationalHolidayInfo(regionCode: "US", month: 7,  day: 4,  shortTitle: "4th of July"),
+        NationalHolidayInfo(regionCode: "CA", month: 7,  day: 1,  shortTitle: "Canada Day"),
+        // 일본
+        NationalHolidayInfo(regionCode: "JP", month: 2,  day: 11, shortTitle: "建国記念日"),
+        NationalHolidayInfo(regionCode: "JP", month: 11, day: 3,  shortTitle: "文化の日"),
+        // 중국 & 대만
+        NationalHolidayInfo(regionCode: "CN", month: 10, day: 1,  shortTitle: "国庆节"),
+        NationalHolidayInfo(regionCode: "TW", month: 10, day: 10, shortTitle: "國慶日"),
+        // 유럽 5개국 (추모일 제외)
+        NationalHolidayInfo(regionCode: "FR", month: 7,  day: 14, shortTitle: "14 Juillet"),
+        NationalHolidayInfo(regionCode: "DE", month: 10, day: 3,  shortTitle: "3. Oktober"),
+        NationalHolidayInfo(regionCode: "NL", month: 4,  day: 27, shortTitle: "Koningsdag"),
+        NationalHolidayInfo(regionCode: "ES", month: 10, day: 12, shortTitle: "12 Octubre"),
+        NationalHolidayInfo(regionCode: "RU", month: 6,  day: 12, shortTitle: "День России")
+    ]
+
+    /// 기준 날짜와 지역 코드에 해당하는 축하 국경일 반환
+    public static func activeHoliday(
+        at date: Date = Date(),
+        calendar: Calendar = Calendar.current,
+        regionCode: String? = currentRegionCode
+    ) -> NationalHolidayInfo? {
+        guard let code = regionCode?.uppercased(), !code.isEmpty else { return nil }
+        let comps = calendar.dateComponents([.month, .day], from: date)
+        guard let month = comps.month, let day = comps.day else { return nil }
+        return holidays.first { $0.regionCode == code && $0.month == month && $0.day == day }
+    }
+
+    /// ISO 3166-1 alpha-2 국가 코드를 Apple Color Emoji 국기 문자열로 변환
+    public static func flagEmoji(for regionCode: String?) -> String {
+        let code = (regionCode ?? "KR").uppercased()
+        guard code.count == 2, code.unicodeScalars.allSatisfy({ $0.value >= 65 && $0.value <= 90 }) else {
+            return "🏳️"
+        }
+        let base: UInt32 = 127397
+        var scalars = String.UnicodeScalarView()
+        for scalar in code.unicodeScalars {
+            if let regional = UnicodeScalar(base + scalar.value) {
+                scalars.append(regional)
+            }
+        }
+        return String(scalars)
+    }
+
+    /// 수동 국기 선택 메뉴용 11개국 목록 (중복 제거, 고정 순서)
+    public static let supportedRegionCodes: [String] = [
+        "KR", "US", "CA", "JP", "CN", "TW", "FR", "DE", "NL", "ES", "RU"
+    ]
+
+    public static func localizedRegionName(for regionCode: String, language: AppLanguage) -> String {
+        let localeId: String
+        switch language {
+        case .system: localeId = Locale.current.identifier
+        case .sindarin: localeId = "en"
+        default: localeId = language.resolvedCode
+        }
+        let locale = Locale(identifier: localeId)
+        return locale.localizedString(forRegionCode: regionCode) ?? regionCode
+    }
+}
+
 // MARK: - 2. 시즌 소품 정의 및 좌표 계산 (소켓 + 16프레임 공통 머리 트랙)
-public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Sendable {
-    case santaHat = "santaHat"
+public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Codable, Sendable {
+    case santaHat     = "santaHat"
+    case rubberDuck   = "rubberDuck"
+    case miniSnowman  = "miniSnowman"
+    case nationalFlag = "nationalFlag"
 
     public var id: String { rawValue }
 
-    /// 자동 모드에서 소품이 노출되는 시즌 기간
-    public var schedule: SpecialEventScheduleWindow {
+    public var slot: PetAccessorySlot {
         switch self {
-        case .santaHat:
-            return .dateRange(startMonth: 12, startDay: 20, endMonth: 12, endDay: 26)
+        case .santaHat, .rubberDuck, .miniSnowman:
+            return .hat
+        case .nationalFlag:
+            return .paw
         }
     }
 
-    /// 기준 시각에 활성화된 첫 번째 시즌 소품 반환
-    public static func activeAccessory(at date: Date = Date(), calendar: Calendar = Calendar.current) -> PetSeasonalAccessory? {
-        return allCases.first { $0.schedule.isActive(at: date, calendar: calendar) }
+    public static var hatAccessories: [PetSeasonalAccessory] {
+        [.santaHat, .rubberDuck, .miniSnowman]
+    }
+
+    public func title(lang: AppLanguage = .system) -> String {
+        switch self {
+        case .santaHat:     return L10n.tr(.petAccessorySantaHat, lang: lang)
+        case .rubberDuck:   return L10n.tr(.petAccessoryRubberDuck, lang: lang)
+        case .miniSnowman:  return L10n.tr(.petAccessoryMiniSnowman, lang: lang)
+        case .nationalFlag: return L10n.tr(.petAccessoryFlag, lang: lang)
+        }
+    }
+
+    /// 자동 모드에서 소품이 노출되는 고정 시즌 기간 (국기는 NationalHolidayCatalog 사용)
+    public var schedule: SpecialEventScheduleWindow? {
+        switch self {
+        case .santaHat:
+            return .dateRange(startMonth: 12, startDay: 20, endMonth: 12, endDay: 26)
+        case .rubberDuck, .miniSnowman, .nationalFlag:
+            return nil
+        }
+    }
+
+    /// 기준 시각과 지역 코드에 활성화된 첫 번째 시즌 소품 반환 (산타모자 우선 -> 해당 국가 축하 국경일)
+    public static func activeAccessory(
+        at date: Date = Date(),
+        calendar: Calendar = Calendar.current,
+        regionCode: String? = NationalHolidayCatalog.currentRegionCode
+    ) -> PetSeasonalAccessory? {
+        if let santaSchedule = PetSeasonalAccessory.santaHat.schedule,
+           santaSchedule.isActive(at: date, calendar: calendar) {
+            return .santaHat
+        }
+        if NationalHolidayCatalog.activeHoliday(at: date, calendar: calendar, regionCode: regionCode) != nil {
+            return .nationalFlag
+        }
+        return nil
     }
 
     /// 기준 펫(삼색고양이, 160x232 @4x) 프레임 대비 소품 좌상단 원점
@@ -55,6 +238,15 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .santaHat:
             return CGPoint(x: 55.25, y: -10.25)
+        case .rubberDuck:
+            // 펫 정수리(y≈30 @4x) 중앙 위 안착
+            return CGPoint(x: 50.0, y: -32.0)
+        case .miniSnowman:
+            // 펫 정수리(y≈30 @4x) 중앙 위 안착 (2단 눈사람)
+            return CGPoint(x: 52.0, y: -48.0)
+        case .nationalFlag:
+            // 펫 기준 왼앞발(정면 우측 안쪽 손바닥 x≈97, y≈120 @4x)에 깃대 맨 아래 끝(y=1.0) 밀착
+            return CGPoint(x: 88.0, y: 36.0)
         }
     }
 
@@ -63,6 +255,12 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .santaHat:
             return CGSize(width: 103.75, height: 131.75)
+        case .rubberDuck:
+            return CGSize(width: 76.0, height: 68.0)
+        case .miniSnowman:
+            return CGSize(width: 70.0, height: 84.0)
+        case .nationalFlag:
+            return CGSize(width: 64.0, height: 84.0)
         }
     }
 
@@ -71,6 +269,8 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .santaHat:
             return Self.cachedSantaHatImage
+        case .rubberDuck, .miniSnowman, .nationalFlag:
+            return nil
         }
     }
 
@@ -183,6 +383,20 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Sendable {
         (  0.00,  -1.28,   2.02)
     ]
 
+    /// 정수리 안착형 소품(오리·눈사람)의 펫별 정수리 높이 차이 보정 (@4x, 산타모자 기존 위치 보존)
+    private func crownTopOffsetY4x(for petType: PetType) -> CGFloat {
+        switch self {
+        case .rubberDuck, .miniSnowman:
+            switch petType {
+            case .calicoCat: return 9.0
+            case .jindoDog:  return 8.0
+            case .whiteTiger, .moonBear, .sapsaree: return 0.0
+            }
+        case .santaHat, .nationalFlag:
+            return 0.0
+        }
+    }
+
     /// 펫 종류·프레임·렌더링 크기에 맞춘 소품 배치(원점, 크기, SwiftUI 시계방향 회전각) 산출
     public func layout(for petType: PetType, frameIndex: Int, petFrameSize: CGSize) -> (origin: CGPoint, size: CGSize, angle: Angle) {
         let scale = petFrameSize.width / 160.0
@@ -190,10 +404,11 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Sendable {
         let safeIndex = ((frameIndex % tracks.count) + tracks.count) % tracks.count
         let track = tracks[safeIndex]
         let socket = petType.headSocketOffset4x
+        let crownDy = crownTopOffsetY4x(for: petType)
 
         let origin = CGPoint(
             x: (baseOrigin4x.x + socket.x + track.dx) * scale,
-            y: (baseOrigin4x.y + socket.y + track.dy) * scale
+            y: (baseOrigin4x.y + socket.y + crownDy + track.dy) * scale
         )
         let size = CGSize(
             width: baseSize4x.width * scale,
@@ -201,6 +416,56 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Sendable {
         )
         // SwiftUI rotationEffect는 시계방향이 양수이므로 반시계 실측각의 부호를 반전
         return (origin, size, Angle.degrees(-track.ccwDeg))
+    }
+
+    /// 커스텀 펫(.nudgepet) 소켓 오프셋 및 선택적 16프레임 트랙 기준 소품 배치 산출
+    public func layout(
+        headSocketOffset4x: CGPoint,
+        headTrack4x: [CustomPetHeadTrackPoint],
+        frameIndex: Int,
+        petFrameSize: CGSize
+    ) -> (origin: CGPoint, size: CGSize, angle: Angle) {
+        let scale = petFrameSize.width / 160.0
+        let track: CustomPetHeadTrackPoint
+        if !headTrack4x.isEmpty {
+            let safeIndex = ((frameIndex % headTrack4x.count) + headTrack4x.count) % headTrack4x.count
+            track = headTrack4x[safeIndex]
+        } else {
+            track = CustomPetHeadTrackPoint(dx: 0.0, dy: 0.0, ccwDeg: 0.0)
+        }
+
+        let origin = CGPoint(
+            x: (baseOrigin4x.x + headSocketOffset4x.x + CGFloat(track.dx)) * scale,
+            y: (baseOrigin4x.y + headSocketOffset4x.y + CGFloat(track.dy)) * scale
+        )
+        let size = CGSize(
+            width: baseSize4x.width * scale,
+            height: baseSize4x.height * scale
+        )
+        return (origin, size, Angle.degrees(-track.ccwDeg))
+    }
+
+    /// 왼앞발(paw) 소켓 기준 국기 깃대 배치 산출
+    public static func flagLayout(
+        pawSocketOffset4x: CGPoint,
+        frameIndex: Int,
+        petFrameSize: CGSize
+    ) -> (origin: CGPoint, size: CGSize, waveAngle: Angle) {
+        let scale = petFrameSize.width / 160.0
+        let base = PetSeasonalAccessory.nationalFlag.baseOrigin4x
+        let baseSize = PetSeasonalAccessory.nationalFlag.baseSize4x
+        let origin = CGPoint(
+            x: (base.x + pawSocketOffset4x.x) * scale,
+            y: (base.y + pawSocketOffset4x.y) * scale
+        )
+        let size = CGSize(
+            width: baseSize.width * scale,
+            height: baseSize.height * scale
+        )
+        // 16프레임 주기 몸통 호흡 동기화 깃발 흔들림 (기본 100도 가로 들기 ± 6도)
+        let phase = Double(frameIndex % 16) / 16.0 * 2.0 * .pi
+        let waveDeg = 100.0 + sin(phase) * 6.0
+        return (origin, size, Angle.degrees(waveDeg))
     }
 
     // MARK: - 3. Base64 투명 PNG 에셋 캐시
