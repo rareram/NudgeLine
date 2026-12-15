@@ -146,7 +146,7 @@ public struct SetNudgeLinePetIntent: AppIntent {
     public var customPetName: String?
 
     public static var parameterSummary: some ParameterSummary {
-        When(\.$pet, .equalTo, .custom) {
+        When(\SetNudgeLinePetIntent.$pet, .equalTo, .custom) {
             Summary("Set NudgeLine pet to \(\.$pet) named \(\.$customPetName)")
         } otherwise: {
             Summary("Set NudgeLine pet to \(\.$pet)")
