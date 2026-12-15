@@ -67,14 +67,10 @@ brew upgrade rareram/tap/nudgeline
 
 ### 3. Beveiligings- en privacyrechten
 
-Omdat NudgeLine een open-sourceproject is en niet via de Mac App Store wordt verspreid, vraagt macOS bij de eerste start om standaardtoestemmingen:
+NudgeLine is ondertekend met een Apple Developer ID-certificaat en genotariseerd door Apple. Bij de eerste start vraagt macOS alleen om standaard systeemtoestemmingen:
 
-1. **Gatekeeper-beveiliging (Alleen bij eerste start)**:
-   - macOS kan een melding tonen over een onbekende ontwikkelaar.
-   - Klik met de rechtermuisknop (of Control + klik) op `NudgeLine.app` in `/Applications` > kies **Open**, of voer het volgende commando uit in Terminal:
-     ```bash
-     xattr -cr /Applications/NudgeLine.app
-     ```
+1. **Ondertekende en genotariseerde distributie**:
+   - Officiële `.dmg`-releases zijn ondertekend met Apple Developer ID en genotariseerd door Apple, zodat u `NudgeLine.app` direct vanuit `/Applications` kunt openen zonder Gatekeeper-omweg.
 2. **Toegang tot Agenda's en Herinneringen (TCC)**:
    - Verleen toegang tot **Agenda's** en **Herinneringen** wanneer hierom wordt gevraagd, zodat NudgeLine uw afspraken kan weergeven.
    - U kunt deze machtigingen op elk moment beheren via **Systeeminstellingen > Privacy en beveiliging > Agenda's / Herinneringen**.
@@ -113,7 +109,7 @@ Omdat NudgeLine een open-sourceproject is en niet via de Mac App Store wordt ver
   - `vortex`: Draait weg in een kleine draaikolk.
   - `squish`: Drukt zich plat tegen de schermrand.
   - `smoke`: Vervaagt zachtjes als een wolkje rook.
-- **Deelbare eigen mascottes (`.nudgepet`)**: Importeer en exporteer `.nudgepet`-bundels in één bestand (tot 30 frames, lokaal gecontroleerd in 5 beveiligingsstappen) met live slepen en fijninstelling per accessoire, eigen traktatie-emoji, geluid en verstopvoorbeeld ([`.nudgepet`-gids](docs/pet-maker/README.md)).
+- **Deelbare eigen mascottes (`.nudgepet`)**: Importeer en exporteer `.nudgepet`-bundels in één bestand (tot 30 frames, lokaal gecontroleerd in 5 beveiligingsstappen) met live slepen en fijninstelling per accessoire, eigen traktatie-emoji, geluid en verstopvoorbeeld ([`.nudgepet`-gids](https://github.com/rareram/NudgePet-Maker)).
 - **Snooze-modus**: Klik op de tijdmarkering of tooltip om je mascotte even te laten rusten, met een rustige gloed en afteller.
 
 ### 4. Apple Herinneringen op de tijdlijn

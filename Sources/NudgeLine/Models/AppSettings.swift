@@ -357,6 +357,7 @@ public final class AppSettings: ObservableObject {
         static let petHideStyle = "settings_pet_hide_style"
         static let petAccessoryOption = "settings_pet_accessory_option"
         static let manualHatAccessory = "settings_manual_hat_accessory"
+        static let manualEyesAccessory = "settings_manual_eyes_accessory"
         static let manualPawAccessory = "settings_manual_paw_accessory"
         static let selectedFlagRegionCode = "settings_selected_flag_region_code"
         static let enableSegmentRim = "settings_enable_segment_rim"
@@ -455,6 +456,10 @@ public final class AppSettings: ObservableObject {
         didSet { defaults.set(manualHatAccessory?.rawValue, forKey: Keys.manualHatAccessory) }
     }
 
+    @Published public var manualEyesAccessory: PetSeasonalAccessory? {
+        didSet { defaults.set(manualEyesAccessory?.rawValue, forKey: Keys.manualEyesAccessory) }
+    }
+
     @Published public var manualPawAccessory: PetSeasonalAccessory? {
         didSet { defaults.set(manualPawAccessory?.rawValue, forKey: Keys.manualPawAccessory) }
     }
@@ -477,6 +482,7 @@ public final class AppSettings: ObservableObject {
             calendar: calendar,
             regionCode: effectiveFlagRegionCode,
             manualHat: manualHatAccessory,
+            manualEyes: manualEyesAccessory,
             manualPaw: manualPawAccessory
         )
     }
@@ -485,15 +491,33 @@ public final class AppSettings: ObservableObject {
         guard accessory.slot == .hat else { return }
         if petAccessoryOption != .custom {
             manualHatAccessory = accessory
+            manualEyesAccessory = nil
             manualPawAccessory = (petAccessoryOption == .nationalFlag) ? .nationalFlag : nil
             petAccessoryOption = .custom
         } else if manualHatAccessory == accessory {
             manualHatAccessory = nil
-            if manualPawAccessory == nil {
+            if manualEyesAccessory == nil && manualPawAccessory == nil {
                 petAccessoryOption = .none
             }
         } else {
             manualHatAccessory = accessory
+        }
+    }
+
+    public func toggleManualEyesAccessory(_ accessory: PetSeasonalAccessory) {
+        guard accessory.slot == .eyes else { return }
+        if petAccessoryOption != .custom {
+            manualHatAccessory = (petAccessoryOption == .santaHat) ? .santaHat : nil
+            manualEyesAccessory = accessory
+            manualPawAccessory = (petAccessoryOption == .nationalFlag) ? .nationalFlag : nil
+            petAccessoryOption = .custom
+        } else if manualEyesAccessory == accessory {
+            manualEyesAccessory = nil
+            if manualHatAccessory == nil && manualPawAccessory == nil {
+                petAccessoryOption = .none
+            }
+        } else {
+            manualEyesAccessory = accessory
         }
     }
 
@@ -502,7 +526,7 @@ public final class AppSettings: ObservableObject {
             if petAccessoryOption == .custom && manualPawAccessory == .nationalFlag && selectedFlagRegionCode == regionCode {
                 manualPawAccessory = nil
                 selectedFlagRegionCode = nil
-                if manualHatAccessory == nil {
+                if manualHatAccessory == nil && manualEyesAccessory == nil {
                     petAccessoryOption = .none
                 }
                 return
@@ -510,6 +534,7 @@ public final class AppSettings: ObservableObject {
             selectedFlagRegionCode = regionCode
             if petAccessoryOption != .custom {
                 manualHatAccessory = (petAccessoryOption == .santaHat) ? .santaHat : nil
+                manualEyesAccessory = nil
                 petAccessoryOption = .custom
             }
             manualPawAccessory = .nationalFlag
@@ -519,12 +544,13 @@ public final class AppSettings: ObservableObject {
         // 시스템 지역 국기 토글
         if petAccessoryOption != .custom {
             manualHatAccessory = (petAccessoryOption == .santaHat) ? .santaHat : nil
+            manualEyesAccessory = nil
             selectedFlagRegionCode = nil
             manualPawAccessory = .nationalFlag
             petAccessoryOption = .custom
         } else if manualPawAccessory == .nationalFlag && selectedFlagRegionCode == nil {
             manualPawAccessory = nil
-            if manualHatAccessory == nil {
+            if manualHatAccessory == nil && manualEyesAccessory == nil {
                 petAccessoryOption = .none
             }
         } else {
@@ -548,8 +574,16 @@ public final class AppSettings: ObservableObject {
             if let hat = manualHatAccessory {
                 parts.append(hat.title(lang: lang))
             }
+            if let eyes = manualEyesAccessory {
+                parts.append(eyes.title(lang: lang))
+            }
             if manualPawAccessory == .nationalFlag {
-                parts.append(NationalHolidayCatalog.flagEmoji(for: effectiveFlagRegionCode))
+                let code = effectiveFlagRegionCode
+                if let code, NationalHolidayCatalog.isStandalonePawEmoji(for: code) {
+                    parts.append(NationalHolidayCatalog.localizedSpecialPawName(for: code, language: lang))
+                } else {
+                    parts.append(NationalHolidayCatalog.flagEmoji(for: code))
+                }
             }
             return parts.isEmpty ? L10n.tr(.petAccessoryNone, lang: lang) : parts.joined(separator: " · ")
         }
@@ -927,6 +961,12 @@ public final class AppSettings: ObservableObject {
             self.manualHatAccessory = PetSeasonalAccessory(rawValue: rawHat)
         } else {
             self.manualHatAccessory = nil
+        }
+
+        if let rawEyes = defaults.string(forKey: Keys.manualEyesAccessory) {
+            self.manualEyesAccessory = PetSeasonalAccessory(rawValue: rawEyes)
+        } else {
+            self.manualEyesAccessory = nil
         }
 
         if let rawPaw = defaults.string(forKey: Keys.manualPawAccessory) {

@@ -44,11 +44,15 @@ CONFIGURATION="release"
 BUILD_UNIVERSAL=false
 IS_DEV=true
 IS_MAS=false
+NO_LAUNCH=false
 
 for arg in "$@"; do
     case "${arg}" in
         --debug)
             CONFIGURATION="debug"
+            ;;
+        --no-launch)
+            NO_LAUNCH=true
             ;;
         --mas|--appstore)
             IS_MAS=true
@@ -64,10 +68,10 @@ for arg in "$@"; do
 done
 
 if [[ "${IS_MAS}" == true ]]; then
-    echo ">> [Mac App Store 모드] 샌드박스 배포 빌드 (NudgeLine, BUNDLE_ID: com.rareram.NudgeLine, APP_STORE=1)..."
+    echo ">> [Mac App Store 모드] 샌드박스 배포 빌드 (NudgeLine, BUNDLE_ID: com.rareram.NudgeLine.mas, APP_STORE=1)..."
     SWIFT_FLAGS=(-Xswiftc -DAPP_STORE)
     APP_NAME="NudgeLine"
-    BUNDLE_ID="com.rareram.NudgeLine"
+    BUNDLE_ID="com.rareram.NudgeLine.mas"
 elif [[ "${IS_DEV}" == true ]]; then
     echo ">> [개발 모드] 로컬 개발 빌드 (NudgeLine (Dev), BUNDLE_ID: com.rareram.NudgeLine.dev)..."
     SWIFT_FLAGS=(-Xswiftc -DLOCAL_DEV)
@@ -197,6 +201,79 @@ for lproj in "${ROOT_DIR}/Resources/"*.lproj; do
     fi
 done
 
+# AppIntents 메타데이터(Metadata.appintents) 생성 — macOS 단축어 및 집중 모드 필터 노출 필수
+APPINTENTS_PROCESSOR=""
+APPINTENTS_TOOLCHAIN=""
+for candidate_xcode in "/Applications/Xcode.app" "/Applications/Xcode-beta.app"; do
+    candidate_tc="${candidate_xcode}/Contents/Developer/Toolchains/XcodeDefault.xctoolchain"
+    if [[ -x "${candidate_tc}/usr/bin/appintentsmetadataprocessor" ]]; then
+        APPINTENTS_PROCESSOR="${candidate_tc}/usr/bin/appintentsmetadataprocessor"
+        APPINTENTS_TOOLCHAIN="${candidate_tc}"
+        APPINTENTS_SDK="${candidate_xcode}/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+        break
+    fi
+done
+if [[ -z "${APPINTENTS_PROCESSOR}" ]]; then
+    FOUND_PROC="$(xcrun --find appintentsmetadataprocessor 2>/dev/null || true)"
+    if [[ -n "${FOUND_PROC}" && -x "${FOUND_PROC}" ]]; then
+        APPINTENTS_PROCESSOR="${FOUND_PROC}"
+        APPINTENTS_TOOLCHAIN="$(cd "$(dirname "${FOUND_PROC}")/../.." && pwd)"
+        APPINTENTS_SDK="${SDKROOT:-$(xcrun --show-sdk-path 2>/dev/null || true)}"
+    fi
+fi
+
+if [[ -n "${APPINTENTS_PROCESSOR}" && -d "${APPINTENTS_SDK:-}" ]]; then
+    echo ">> AppIntents 메타데이터(Metadata.appintents) 추출 중..."
+    AI_TMP_DIR="$(mktemp -d)"
+    cat << 'JSON' > "${AI_TMP_DIR}/protocols.json"
+["AppIntent","AppEntity","AppEnum","AppShortcutsProvider","EntityQuery","SetFocusFilterIntent","DynamicOptionsProvider","IntentValueQuery","TransientEntity"]
+JSON
+
+    AI_PRIMARY="${ROOT_DIR}/Sources/NudgeLine/Services/NudgeLineShortcuts.swift"
+    AI_OTHER_SOURCES=()
+    while IFS= read -r src_file; do
+        AI_OTHER_SOURCES+=("${src_file}")
+    done < <(find "${ROOT_DIR}/Sources/NudgeLine" -name "*.swift" \
+        ! -name "NudgeLineShortcuts.swift" \
+        ! -name "*PetAsset.swift" \
+        ! -name "*EffectAsset.swift" \
+        ! -name "Localization+*.swift" | sort)
+
+    "${APPINTENTS_TOOLCHAIN}/usr/bin/swiftc" \
+        -frontend -typecheck \
+        -primary-file "${AI_PRIMARY}" \
+        "${AI_OTHER_SOURCES[@]}" \
+        -module-name NudgeLine \
+        -target arm64-apple-macosx15.0 \
+        -sdk "${APPINTENTS_SDK}" \
+        -emit-const-values-path "${AI_TMP_DIR}/NudgeLineShortcuts.swiftconstvalues" \
+        -const-gather-protocols-file "${AI_TMP_DIR}/protocols.json" >/dev/null 2>&1 || true
+
+    if [[ -s "${AI_TMP_DIR}/NudgeLineShortcuts.swiftconstvalues" ]]; then
+        echo "${AI_PRIMARY}" > "${AI_TMP_DIR}/sources.txt"
+        echo "${AI_TMP_DIR}/NudgeLineShortcuts.swiftconstvalues" > "${AI_TMP_DIR}/constvals.txt"
+        "${APPINTENTS_PROCESSOR}" \
+            --output "${RESOURCES_DIR}" \
+            --toolchain-dir "${APPINTENTS_TOOLCHAIN}" \
+            --module-name NudgeLine \
+            --sdk-root "${APPINTENTS_SDK}" \
+            --xcode-version 16A242d \
+            --platform-family macOS \
+            --deployment-target 15.0 \
+            --target-triple arm64-apple-macosx15.0 \
+            --source-file-list "${AI_TMP_DIR}/sources.txt" \
+            --swift-const-vals-list "${AI_TMP_DIR}/constvals.txt" \
+            --force >/dev/null 2>&1 && \
+            echo "   • Metadata.appintents 번들링 완료" || \
+            echo "   • 경고: appintentsmetadataprocessor 실행 실패 (단축어 메타데이터 생략)"
+    else
+        echo "   • 경고: .swiftconstvalues 생성 실패 (단축어 메타데이터 생략)"
+    fi
+    rm -rf "${AI_TMP_DIR}"
+else
+    echo "   • 안내: Xcode appintentsmetadataprocessor 미발견 (단축어 메타데이터 생략)"
+fi
+
 if [[ "${IS_MAS}" == true ]]; then
     # MAS 샌드박스에서는 NSAppleScript를 사용하지 않으므로 미사용 AppleEvents 권한 설명 제거
     /usr/libexec/PlistBuddy -c "Delete :NSAppleEventsUsageDescription" "${APP_DIR}/Contents/Info.plist" 2>/dev/null || true
@@ -207,8 +284,19 @@ if [[ "${IS_MAS}" == true ]]; then
     done
 
     ENTITLEMENTS_FILE="${ROOT_DIR}/Resources/NudgeLine.entitlements"
-    echo ">> 4. Mac App Store 샌드박스 Ad-hoc 서명 적용 (${ENTITLEMENTS_FILE})..."
-    codesign --force --deep --entitlements "${ENTITLEMENTS_FILE}" -s - -r="designated => identifier \"${BUNDLE_ID}\"" "${APP_DIR}"
+    if [[ -n "${CODESIGN_IDENTITY:-}" ]]; then
+        echo ">> 4. Mac App Store 정식 코드 서명 적용 (${CODESIGN_IDENTITY})..."
+        codesign --force --options runtime --timestamp --entitlements "${ENTITLEMENTS_FILE}" -s "${CODESIGN_IDENTITY}" "${MACOS_DIR}/NudgeLine"
+        codesign --force --options runtime --timestamp --entitlements "${ENTITLEMENTS_FILE}" -s "${CODESIGN_IDENTITY}" "${APP_DIR}"
+    else
+        echo ">> 4. Mac App Store 샌드박스 Ad-hoc 서명 적용 (${ENTITLEMENTS_FILE})..."
+        codesign --force --deep --entitlements "${ENTITLEMENTS_FILE}" -s - -r="designated => identifier \"${BUNDLE_ID}\"" "${APP_DIR}"
+    fi
+elif [[ -n "${CODESIGN_IDENTITY:-}" ]]; then
+    DIRECT_ENTITLEMENTS="${ROOT_DIR}/Resources/NudgeLine-Direct.entitlements"
+    echo ">> 4. Developer ID Hardened Runtime 코드 서명 적용 (${CODESIGN_IDENTITY})..."
+    codesign --force --options runtime --timestamp --entitlements "${DIRECT_ENTITLEMENTS}" -s "${CODESIGN_IDENTITY}" "${MACOS_DIR}/NudgeLine"
+    codesign --force --options runtime --timestamp --entitlements "${DIRECT_ENTITLEMENTS}" -s "${CODESIGN_IDENTITY}" "${APP_DIR}"
 else
     echo ">> 4. Ad-hoc 코드 서명 적용 (안정적 식별자 지정)..."
     codesign --force --deep -s - -r="designated => identifier \"${BUNDLE_ID}\"" "${APP_DIR}"
@@ -219,15 +307,19 @@ if [[ "${IS_DEV}" == true ]]; then
     echo ">> 5. LaunchServices 등록: ${APP_NAME} 런치패드/Spotlight 등록 완료"
 fi
 
-echo ">> 6. 기존 실행 중인 NudgeLine 프로세스 종료 및 재실행..."
-killall "NudgeLine" 2>/dev/null || true
-killall "NudgeLine (Dev)" 2>/dev/null || true
-pkill -x "NudgeLine" 2>/dev/null || true
-pkill -x "NudgeLine (Dev)" 2>/dev/null || true
-sleep 0.5
+if [[ "${NO_LAUNCH}" == false ]]; then
+    echo ">> 6. 기존 실행 중인 NudgeLine 프로세스 종료 및 재실행..."
+    killall "NudgeLine" 2>/dev/null || true
+    killall "NudgeLine (Dev)" 2>/dev/null || true
+    pkill -x "NudgeLine" 2>/dev/null || true
+    pkill -x "NudgeLine (Dev)" 2>/dev/null || true
+    sleep 0.5
 
-echo ">> 7. 새로 빌드된 앱 실행: ${APP_DIR}..."
-open "${APP_DIR}"
+    echo ">> 7. 새로 빌드된 앱 실행: ${APP_DIR}..."
+    open "${APP_DIR}"
+else
+    echo ">> 6. --no-launch 지정으로 자동 실행 생략"
+fi
 
 echo "=== 빌드 및 실행 완료 (${APP_NAME} v${CURRENT_VERSION} Build ${TARGET_BUILD}) ==="
 echo "실행된 앱 경로: ${APP_DIR}"

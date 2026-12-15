@@ -1,0 +1,38 @@
+/* NudgeLine AppIntents & Focus Filters Localization (Dutch) */
+"Refresh NudgeLine Schedule" = "NudgeLine-planning vernieuwen";
+"Refreshes today's calendar events and reminders on the NudgeLine timeline bar." = "Vernieuwt de afspraken en herinneringen van vandaag op de NudgeLine-tijdlijn.";
+"Toggle NudgeLine Pet Visibility" = "NudgeLine-mascotte tonen/verbergen";
+"Toggles the visibility of the pet companion on the timeline bar." = "Schakelt de zichtbaarheid van de mascotte op de tijdlijn om.";
+"Toggle NudgeLine Pet Snooze" = "NudgeLine-mascotte pauzeren";
+"Temporarily snoozes or wakes the mascot pet on the timeline bar." = "Pauzeert of wekt de mascotte tijdelijk op de tijdlijn.";
+"Open NudgeLine Mini Calendar" = "NudgeLine-minikalender openen";
+"Opens or closes the NudgeLine mini calendar popover from the menu bar." = "Opent of sluit de NudgeLine-minikalender vanuit de menubalk.";
+"Set NudgeLine Pet" = "NudgeLine-mascotte wijzigen";
+"Switches the active mascot pet on the NudgeLine timeline bar to a built-in or custom pet." = "Wisselt de actieve mascotte op de NudgeLine-tijdlijn.";
+"Set NudgeLine Focus Filter" = "NudgeLine Focus-filter instellen";
+"Automatically hide the timeline bar or mascot pet while this Focus is active." = "Verbergt automatisch de tijdlijn of mascotte tijdens deze Focus.";
+
+"Pet" = "Mascotte";
+"Custom Pet Name" = "Naam eigen mascotte";
+"Set NudgeLine pet to ${pet}" = "Stel NudgeLine-mascotte in op ${pet}";
+"Set NudgeLine pet to ${pet} named ${customPetName}" = "Stel NudgeLine-mascotte in op ${pet} (${customPetName})";
+"Hide Timeline Bar" = "Tijdlijnbalk verbergen";
+"Hide Mascot Pet" = "Mascotte verbergen";
+"Timeline bar and pet hidden during Focus" = "Tijdlijn en mascotte verborgen tijdens Focus";
+"Timeline bar visible, pet hidden during Focus" = "Tijdlijn zichtbaar, mascotte verborgen tijdens Focus";
+"Show Timeline Bar & Pet" = "Tijdlijn en mascotte tonen";
+"Default NudgeLine visibility" = "Standaard zichtbaarheid van NudgeLine";
+
+"NudgeLine Pet" = "NudgeLine-mascotte";
+"Calico Cat" = "Lapjeskat";
+"Jindo Dog" = "Jindo-hond";
+"White Tiger" = "Witte tijger";
+"Moon Bear" = "Maanbeer";
+"Sapsali" = "Sapsali";
+"Custom Pet" = "Eigen mascotte";
+
+"Refresh Schedule" = "Planning vernieuwen";
+"Toggle Pet" = "Mascotte omschakelen";
+"Snooze Pet" = "Mascotte pauzeren";
+"Mini Calendar" = "Minikalender";
+"Set Pet" = "Mascotte kiezen";

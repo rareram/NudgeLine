@@ -69,14 +69,10 @@ brew upgrade rareram/tap/nudgeline
 
 ### 3. 유의점: 시스템 권한 및 보안 설정 안내
 
-NudgeLine은 현재 Mac App Store 등록 전 단계의 오픈소스 유틸리티이므로, 최초 실행 시 macOS 표준 보안 권한 설정이 필요합니다:
+NudgeLine은 Apple Developer ID 정식 코드 서명 및 Apple 공증(Notarization)을 거쳐 배포되므로, 별도 보안 우회 없이 바로 실행할 수 있으며 최초 실행 시 macOS 표준 권한만 요청합니다:
 
-1. **Gatekeeper 보안 확인 (최초 1회 실행 시)**:
-   - 개발자 인증서 미포함 오픈소스 앱이므로 최초 실행 시 확인 메시지가 표시될 수 있습니다.
-   - 응용 프로그램 폴더의 `NudgeLine.app`을 **우클릭(Control+클릭) > [열기]**를 선택하거나, 터미널에서 다음 명령어를 실행합니다:
-     ```bash
-     xattr -cr /Applications/NudgeLine.app
-     ```
+1. **Apple 정식 서명 및 공증 완료**:
+   - 공식 배포 `.dmg`는 Apple Developer ID 서명과 공증이 적용되어 있어 `xattr` 명령이나 보안 경고 우회 없이 `/Applications`에서 바로 실행됩니다.
 2. **캘린더 및 미리알림 접근 권한 (TCC)**:
    - 앱 실행 시 일정과 미리알림을 표시하기 위한 접근 권한 확인 창이 나타납니다.
    - 시스템 설정 > 개인정보 보호 및 보안 > **캘린더** 및 **미리알림**에서 언제든 권한 상태를 확인하고 변경할 수 있습니다.
@@ -115,7 +111,7 @@ NudgeLine은 현재 Mac App Store 등록 전 단계의 오픈소스 유틸리티
   - `vortex`: 소용돌이처럼 빙글 돌며 사라집니다.
   - `squish`: 젤리처럼 납작하게 찌그러지며 숨습니다.
   - `smoke`: 연기처럼 부드럽게 흩어집니다.
-- **커스텀 펫 공유 (`.nudgepet`)**: 5단계 로컬 보안 검증을 거치는 단일 `.nudgepet` 번들(최대 30프레임)을 끌어다 넣거나 내보내 공유할 수 있습니다. 소품별 위치 드래그·미세조정, 먹이 이모지, 의성어, 숨김 오프셋 실시간 미리보기를 지원합니다([`.nudgepet` 제작 가이드](docs/pet-maker/README.md)).
+- **커스텀 펫 공유 (`.nudgepet`)**: 5단계 로컬 보안 검증을 거치는 단일 `.nudgepet` 번들(최대 30프레임)을 끌어다 넣거나 내보내 공유할 수 있습니다. 소품별 위치 드래그·미세조정, 먹이 이모지, 의성어, 숨김 오프셋 실시간 미리보기를 지원합니다([`.nudgepet` 제작 가이드](https://github.com/rareram/NudgePet-Maker/blob/main/README_KR.md)).
 - **펫 잠시 숨김 (스누즈)**: 시간 인디케이터나 시계 툴팁을 클릭하면 펫이 잠시 숨고, 은은한 숨쉬기 효과와 남은 시간 게이지가 표시됩니다.
 
 ### 4. 타임라인 위 Apple 미리알림 (Reminders)

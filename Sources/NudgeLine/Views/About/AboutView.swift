@@ -7,11 +7,19 @@ public struct AboutView: View {
     @ObservedObject private var settings = AppSettings.shared
 
     private var appVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.5"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.6"
     }
 
     private var buildNumber: String {
         Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "—"
+    }
+
+    private var versionDisplayText: String {
+        #if APP_STORE
+        return "Version \(appVersion) (\(buildNumber)) · App Store"
+        #else
+        return "Version \(appVersion) (\(buildNumber))"
+        #endif
     }
 
     public init() {}
@@ -29,7 +37,7 @@ public struct AboutView: View {
                 Text("NudgeLine")
                     .font(.system(size: 19, weight: .bold))
 
-                Text("Version \(appVersion) (\(buildNumber))")
+                Text(versionDisplayText)
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
 

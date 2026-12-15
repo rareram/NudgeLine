@@ -1,0 +1,38 @@
+/* NudgeLine AppIntents & Focus Filters Localization (Russian) */
+"Refresh NudgeLine Schedule" = "Обновить расписание NudgeLine";
+"Refreshes today's calendar events and reminders on the NudgeLine timeline bar." = "Обновляет сегодняшние события и напоминания на шкале NudgeLine.";
+"Toggle NudgeLine Pet Visibility" = "Показать/скрыть питомца NudgeLine";
+"Toggles the visibility of the pet companion on the timeline bar." = "Переключает видимость питомца на шкале времени.";
+"Toggle NudgeLine Pet Snooze" = "Пауза питомца NudgeLine";
+"Temporarily snoozes or wakes the mascot pet on the timeline bar." = "Временно скрывает или пробуждает питомца на шкале времени.";
+"Open NudgeLine Mini Calendar" = "Открыть мини-календарь NudgeLine";
+"Opens or closes the NudgeLine mini calendar popover from the menu bar." = "Открывает или закрывает мини-календарь NudgeLine из строки меню.";
+"Set NudgeLine Pet" = "Выбрать питомца NudgeLine";
+"Switches the active mascot pet on the NudgeLine timeline bar to a built-in or custom pet." = "Переключает активного питомца на шкале NudgeLine.";
+"Set NudgeLine Focus Filter" = "Фильтр Фокусирования NudgeLine";
+"Automatically hide the timeline bar or mascot pet while this Focus is active." = "Автоматически скрывает шкалу или питомца во время этого режима Фокусирования.";
+
+"Pet" = "Питомец";
+"Custom Pet Name" = "Имя своего питомца";
+"Set NudgeLine pet to ${pet}" = "Выбрать питомца NudgeLine: ${pet}";
+"Set NudgeLine pet to ${pet} named ${customPetName}" = "Выбрать питомца NudgeLine: ${pet} (${customPetName})";
+"Hide Timeline Bar" = "Скрыть шкалу времени";
+"Hide Mascot Pet" = "Скрыть питомца";
+"Timeline bar and pet hidden during Focus" = "Шкала и питомец скрыты в режиме Фокусирования";
+"Timeline bar visible, pet hidden during Focus" = "Шкала видна, питомец скрыт в режиме Фокусирования";
+"Show Timeline Bar & Pet" = "Показать шкалу и питомца";
+"Default NudgeLine visibility" = "Стандартные настройки видимости NudgeLine";
+
+"NudgeLine Pet" = "Питомец NudgeLine";
+"Calico Cat" = "Трёхцветная кошка";
+"Jindo Dog" = "Белый Чиндо";
+"White Tiger" = "Белый тигр";
+"Moon Bear" = "Лунный медведь";
+"Sapsali" = "Сапсари";
+"Custom Pet" = "Свой питомец";
+
+"Refresh Schedule" = "Обновить расписание";
+"Toggle Pet" = "Переключить питомца";
+"Snooze Pet" = "Пауза питомца";
+"Mini Calendar" = "Мини-календарь";
+"Set Pet" = "Выбрать питомца";

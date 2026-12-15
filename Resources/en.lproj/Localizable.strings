@@ -1,0 +1,38 @@
+/* NudgeLine AppIntents & Focus Filters Localization (English) */
+"Refresh NudgeLine Schedule" = "Refresh NudgeLine Schedule";
+"Refreshes today's calendar events and reminders on the NudgeLine timeline bar." = "Refreshes today's calendar events and reminders on the NudgeLine timeline bar.";
+"Toggle NudgeLine Pet Visibility" = "Toggle NudgeLine Pet Visibility";
+"Toggles the visibility of the pet companion on the timeline bar." = "Toggles the visibility of the pet companion on the timeline bar.";
+"Toggle NudgeLine Pet Snooze" = "Toggle NudgeLine Pet Snooze";
+"Temporarily snoozes or wakes the mascot pet on the timeline bar." = "Temporarily snoozes or wakes the mascot pet on the timeline bar.";
+"Open NudgeLine Mini Calendar" = "Open NudgeLine Mini Calendar";
+"Opens or closes the NudgeLine mini calendar popover from the menu bar." = "Opens or closes the NudgeLine mini calendar popover from the menu bar.";
+"Set NudgeLine Pet" = "Set NudgeLine Pet";
+"Switches the active mascot pet on the NudgeLine timeline bar to a built-in or custom pet." = "Switches the active mascot pet on the NudgeLine timeline bar to a built-in or custom pet.";
+"Set NudgeLine Focus Filter" = "Set NudgeLine Focus Filter";
+"Automatically hide the timeline bar or mascot pet while this Focus is active." = "Automatically hide the timeline bar or mascot pet while this Focus is active.";
+
+"Pet" = "Pet";
+"Custom Pet Name" = "Custom Pet Name";
+"Set NudgeLine pet to ${pet}" = "Set NudgeLine pet to ${pet}";
+"Set NudgeLine pet to ${pet} named ${customPetName}" = "Set NudgeLine pet to ${pet} named ${customPetName}";
+"Hide Timeline Bar" = "Hide Timeline Bar";
+"Hide Mascot Pet" = "Hide Mascot Pet";
+"Timeline bar and pet hidden during Focus" = "Timeline bar and pet hidden during Focus";
+"Timeline bar visible, pet hidden during Focus" = "Timeline bar visible, pet hidden during Focus";
+"Show Timeline Bar & Pet" = "Show Timeline Bar & Pet";
+"Default NudgeLine visibility" = "Default NudgeLine visibility";
+
+"NudgeLine Pet" = "NudgeLine Pet";
+"Calico Cat" = "Calico Cat";
+"Jindo Dog" = "Jindo Dog";
+"White Tiger" = "White Tiger";
+"Moon Bear" = "Moon Bear";
+"Sapsali" = "Sapsali";
+"Custom Pet" = "Custom Pet";
+
+"Refresh Schedule" = "Refresh Schedule";
+"Toggle Pet" = "Toggle Pet";
+"Snooze Pet" = "Snooze Pet";
+"Mini Calendar" = "Mini Calendar";
+"Set Pet" = "Set Pet";

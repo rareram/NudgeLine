@@ -10,6 +10,7 @@ public struct HangingPetIndicatorView: View {
     public let accentColor: Color
     public let accessoryOption: PetAccessoryOption
     public let manualHat: PetSeasonalAccessory?
+    public let manualEyes: PetSeasonalAccessory?
     public let manualPaw: PetSeasonalAccessory?
     public let flagRegionCode: String?
 
@@ -21,6 +22,7 @@ public struct HangingPetIndicatorView: View {
         accentColor: Color = .orange,
         accessoryOption: PetAccessoryOption = .auto,
         manualHat: PetSeasonalAccessory? = nil,
+        manualEyes: PetSeasonalAccessory? = nil,
         manualPaw: PetSeasonalAccessory? = nil,
         flagRegionCode: String? = nil
     ) {
@@ -31,6 +33,7 @@ public struct HangingPetIndicatorView: View {
         self.accentColor = accentColor
         self.accessoryOption = accessoryOption
         self.manualHat = manualHat
+        self.manualEyes = manualEyes
         self.manualPaw = manualPaw
         self.flagRegionCode = flagRegionCode
     }
@@ -48,6 +51,7 @@ public struct HangingPetIndicatorView: View {
                     at: context.date,
                     regionCode: activeRegion,
                     manualHat: manualHat,
+                    manualEyes: manualEyes,
                     manualPaw: manualPaw
                 )
                 if let img = frames[safe: frameIndex] {
@@ -57,14 +61,17 @@ public struct HangingPetIndicatorView: View {
                         .scaledToFit()
                         .frame(width: frameSize.width, height: frameSize.height)
                         .overlay(alignment: .topLeading) {
-                            ForEach(accessories) { accessory in
-                                accessoryOverlay(
-                                    for: accessory,
-                                    frameIndex: frameIndex,
-                                    frameSize: frameSize,
-                                    regionCode: activeRegion
-                                )
+                            ZStack(alignment: .topLeading) {
+                                ForEach(accessories) { accessory in
+                                    accessoryOverlay(
+                                        for: accessory,
+                                        frameIndex: frameIndex,
+                                        frameSize: frameSize,
+                                        regionCode: activeRegion
+                                    )
+                                }
                             }
+                            .transaction { $0.animation = nil }
                         }
                         .scaleEffect(x: isRightEdge ? -1.0 : 1.0, y: 1.0)
                 }
@@ -80,7 +87,7 @@ public struct HangingPetIndicatorView: View {
         regionCode: String?
     ) -> some View {
         switch accessory {
-        case .santaHat:
+        case .santaHat, .gat, .sunglasses, .swirlGlasses:
             if let accessoryImage = accessory.image {
                 let layout = accessory.layout(for: petType, frameIndex: frameIndex, petFrameSize: frameSize)
                 Image(nsImage: accessoryImage)
@@ -102,7 +109,7 @@ public struct HangingPetIndicatorView: View {
                 .offset(x: layout.origin.x, y: layout.origin.y)
         case .nationalFlag:
             let flagLayout = PetSeasonalAccessory.flagLayout(
-                pawSocketOffset4x: petType.pawSocketOffset4x,
+                for: petType,
                 frameIndex: frameIndex,
                 petFrameSize: frameSize
             )
@@ -110,7 +117,8 @@ public struct HangingPetIndicatorView: View {
                 flagEmoji: NationalHolidayCatalog.flagEmoji(for: regionCode),
                 size: flagLayout.size,
                 waveAngle: flagLayout.waveAngle,
-                isMirrored: isRightEdge
+                isMirrored: isRightEdge,
+                renderStyle: NationalHolidayCatalog.pawRenderStyle(for: regionCode)
             )
             .offset(x: flagLayout.origin.x, y: flagLayout.origin.y)
         }
@@ -127,63 +135,104 @@ public struct HangingPetIndicatorView: View {
     }
 }
 
-// MARK: - 1. 벡터 깃대 + Apple Color Emoji 국기 소품 뷰 (깃대 맨 아래 끝 피벗 + 오른쪽 바 정방향 보정)
+// MARK: - 1. 벡터 깃대 + Apple Color Emoji 국기 / 특수 앞발 소품 뷰 (하단 끝 피벗 + 오른쪽 바 정방향 보정)
 struct NationalFlagAccessoryView: View {
     let flagEmoji: String
     let size: CGSize
     let waveAngle: Angle
     let isMirrored: Bool
+    var renderStyle: PawEmojiRenderStyle = .flagWithPole
 
     var body: some View {
-        let poleWidth = max(1.4, size.width * 0.085)
-        let poleHeight = size.height * 0.94
-        let finialSize = max(2.4, size.width * 0.16)
-        let flagFontSize = max(10.0, size.width * 0.74)
+        let poleCenterX = size.width * 0.14
+        let poleWidth = max(1.5, size.width * 0.075)
+        let finialSize = max(2.4, size.width * 0.14)
+        let poleHeight = max(8.0, size.height - finialSize)
+        let flagFontSize: CGFloat = {
+            switch renderStyle {
+            case .flagWithPole: return max(14.0, size.width * 0.88)
+            case .bouquet:      return max(14.0, size.width * 0.92)
+            case .stemVertical: return max(14.0, size.width * 0.82)
+            case .centered:     return max(14.0, size.width * 0.74)
+            }
+        }()
 
         ZStack(alignment: .topLeading) {
-            // 1. 깃대 + 끝단 금색 구슬 (하단 y=1.0이 왼앞발 손바닥에 정확히 맞닿음)
-            VStack(spacing: 0) {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(red: 1.0, green: 0.88, blue: 0.42), Color(red: 0.78, green: 0.56, blue: 0.14)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: finialSize, height: finialSize)
+            switch renderStyle {
+            case .bouquet:
+                // 꽃다발(💐): 원본이 좌상단 꽃·우하단 줄기 -> 좌우 반전해 줄기를 좌하단 피벗에 정렬
+                Text(flagEmoji)
+                    .font(.system(size: flagFontSize))
+                    .scaleEffect(x: isMirrored ? 1.0 : -1.0, y: 1.0)
+                    .shadow(color: Color.black.opacity(0.22), radius: 0.8, x: 0.2, y: 0.4)
+                    .frame(width: size.width, height: size.height, alignment: .bottomLeading)
+                    .offset(x: poleCenterX - flagFontSize * 0.14, y: 2.0)
 
-                Capsule()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(white: 0.90), Color(white: 0.52)],
-                            startPoint: .leading,
-                            endPoint: .trailing
+            case .stemVertical:
+                // 수직 줄기 꽃(🌹): 원본이 아래 줄기·위 꽃봉오리 -> 하단 끝을 좌하단 피벗에 정렬
+                Text(flagEmoji)
+                    .font(.system(size: flagFontSize))
+                    .scaleEffect(x: isMirrored ? -1.0 : 1.0, y: 1.0)
+                    .shadow(color: Color.black.opacity(0.22), radius: 0.8, x: 0.2, y: 0.4)
+                    .frame(width: size.width, height: size.height, alignment: .bottomLeading)
+                    .offset(x: poleCenterX - flagFontSize * 0.44, y: 1.5)
+
+            case .centered:
+                // 중앙 대칭형 소품(🌸🌼❤️): 왼앞발 끝이 살짝 보이도록 손바닥 바깥쪽에 밀착
+                Text(flagEmoji)
+                    .font(.system(size: flagFontSize))
+                    .scaleEffect(x: isMirrored ? -1.0 : 1.0, y: 1.0)
+                    .shadow(color: Color.black.opacity(0.22), radius: 0.8, x: 0.2, y: 0.4)
+                    .frame(width: size.width, height: size.height, alignment: .bottomLeading)
+                    .offset(x: poleCenterX - flagFontSize * 0.04, y: flagFontSize * 0.42)
+
+            case .flagWithPole:
+                // 1. Apple Color Emoji 국기를 뒤쪽 레이어에 두고 이모지 좌측 투명 여백만큼 깃대 안쪽으로 밀착
+                Text(flagEmoji)
+                    .font(.system(size: flagFontSize))
+                    .scaleEffect(x: isMirrored ? -1.0 : 1.0, y: 1.0)
+                    .shadow(color: Color.black.opacity(0.22), radius: 0.8, x: 0.2, y: 0.4)
+                    .offset(x: poleCenterX - flagFontSize * 0.14, y: finialSize * 0.05)
+
+                // 2. 깃대 + 끝단 금색 구슬을 앞쪽 레이어에 그려 국기 천 왼쪽 끝과 0px 밀착
+                VStack(spacing: 0) {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(red: 1.0, green: 0.88, blue: 0.42), Color(red: 0.78, green: 0.56, blue: 0.14)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
                         )
-                    )
-                    .frame(width: poleWidth, height: poleHeight)
+                        .frame(width: finialSize, height: finialSize)
+
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(white: 0.92), Color(white: 0.52)],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .frame(width: poleWidth, height: poleHeight)
+                }
+                .offset(x: poleCenterX - finialSize / 2.0, y: 0)
             }
-            .offset(x: size.width * 0.10, y: 0)
-
-            // 2. Apple Color Emoji 국기 (깃대 상단에 밀착, 오른쪽 바 반전 상쇄)
-            Text(flagEmoji)
-                .font(.system(size: flagFontSize))
-                .scaleEffect(x: isMirrored ? -1.0 : 1.0, y: 1.0)
-                .overlay(
-                    LinearGradient(
-                        colors: [Color.white.opacity(0.18), Color.clear, Color.black.opacity(0.14)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    .blendMode(.overlay)
-                    .allowsHitTesting(false)
-                )
-                .shadow(color: Color.black.opacity(0.28), radius: 1.0, x: 0.3, y: 0.6)
-                .offset(x: size.width * 0.17, y: finialSize * 0.35)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
-        // 국기봉 맨 아래 끝(x=0.14, y=1.0)을 축으로 전체가 함께 회전
-        .rotationEffect(waveAngle, anchor: UnitPoint(x: 0.14, y: 1.0))
+        .rotationEffect(effectiveRotationAngle, anchor: UnitPoint(x: 0.14, y: 1.0))
+    }
+
+    private var effectiveRotationAngle: Angle {
+        switch renderStyle {
+        case .flagWithPole, .stemVertical:
+            return waveAngle
+        case .bouquet:
+            return Angle.degrees(waveAngle.degrees - 45.0)
+        case .centered:
+            // 중앙형 소품은 100도 수평 회전 없이 몸통 흔들림 각도만 반영
+            return Angle.degrees(waveAngle.degrees - 100.0)
+        }
     }
 }
 

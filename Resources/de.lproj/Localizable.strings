@@ -1,0 +1,38 @@
+/* NudgeLine AppIntents & Focus Filters Localization (German) */
+"Refresh NudgeLine Schedule" = "NudgeLine-Zeitplan aktualisieren";
+"Refreshes today's calendar events and reminders on the NudgeLine timeline bar." = "Aktualisiert heutige Termine und Erinnerungen auf der NudgeLine-Zeitleiste.";
+"Toggle NudgeLine Pet Visibility" = "NudgeLine-Begleiter ein-/ausblenden";
+"Toggles the visibility of the pet companion on the timeline bar." = "Schaltet die Sichtbarkeit des Begleiters auf der Zeitleiste um.";
+"Toggle NudgeLine Pet Snooze" = "NudgeLine-Begleiter schlummern";
+"Temporarily snoozes or wakes the mascot pet on the timeline bar." = "Pausiert oder weckt den Begleiter auf der Zeitleiste vorübergehend.";
+"Open NudgeLine Mini Calendar" = "NudgeLine-Mini-Kalender öffnen";
+"Opens or closes the NudgeLine mini calendar popover from the menu bar." = "Öffnet oder schließt den NudgeLine-Mini-Kalender in der Menüleiste.";
+"Set NudgeLine Pet" = "NudgeLine-Begleiter wechseln";
+"Switches the active mascot pet on the NudgeLine timeline bar to a built-in or custom pet." = "Wechselt den aktiven Begleiter auf der NudgeLine-Zeitleiste.";
+"Set NudgeLine Focus Filter" = "NudgeLine-Fokusfilter festlegen";
+"Automatically hide the timeline bar or mascot pet while this Focus is active." = "Blendet Zeitleiste oder Begleiter während dieses Fokus automatisch aus.";
+
+"Pet" = "Begleiter";
+"Custom Pet Name" = "Eigener Begleitername";
+"Set NudgeLine pet to ${pet}" = "NudgeLine-Begleiter auf ${pet} setzen";
+"Set NudgeLine pet to ${pet} named ${customPetName}" = "NudgeLine-Begleiter auf ${pet} (${customPetName}) setzen";
+"Hide Timeline Bar" = "Zeitleiste ausblenden";
+"Hide Mascot Pet" = "Begleiter ausblenden";
+"Timeline bar and pet hidden during Focus" = "Zeitleiste und Begleiter im Fokus ausgeblendet";
+"Timeline bar visible, pet hidden during Focus" = "Zeitleiste sichtbar, Begleiter im Fokus ausgeblendet";
+"Show Timeline Bar & Pet" = "Zeitleiste & Begleiter anzeigen";
+"Default NudgeLine visibility" = "Standard-Sichtbarkeit von NudgeLine";
+
+"NudgeLine Pet" = "NudgeLine-Begleiter";
+"Calico Cat" = "Glückskatze";
+"Jindo Dog" = "Jindo-Hund";
+"White Tiger" = "Weißer Tiger";
+"Moon Bear" = "Mondbär";
+"Sapsali" = "Sapsali";
+"Custom Pet" = "Eigener Begleiter";
+
+"Refresh Schedule" = "Zeitplan aktualisieren";
+"Toggle Pet" = "Begleiter umschalten";
+"Snooze Pet" = "Begleiter pausieren";
+"Mini Calendar" = "Mini-Kalender";
+"Set Pet" = "Begleiter wählen";

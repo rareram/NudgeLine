@@ -67,14 +67,10 @@ brew upgrade rareram/tap/nudgeline
 
 ### 3. Permisos y aviso de seguridad
 
-Dado que NudgeLine es un proyecto de código abierto y aún no se distribuye a través de la Mac App Store, macOS solicita permisos estándar del sistema en el primer inicio:
+NudgeLine está firmado con un certificado Apple Developer ID y notarizado por Apple. En el primer inicio, macOS solo solicita los permisos estándar del sistema:
 
-1. **Confirmación de seguridad de Gatekeeper (solo primer inicio)**:
-   - macOS puede mostrar una advertencia de desarrollador no identificado.
-   - Haga clic derecho (o Control + Clic) en `NudgeLine.app` dentro de `/Applications` > seleccione **Abrir**, o ejecute:
-     ```bash
-     xattr -cr /Applications/NudgeLine.app
-     ```
+1. **Distribución firmada y notarizada**:
+   - Las versiones oficiales `.dmg` están firmadas con Apple Developer ID y notarizadas por Apple, por lo que puede abrir `NudgeLine.app` directamente desde `/Applications` sin omitir Gatekeeper.
 2. **Acceso a Calendarios y Recordatorios (TCC)**:
    - Cuando se le solicite, conceda acceso a **Calendarios** y **Recordatorios** para que NudgeLine pueda mostrar su horario.
    - Puede revisar o revocar estos permisos en cualquier momento en **Ajustes del Sistema > Privacidad y seguridad > Calendarios / Recordatorios**.
@@ -113,7 +109,7 @@ Dado que NudgeLine es un proyecto de código abierto y aún no se distribuye a t
   - `vortex`: Desaparece dando vueltas como un remolino.
   - `squish`: Se aplasta suavemente contra el borde.
   - `smoke`: Se esfuma como una nubecita de humo.
-- **Mascotas personalizadas compartibles (`.nudgepet`)**: Importa y exporta paquetes `.nudgepet` de un solo archivo (hasta 30 fotogramas, con validación de seguridad local en 5 pasos), ajuste fino de accesorios por arrastre/botones, emoji de premio, sonido y vista previa de ocultación ([guía `.nudgepet`](docs/pet-maker/README.md)).
+- **Mascotas personalizadas compartibles (`.nudgepet`)**: Importa y exporta paquetes `.nudgepet` de un solo archivo (hasta 30 fotogramas, con validación de seguridad local en 5 pasos), ajuste fino de accesorios por arrastre/botones, emoji de premio, sonido y vista previa de ocultación ([guía `.nudgepet`](https://github.com/rareram/NudgePet-Maker)).
 - **Pausa (Snooze)**: Haz clic en el indicador de hora o en la ayuda para dejar descansar a la mascota, con un brillo suave y cuenta atrás.
 
 ### 4. Recordatorios de Apple en la línea de tiempo

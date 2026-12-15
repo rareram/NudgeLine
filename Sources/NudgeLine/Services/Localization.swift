@@ -260,13 +260,22 @@ public struct L10n {
         case petAccessoryAuto
         case petAccessoryNone
         case petAccessorySantaHat
+        case petAccessoryGat
         case petAccessoryFlag
         case petAccessoryRubberDuck
         case petAccessoryMiniSnowman
+        case petAccessorySunglasses
+        case petAccessorySwirlGlasses
         case petAccessoryGroupHat
+        case petAccessoryGroupEyes
         case petAccessoryGroupPaw
         case petAccessoryFlagAuto
         case petAccessoryFlagSelectMenu
+        case petAccessoryBouquet
+        case petAccessoryRose
+        case petAccessoryCherryBlossom
+        case petAccessoryDaisy
+        case petAccessoryHeart
         // 온보딩 3단계 가이드
         case onboardingWindowTitle
         case onboardingWelcomeTitle
@@ -307,6 +316,7 @@ public struct L10n {
         case petPackageAccessoryPreviewToggle
         case petPackageSocketXLabel
         case petPackageSocketYLabel
+        case petPackageSocketAngleLabel
         case petPackageExportSuccess
         case petPackageSupportsAccessories
         case petPackageEmojiPickerHelp
@@ -585,13 +595,22 @@ extension L10n.Key {
         case .petAccessoryAuto: return "자동 (소품)"
         case .petAccessoryNone: return "없음"
         case .petAccessorySantaHat: return "산타모자"
+        case .petAccessoryGat: return "갓"
         case .petAccessoryFlag: return "국기"
         case .petAccessoryRubberDuck: return "노란 오리"
         case .petAccessoryMiniSnowman: return "작은 눈사람"
+        case .petAccessorySunglasses: return "선글라스"
+        case .petAccessorySwirlGlasses: return "회오리 안경"
         case .petAccessoryGroupHat: return "모자"
+        case .petAccessoryGroupEyes: return "얼굴"
         case .petAccessoryGroupPaw: return "앞발"
         case .petAccessoryFlagAuto: return "국기 (시스템 지역)"
         case .petAccessoryFlagSelectMenu: return "국기 선택"
+        case .petAccessoryBouquet: return "꽃다발"
+        case .petAccessoryRose: return "장미"
+        case .petAccessoryCherryBlossom: return "벚꽃"
+        case .petAccessoryDaisy: return "데이지"
+        case .petAccessoryHeart: return "하트"
         case .onboardingWindowTitle: return "NudgeLine 시작 가이드"
         case .onboardingWelcomeTitle: return "화면 모서리에 머무는 오늘의 타임라인"
         case .onboardingWelcomeSubtitle: return "캘린더와 미리알림을 연결하면 하루 흐름을 한눈에 볼 수 있습니다."
@@ -629,6 +648,7 @@ extension L10n.Key {
         case .petPackageAccessoryPreviewToggle: return "소품 미리보기 (산타모자)"
         case .petPackageSocketXLabel: return "소품 가로 (X)"
         case .petPackageSocketYLabel: return "소품 세로 (Y)"
+        case .petPackageSocketAngleLabel: return "소품 각도"
         case .petPackageExportSuccess: return ".nudgepet 파일로 저장했습니다."
         case .petPackageSupportsAccessories: return "시즌 소품 허용 (산타모자 등)"
         case .petPackageEmojiPickerHelp: return "macOS 이모지 선택기 열기"
@@ -891,13 +911,22 @@ extension L10n.Key {
         case .petAccessoryAuto: return "Auto (Item)"
         case .petAccessoryNone: return "None"
         case .petAccessorySantaHat: return "Santa Hat"
+        case .petAccessoryGat: return "Korean Gat"
         case .petAccessoryFlag: return "Flag"
         case .petAccessoryRubberDuck: return "Rubber Duck"
         case .petAccessoryMiniSnowman: return "Mini Snowman"
+        case .petAccessorySunglasses: return "Sunglasses"
+        case .petAccessorySwirlGlasses: return "Swirl Glasses"
         case .petAccessoryGroupHat: return "Head"
+        case .petAccessoryGroupEyes: return "Face"
         case .petAccessoryGroupPaw: return "Paw"
         case .petAccessoryFlagAuto: return "Flag (System Region)"
         case .petAccessoryFlagSelectMenu: return "Choose Flag"
+        case .petAccessoryBouquet: return "Bouquet"
+        case .petAccessoryRose: return "Rose"
+        case .petAccessoryCherryBlossom: return "Cherry Blossom"
+        case .petAccessoryDaisy: return "Daisy"
+        case .petAccessoryHeart: return "Heart"
         case .onboardingWindowTitle: return "Welcome to NudgeLine"
         case .onboardingWelcomeTitle: return "Today's schedule, at your screen edge"
         case .onboardingWelcomeSubtitle: return "Connect Calendars and Reminders to keep your day in sight."
@@ -935,6 +964,7 @@ extension L10n.Key {
         case .petPackageAccessoryPreviewToggle: return "Preview Accessory (Santa Hat)"
         case .petPackageSocketXLabel: return "Accessory X"
         case .petPackageSocketYLabel: return "Accessory Y"
+        case .petPackageSocketAngleLabel: return "Accessory Angle"
         case .petPackageExportSuccess: return "Exported .nudgepet file."
         case .petPackageSupportsAccessories: return "Enable Seasonal Accessories"
         case .petPackageEmojiPickerHelp: return "Open macOS Emoji Picker"

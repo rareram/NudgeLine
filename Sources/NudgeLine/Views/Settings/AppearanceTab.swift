@@ -1,12 +1,16 @@
 // 환경설정 탭 2: 외형 설정 (팝오버 테마, 인디케이터 스타일, 펫 마스코트)
 import SwiftUI
 
+private struct CustomPetEditorRequest: Identifiable {
+    let id = UUID()
+    let editingPet: CustomPet?
+    let initialFileURL: URL?
+}
+
 struct AppearanceTab: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject private var petService = CustomPetService.shared
-    @State private var isShowingCustomPetEditor: Bool = false
-    @State private var editingCustomPet: CustomPet? = nil
-    @State private var pendingImportPetURL: URL? = nil
+    @State private var editorRequest: CustomPetEditorRequest? = nil
 
     private var petSelectionBinding: Binding<String> {
         Binding<String>(
@@ -331,16 +335,12 @@ struct AppearanceTab: View {
                                let selectedId = settings.selectedCustomPetId,
                                let activeCustomPet = petService.customPets.first(where: { $0.id == selectedId }) {
                                 Button(L10n.tr(.petPackageEditButton, lang: settings.language)) {
-                                    editingCustomPet = activeCustomPet
-                                    pendingImportPetURL = nil
-                                    isShowingCustomPetEditor = true
+                                    editorRequest = CustomPetEditorRequest(editingPet: activeCustomPet, initialFileURL: nil)
                                 }
                                 .font(.caption)
                             }
                             Button(L10n.tr(.addCustomPet, lang: settings.language)) {
-                                editingCustomPet = nil
-                                pendingImportPetURL = nil
-                                isShowingCustomPetEditor = true
+                                editorRequest = CustomPetEditorRequest(editingPet: nil, initialFileURL: nil)
                             }
                             .font(.caption)
                         }
@@ -362,9 +362,7 @@ struct AppearanceTab: View {
                                                 settings.selectedCustomPetId = pet.id
                                             },
                                             onEdit: {
-                                                editingCustomPet = pet
-                                                pendingImportPetURL = nil
-                                                isShowingCustomPetEditor = true
+                                                editorRequest = CustomPetEditorRequest(editingPet: pet, initialFileURL: nil)
                                             },
                                             onDelete: {
                                                 petService.deletePet(id: pet.id)
@@ -386,22 +384,18 @@ struct AppearanceTab: View {
             .formStyle(.columns)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .sheet(isPresented: $isShowingCustomPetEditor, onDismiss: {
-                editingCustomPet = nil
-                pendingImportPetURL = nil
-            }) {
+            .sheet(item: $editorRequest) { request in
                 CustomPetEditorSheet(
                     settings: settings,
-                    editingPet: editingCustomPet,
-                    initialFileURL: pendingImportPetURL
+                    editingPet: request.editingPet,
+                    initialFileURL: request.initialFileURL
                 )
             }
-            .onReceive(NotificationCenter.default.publisher(for: .openNudgePetFile)) { notification in
-                if let url = notification.object as? URL {
-                    editingCustomPet = nil
-                    pendingImportPetURL = url
-                    isShowingCustomPetEditor = true
-                }
+            .onAppear {
+                consumePendingImportIfNeeded()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .openNudgePetFile)) { _ in
+                consumePendingImportIfNeeded()
             }
             .onChange(of: settings.enablePreEventAlert) { _, _ in
                 SettingsWindowController.shared.resizeWindow()
@@ -416,6 +410,12 @@ struct AppearanceTab: View {
                 SettingsWindowController.shared.resizeWindow()
             }
         }
+    }
+
+    private func consumePendingImportIfNeeded() {
+        guard let url = petService.pendingImportFileURL else { return }
+        petService.pendingImportFileURL = nil
+        editorRequest = CustomPetEditorRequest(editingPet: nil, initialFileURL: url)
     }
 
     private var isAccessoryControlDisabled: Bool {
@@ -439,6 +439,7 @@ struct AppearanceTab: View {
                 set: { _ in
                     settings.petAccessoryOption = .auto
                     settings.manualHatAccessory = nil
+                    settings.manualEyesAccessory = nil
                     settings.manualPawAccessory = nil
                 }
             )) {
@@ -450,6 +451,7 @@ struct AppearanceTab: View {
                 set: { _ in
                     settings.petAccessoryOption = .none
                     settings.manualHatAccessory = nil
+                    settings.manualEyesAccessory = nil
                     settings.manualPawAccessory = nil
                 }
             )) {
@@ -458,7 +460,7 @@ struct AppearanceTab: View {
 
             Divider()
 
-            Section(L10n.tr(.petAccessoryGroupHat, lang: lang)) {
+            Menu(L10n.tr(.petAccessoryGroupHat, lang: lang)) {
                 ForEach(PetSeasonalAccessory.hatAccessories) { accessory in
                     let isSelected = (settings.petAccessoryOption == .custom && settings.manualHatAccessory == accessory)
                         || (settings.petAccessoryOption == .santaHat && accessory == .santaHat)
@@ -471,7 +473,19 @@ struct AppearanceTab: View {
                 }
             }
 
-            Section(L10n.tr(.petAccessoryGroupPaw, lang: lang)) {
+            Menu(L10n.tr(.petAccessoryGroupEyes, lang: lang)) {
+                ForEach(PetSeasonalAccessory.eyesAccessories) { accessory in
+                    let isSelected = (settings.petAccessoryOption == .custom && settings.manualEyesAccessory == accessory)
+                    Toggle(isOn: Binding(
+                        get: { isSelected },
+                        set: { _ in settings.toggleManualEyesAccessory(accessory) }
+                    )) {
+                        Text(accessory.title(lang: lang))
+                    }
+                }
+            }
+
+            Menu(L10n.tr(.petAccessoryGroupPaw, lang: lang)) {
                 Toggle(isOn: Binding(
                     get: { isFlagActive && settings.selectedFlagRegionCode == nil },
                     set: { _ in settings.toggleManualFlagAccessory(regionCode: nil) }
@@ -480,8 +494,22 @@ struct AppearanceTab: View {
                     Text("\(sysFlag) \(L10n.tr(.petAccessoryFlagAuto, lang: lang))")
                 }
 
+                Divider()
+
+                ForEach(NationalHolidayCatalog.specialPawCodes, id: \.self) { code in
+                    let isCodeSelected = isFlagActive && settings.selectedFlagRegionCode == code
+                    Toggle(isOn: Binding(
+                        get: { isCodeSelected },
+                        set: { _ in settings.toggleManualFlagAccessory(regionCode: code) }
+                    )) {
+                        Text(NationalHolidayCatalog.localizedSpecialPawName(for: code, language: lang))
+                    }
+                }
+
+                Divider()
+
                 Menu(L10n.tr(.petAccessoryFlagSelectMenu, lang: lang)) {
-                    ForEach(NationalHolidayCatalog.supportedRegionCodes, id: \.self) { code in
+                    ForEach(NationalHolidayCatalog.allFlagRegionCodes(language: lang), id: \.self) { code in
                         let isCodeSelected = isFlagActive && settings.selectedFlagRegionCode == code
                         Toggle(isOn: Binding(
                             get: { isCodeSelected },

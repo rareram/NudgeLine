@@ -73,6 +73,125 @@ public struct OpenMiniCalendarIntent: AppIntent {
     }
 }
 
+// MARK: - 4-2. 펫 전환용 정적 AppEnum 및 단축어 인텐트
+// [Apple-Signed 전환 지점] Ad-hoc 서명 환경에서는 단축어 데몬의 XPC 동적 EntityQuery가 차단되므로
+// 정적 AppEnum + 커스텀 펫 이름 방식으로 제공한다. 정식 Apple Developer 서명 후 동적 EntityQuery로
+// 전환하려면 아래 NudgeLinePetOption과 SetNudgeLinePetIntent의 파라미터만 교체하면 된다.
+public enum NudgeLinePetOption: String, AppEnum, Sendable {
+    case calicoCat  = "calicoCat"
+    case jindoDog   = "jindoDog"
+    case whiteTiger = "whiteTiger"
+    case moonBear   = "moonBear"
+    case sapsaree   = "sapsaree"
+    case custom     = "custom"
+
+    public static var typeDisplayRepresentation: TypeDisplayRepresentation = "NudgeLine Pet"
+
+    public static var caseDisplayRepresentations: [NudgeLinePetOption: DisplayRepresentation] = [
+        .calicoCat:  "Calico Cat",
+        .jindoDog:   "Jindo Dog",
+        .whiteTiger: "White Tiger",
+        .moonBear:   "Moon Bear",
+        .sapsaree:   "Sapsali",
+        .custom:     "Custom Pet"
+    ]
+}
+
+public enum NudgeLinePetEntity {
+    /// URL Scheme (`nudgeline://pet?name=...` / `id=...`) 및 단축어 커스텀 펫 매칭 공용 헬퍼
+    @MainActor
+    @discardableResult
+    public static func selectPet(matching query: String, settings: AppSettings = .shared) -> Bool {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        let lower = trimmed.lowercased()
+
+        // 1. 커스텀 펫 ID 또는 이름 매칭
+        if let custom = CustomPetService.shared.customPets.first(where: {
+            $0.id.lowercased() == lower || $0.name.lowercased() == lower
+        }) {
+            settings.selectedCustomPetId = custom.id
+            settings.selectedPetType = .custom
+            settings.isPetEnabled = true
+            return true
+        }
+
+        // 2. 내장 펫 rawValue 또는 표시명(현재 언어/영어/한국어) 매칭
+        for pet in HangingPetType.allCases where pet != .custom {
+            let candidates = [
+                pet.rawValue.lowercased(),
+                pet.title(lang: settings.language).lowercased(),
+                pet.title(lang: .en).lowercased(),
+                pet.title(lang: .ko).lowercased()
+            ]
+            if candidates.contains(lower) {
+                settings.selectedPetType = pet
+                settings.isPetEnabled = true
+                return true
+            }
+        }
+        return false
+    }
+}
+
+public struct SetNudgeLinePetIntent: AppIntent {
+    public static var title: LocalizedStringResource = "Set NudgeLine Pet"
+    public static var description = IntentDescription("Switches the active mascot pet on the NudgeLine timeline bar to a built-in or custom pet.")
+    public static var openAppWhenRun: Bool = false
+
+    @Parameter(title: "Pet", default: .whiteTiger)
+    public var pet: NudgeLinePetOption
+
+    @Parameter(title: "Custom Pet Name")
+    public var customPetName: String?
+
+    public static var parameterSummary: some ParameterSummary {
+        When(\.$pet, .equalTo, .custom) {
+            Summary("Set NudgeLine pet to \(\.$pet) named \(\.$customPetName)")
+        } otherwise: {
+            Summary("Set NudgeLine pet to \(\.$pet)")
+        }
+    }
+
+    public init() {}
+
+    public init(pet: NudgeLinePetOption, customPetName: String? = nil) {
+        self.pet = pet
+        self.customPetName = customPetName
+    }
+
+    @MainActor
+    public func perform() async throws -> some IntentResult {
+        let settings = AppSettings.shared
+        switch pet {
+        case .calicoCat:
+            settings.selectedPetType = .calicoCat
+            settings.isPetEnabled = true
+        case .jindoDog:
+            settings.selectedPetType = .jindoDog
+            settings.isPetEnabled = true
+        case .whiteTiger:
+            settings.selectedPetType = .whiteTiger
+            settings.isPetEnabled = true
+        case .moonBear:
+            settings.selectedPetType = .moonBear
+            settings.isPetEnabled = true
+        case .sapsaree:
+            settings.selectedPetType = .sapsaree
+            settings.isPetEnabled = true
+        case .custom:
+            if let name = customPetName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
+                _ = NudgeLinePetEntity.selectPet(matching: name, settings: settings)
+            } else if let first = CustomPetService.shared.customPets.first {
+                settings.selectedCustomPetId = first.id
+                settings.selectedPetType = .custom
+                settings.isPetEnabled = true
+            }
+        }
+        return .result()
+    }
+}
+
 // MARK: - 5. macOS 집중 모드 필터 (SetFocusFilterIntent, MAS 100% 호환)
 public struct NudgeLineFocusFilter: SetFocusFilterIntent {
     public static var title: LocalizedStringResource = "Set NudgeLine Focus Filter"
@@ -156,6 +275,16 @@ public struct NudgeLineShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Mini Calendar",
             systemImageName: "calendar"
+        )
+        AppShortcut(
+            intent: SetNudgeLinePetIntent(),
+            phrases: [
+                "Change \(.applicationName) pet",
+                "Switch \(.applicationName) pet",
+                "\(.applicationName) 펫 변경"
+            ],
+            shortTitle: "Set Pet",
+            systemImageName: "pawprint.fill"
         )
     }
 }

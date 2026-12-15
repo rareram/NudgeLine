@@ -67,14 +67,10 @@ brew upgrade rareram/tap/nudgeline
 
 ### 3. Berechtigungen & Sicherheitshinweise
 
-Da NudgeLine ein Open-Source-Projekt ist und nicht über den Mac App Store vertrieben wird, fordert macOS beim ersten Start Standardberechtigungen an:
+NudgeLine ist mit einem Apple Developer ID-Zertifikat signiert und von Apple beglaubigt (notarized). Beim ersten Start fordert macOS daher nur Standard-Systemberechtigungen an:
 
-1. **Gatekeeper-Sicherheitsbestätigung (nur beim ersten Start)**:
-   - macOS zeigt möglicherweise einen Warnhinweis zu einem nicht identifizierten Entwickler an.
-   - Klicken Sie mit der rechten Maustaste (oder Strg + Klick) auf `NudgeLine.app` in `/Applications` > wählen Sie **Öffnen**, oder führen Sie folgenden Befehl aus:
-     ```bash
-     xattr -cr /Applications/NudgeLine.app
-     ```
+1. **Signierte & beglaubigte Verteilung**:
+   - Offizielle `.dmg`-Releases sind mit Apple Developer ID signiert und von Apple beglaubigt, sodass Sie `NudgeLine.app` direkt aus `/Applications` ohne Gatekeeper-Umgehung öffnen können.
 2. **Zugriff auf Kalender und Erinnerungen (TCC)**:
    - Gewähren Sie beim Aufruf Zugriff auf **Kalender** und **Erinnerungen**, damit NudgeLine Ihren Zeitplan darstellen kann.
    - Sie können diese Berechtigungen jederzeit unter **Systemeinstellungen > Datenschutz & Sicherheit > Kalender / Erinnerungen** anpassen.
@@ -113,7 +109,7 @@ Da NudgeLine ein Open-Source-Projekt ist und nicht über den Mac App Store vertr
   - `vortex`: Dreht sich wie ein kleiner Wirbel weg.
   - `squish`: Drückt sich flach gegen den Rand.
   - `smoke`: Löst sich sanft wie Rauch auf.
-- **Teilbare eigene Begleiter (`.nudgepet`)**: Importiere und exportiere kompakte `.nudgepet`-Pakete (bis zu 30 Frames, 5-stufig lokal geprüft) mit Drag-&-Stepper-Positionierung je Accessoire, eigenem Leckerli-Emoji, Laut und Versteck-Vorschau ([`.nudgepet`-Spezifikation](docs/pet-maker/README.md)).
+- **Teilbare eigene Begleiter (`.nudgepet`)**: Importiere und exportiere kompakte `.nudgepet`-Pakete (bis zu 30 Frames, 5-stufig lokal geprüft) mit Drag-&-Stepper-Positionierung je Accessoire, eigenem Leckerli-Emoji, Laut und Versteck-Vorschau ([`.nudgepet`-Spezifikation](https://github.com/rareram/NudgePet-Maker)).
 - **Schlummermodus (Snooze)**: Ein Klick auf den Zeitindikator oder Tooltip lässt den Begleiter kurz pausieren — mit sanftem Leuchten und Countdown.
 
 ### 4. Apple-Erinnerungen auf der Zeitleiste

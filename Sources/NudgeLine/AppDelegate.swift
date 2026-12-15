@@ -87,9 +87,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
     }
 
     private func openNudgePetImporter(with fileURL: URL) {
+        CustomPetService.shared.pendingImportFileURL = fileURL
         SettingsWindowController.shared.tabManager.selectedTab = .appearance
         openSettings()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+        DispatchQueue.main.async {
             NotificationCenter.default.post(name: .openNudgePetFile, object: fileURL)
         }
     }
@@ -99,6 +100,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
             self?.handleHotkeyAction(action)
         }
         GlobalHotkeyService.shared.registerAll(from: settings)
+        NudgeLineShortcuts.updateAppShortcutParameters()
 
         NotificationCenter.default.publisher(for: .openMiniCalendarFromIntent)
             .receive(on: DispatchQueue.main)
@@ -144,6 +146,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate,
             openSettings()
         case .onboarding:
             OnboardingWindowController.shared.show(resetStep: true)
+        case .selectPet(let query):
+            Task { @MainActor in
+                NudgeLinePetEntity.selectPet(matching: query, settings: self.settings)
+            }
         }
     }
 

@@ -2120,6 +2120,8 @@ struct TimelineDatePreviewTests {
         #expect(NudgeLineURLRoute.parse(URL(string: "nudgeline://calendar")!) == .calendar)
         #expect(NudgeLineURLRoute.parse(URL(string: "nudgeline://settings")!) == .settings)
         #expect(NudgeLineURLRoute.parse(URL(string: "nudgeline://onboarding")!) == .onboarding)
+        #expect(NudgeLineURLRoute.parse(URL(string: "nudgeline://pet?name=sapsaree")!) == .selectPet(query: "sapsaree"))
+        #expect(NudgeLineURLRoute.parse(URL(string: "nudgeline://pet")!) == nil)
         #expect(NudgeLineURLRoute.parse(URL(string: "https://nudgeline.web.app/refresh")!) == nil)
         #expect(NudgeLineURLRoute.parse(URL(string: "nudgeline://unknown-cmd")!) == nil)
 
@@ -2246,12 +2248,13 @@ struct TimelineDatePreviewTests {
         )
         let layout1 = PetSeasonalAccessory.santaHat.layout(
             headSocketOffset4x: CGPoint(x: decoded.headSocketOffsetX4x, y: decoded.headSocketOffsetY4x),
+            angleOffsetDeg: -10.0,
             headTrack4x: decoded.headTrack4x,
             frameIndex: 1,
             petFrameSize: CGSize(width: 40, height: 58)
         )
         #expect(layout1.origin.x < layout0.origin.x)
-        #expect(layout1.angle == Angle.degrees(-3.0))
+        #expect(layout1.angle == Angle.degrees(-13.0))
 
         // 3. 보안 검증: 미지원 스키마 버전 거부
         let badVersionPkg = NudgePetPackage(schemaVersion: 99, name: "Bad", framesBase64: ["aGVsbG8="])
@@ -2307,19 +2310,44 @@ struct TimelineDatePreviewTests {
         for holiday in NationalHolidayCatalog.holidays {
             #expect(!holiday.shortTitle.isEmpty && holiday.shortTitle.count <= 12)
         }
+
+        // 5. Apple 순정 ISO 지역 기반 전 세계 국기 목록(가나다/알파벳순 전체 정렬) 검증
+        let allKo = NationalHolidayCatalog.allFlagRegionCodes(language: .ko)
+        #expect(allKo.count >= 200)
+        #expect(Set(allKo).count == allKo.count)
+        for sampleCode in ["KR", "US", "GB", "BR", "AU", "SE"] {
+            #expect(allKo.contains(sampleCode))
+            #expect(NationalHolidayCatalog.flagEmoji(for: sampleCode) != "🏳️")
+        }
+
+        // 6. 특수 앞발 감성 소품 5종(꽃다발·장미·벚꽃·데이지·하트) 이모지 및 렌더 스타일 매핑 검증
+        #expect(NationalHolidayCatalog.specialPawCodes.count == 5)
+        #expect(NationalHolidayCatalog.flagEmoji(for: "SPECIAL_BOUQUET") == "💐")
+        #expect(NationalHolidayCatalog.flagEmoji(for: "SPECIAL_ROSE") == "🌹")
+        #expect(NationalHolidayCatalog.flagEmoji(for: "SPECIAL_CHERRY_BLOSSOM") == "🌸")
+        #expect(NationalHolidayCatalog.flagEmoji(for: "SPECIAL_BLOSSOM") == "🌼")
+        #expect(NationalHolidayCatalog.flagEmoji(for: "SPECIAL_HEART") == "❤️")
+        #expect(NationalHolidayCatalog.pawRenderStyle(for: "SPECIAL_BOUQUET") == .bouquet)
+        #expect(NationalHolidayCatalog.pawRenderStyle(for: "SPECIAL_ROSE") == .stemVertical)
+        #expect(NationalHolidayCatalog.pawRenderStyle(for: "SPECIAL_CHERRY_BLOSSOM") == .centered)
+        #expect(NationalHolidayCatalog.pawRenderStyle(for: "KR") == .flagWithPole)
+        #expect(NationalHolidayCatalog.isStandalonePawEmoji(for: "SPECIAL_ROSE") == true)
+        #expect(NationalHolidayCatalog.isStandalonePawEmoji(for: "KR") == false)
     }
 
-    @Test("모자(산타/오리/눈사람) + 왼앞발(국기) 다중 동시 착용, 그룹 내 배타 토글 및 국가 수동 선택 검증")
+    @Test("모자(산타/갓/오리/눈사람) + 얼굴(선글라스) + 앞발(국기·소품) 3슬롯 동시 착용 및 배타 토글 검증")
     @MainActor
     func testMultiSlotAccessoryAndToggle() {
         let settings = AppSettings.shared
         let prevOption = settings.petAccessoryOption
         let prevHat = settings.manualHatAccessory
+        let prevEyes = settings.manualEyesAccessory
         let prevPaw = settings.manualPawAccessory
         let prevRegion = settings.selectedFlagRegionCode
         defer {
             settings.petAccessoryOption = prevOption
             settings.manualHatAccessory = prevHat
+            settings.manualEyesAccessory = prevEyes
             settings.manualPawAccessory = prevPaw
             settings.selectedFlagRegionCode = prevRegion
         }
@@ -2327,30 +2355,47 @@ struct TimelineDatePreviewTests {
         // 초기 상태: none
         settings.petAccessoryOption = .none
         settings.manualHatAccessory = nil
+        settings.manualEyesAccessory = nil
         settings.manualPawAccessory = nil
         settings.selectedFlagRegionCode = nil
 
-        // 1. 노란 오리 선택 -> 모자 그룹에 오리 1개 활성
-        settings.toggleManualHatAccessory(.rubberDuck)
+        // 1. 갓 선택 -> 모자 그룹에 갓 1개 활성
+        settings.toggleManualHatAccessory(.gat)
         #expect(settings.petAccessoryOption == .custom)
-        #expect(settings.resolvedPetAccessories() == [.rubberDuck])
+        #expect(settings.resolvedPetAccessories() == [.gat])
 
         // 2. 작은 눈사람 선택 -> 모자 그룹 내 배타 교체
         settings.toggleManualHatAccessory(.miniSnowman)
         #expect(settings.resolvedPetAccessories() == [.miniSnowman])
 
-        // 3. 프랑스 국기 추가 -> 모자(눈사람) + 앞발(국기) 동시 착용
-        settings.toggleManualFlagAccessory(regionCode: "FR")
-        #expect(settings.selectedFlagRegionCode == "FR")
-        #expect(settings.effectiveFlagRegionCode == "FR")
-        #expect(settings.resolvedPetAccessories() == [.miniSnowman, .nationalFlag])
+        // 3. 선글라스 추가 -> 얼굴(선글라스) 아래, 모자(눈사람) 위 레이어 순서(Z-Order) 검증 + 에셋 무결성 확인
+        #expect(PetSeasonalAccessory.gat.image != nil)
+        #expect(PetSeasonalAccessory.sunglasses.image != nil)
+        #expect(PetSeasonalAccessory.swirlGlasses.image != nil)
+        settings.toggleManualEyesAccessory(.sunglasses)
+        #expect(settings.resolvedPetAccessories() == [.sunglasses, .miniSnowman])
 
-        // 4. 눈사람 재클릭 -> 모자만 해제, 앞발 국기 유지
+        // 3-2. 회오리 안경 선택 -> 얼굴 그룹 내 배타 교체 (머리 소품이 여전히 위 레이어)
+        settings.toggleManualEyesAccessory(.swirlGlasses)
+        #expect(settings.resolvedPetAccessories() == [.swirlGlasses, .miniSnowman])
+
+        // 4. 장미(앞발) 추가 -> 3슬롯 동시 착용 (얼굴 -> 모자 -> 앞발 Z-Order) + 감성 소품 텍스트 요약 통일 검증
+        settings.toggleManualFlagAccessory(regionCode: "SPECIAL_ROSE")
+        #expect(settings.selectedFlagRegionCode == "SPECIAL_ROSE")
+        #expect(settings.resolvedPetAccessories() == [.swirlGlasses, .miniSnowman, .nationalFlag])
+        #expect(settings.accessoryMenuSummary(lang: .ko).contains("장미"))
+        #expect(!settings.accessoryMenuSummary(lang: .ko).contains("🌹"))
+
+        // 5. 눈사람 재클릭 -> 모자만 해제, 얼굴 + 앞발 유지
         settings.toggleManualHatAccessory(.miniSnowman)
+        #expect(settings.resolvedPetAccessories() == [.swirlGlasses, .nationalFlag])
+
+        // 6. 회오리 안경 재클릭 -> 얼굴 해제, 앞발 유지
+        settings.toggleManualEyesAccessory(.swirlGlasses)
         #expect(settings.resolvedPetAccessories() == [.nationalFlag])
 
-        // 5. 프랑스 국기 재클릭 -> 앞발도 해제되어 none 복귀
-        settings.toggleManualFlagAccessory(regionCode: "FR")
+        // 7. 장미 재클릭 -> 앞발도 해제되어 none 복귀
+        settings.toggleManualFlagAccessory(regionCode: "SPECIAL_ROSE")
         #expect(settings.petAccessoryOption == .none)
         #expect(settings.selectedFlagRegionCode == nil)
         #expect(settings.resolvedPetAccessories().isEmpty)

@@ -19,10 +19,13 @@ public struct CustomPetEditorSheet: View {
     @State private var supportsAccessories: Bool = true
     @State private var headSocketX4x: Double = 0.0
     @State private var headSocketY4x: Double = 0.0
+    @State private var headSocketAngleDeg: Double = 0.0
     @State private var eyesSocketX4x: Double = 0.0
     @State private var eyesSocketY4x: Double = 0.0
+    @State private var eyesSocketAngleDeg: Double = 0.0
     @State private var pawSocketX4x: Double = 0.0
     @State private var pawSocketY4x: Double = 0.0
+    @State private var pawSocketAngleDeg: Double = 0.0
     @State private var accessoryItemOffsets4x: [String: NudgePetSocketPoint] = [:]
     @State private var previewAccessory: PetSeasonalAccessory = .santaHat
     @State private var headTrack4x: [CustomPetHeadTrackPoint] = []
@@ -60,7 +63,7 @@ public struct CustomPetEditorSheet: View {
                 Text(L10n.tr(.customPetEditorTitle, lang: lang))
                     .font(.system(size: 15, weight: .bold))
                 Spacer()
-                Link(destination: NudgePetPackage.guideURL) {
+                Link(destination: NudgePetPackage.guideURL(for: lang)) {
                     HStack(spacing: 4) {
                         Image(systemName: "book")
                             .font(.system(size: 11))
@@ -353,7 +356,7 @@ public struct CustomPetEditorSheet: View {
                                 .font(.system(size: 11))
                         }
                         .buttonStyle(.borderless)
-                        .disabled(activeAccessoryX == 0.0 && activeAccessoryY == 0.0)
+                        .disabled(activeAccessoryX == 0.0 && activeAccessoryY == 0.0 && activeAccessoryAngle == 0.0)
                     }
 
                     sliderRow(
@@ -369,6 +372,13 @@ public struct CustomPetEditorSheet: View {
                         range: -40...40,
                         step: 0.5,
                         unit: "px"
+                    )
+                    sliderRow(
+                        title: L10n.tr(.petPackageSocketAngleLabel, lang: lang),
+                        value: activeAccessoryAngleBinding,
+                        range: -45...45,
+                        step: 1,
+                        unit: "°"
                     )
                 }
                 .disabled(!supportsAccessories)
@@ -519,10 +529,13 @@ public struct CustomPetEditorSheet: View {
             supportsAccessories = editingPet.supportsAccessories
             headSocketX4x = editingPet.headSocketOffsetX4x
             headSocketY4x = editingPet.headSocketOffsetY4x
+            headSocketAngleDeg = editingPet.headSocketAngleDeg
             eyesSocketX4x = editingPet.eyesSocketOffsetX4x
             eyesSocketY4x = editingPet.eyesSocketOffsetY4x
+            eyesSocketAngleDeg = editingPet.eyesSocketAngleDeg
             pawSocketX4x = editingPet.pawSocketOffsetX4x
             pawSocketY4x = editingPet.pawSocketOffsetY4x
+            pawSocketAngleDeg = editingPet.pawSocketAngleDeg
             accessoryItemOffsets4x = editingPet.accessoryItemOffsets4x
             headTrack4x = editingPet.headTrack4x
             snackEmoji = editingPet.snackEmoji
@@ -594,10 +607,13 @@ public struct CustomPetEditorSheet: View {
         supportsAccessories = decoded.supportsAccessories
         headSocketX4x = decoded.headSocketOffsetX4x
         headSocketY4x = decoded.headSocketOffsetY4x
+        headSocketAngleDeg = decoded.headSocketAngleDeg
         eyesSocketX4x = decoded.eyesSocketOffsetX4x
         eyesSocketY4x = decoded.eyesSocketOffsetY4x
+        eyesSocketAngleDeg = decoded.eyesSocketAngleDeg
         pawSocketX4x = decoded.pawSocketOffsetX4x
         pawSocketY4x = decoded.pawSocketOffsetY4x
+        pawSocketAngleDeg = decoded.pawSocketAngleDeg
         accessoryItemOffsets4x = decoded.accessoryItemOffsets4x
         headTrack4x = decoded.headTrack4x
         snackEmoji = decoded.snackEmoji
@@ -620,10 +636,13 @@ public struct CustomPetEditorSheet: View {
             supportsAccessories: supportsAccessories,
             headSocketOffsetX4x: headSocketX4x,
             headSocketOffsetY4x: headSocketY4x,
+            headSocketAngleDeg: headSocketAngleDeg,
             eyesSocketOffsetX4x: eyesSocketX4x,
             eyesSocketOffsetY4x: eyesSocketY4x,
+            eyesSocketAngleDeg: eyesSocketAngleDeg,
             pawSocketOffsetX4x: pawSocketX4x,
             pawSocketOffsetY4x: pawSocketY4x,
+            pawSocketAngleDeg: pawSocketAngleDeg,
             accessoryItemOffsets4x: accessoryItemOffsets4x,
             headTrack4x: headTrack4x,
             snackEmoji: snackEmoji,
@@ -672,10 +691,13 @@ public struct CustomPetEditorSheet: View {
                 supportsAccessories: supportsAccessories,
                 headSocketOffsetX4x: headSocketX4x,
                 headSocketOffsetY4x: headSocketY4x,
+                headSocketAngleDeg: headSocketAngleDeg,
                 eyesSocketOffsetX4x: eyesSocketX4x,
                 eyesSocketOffsetY4x: eyesSocketY4x,
+                eyesSocketAngleDeg: eyesSocketAngleDeg,
                 pawSocketOffsetX4x: pawSocketX4x,
                 pawSocketOffsetY4x: pawSocketY4x,
+                pawSocketAngleDeg: pawSocketAngleDeg,
                 accessoryItemOffsets4x: accessoryItemOffsets4x,
                 headTrack4x: headTrack4x,
                 snackEmoji: snackEmoji,
@@ -699,6 +721,8 @@ public struct CustomPetEditorSheet: View {
         switch previewAccessory {
         case .santaHat:
             return headSocketX4x
+        case .sunglasses:
+            return eyesSocketX4x
         case .nationalFlag:
             return pawSocketX4x
         default:
@@ -710,10 +734,25 @@ public struct CustomPetEditorSheet: View {
         switch previewAccessory {
         case .santaHat:
             return headSocketY4x
+        case .sunglasses:
+            return eyesSocketY4x
         case .nationalFlag:
             return pawSocketY4x
         default:
             return accessoryItemOffsets4x[previewAccessory.rawValue]?.y ?? 0.0
+        }
+    }
+
+    private var activeAccessoryAngle: Double {
+        switch previewAccessory {
+        case .santaHat:
+            return headSocketAngleDeg
+        case .sunglasses:
+            return eyesSocketAngleDeg
+        case .nationalFlag:
+            return pawSocketAngleDeg
+        default:
+            return accessoryItemOffsets4x[previewAccessory.rawValue]?.angleDeg ?? 0.0
         }
     }
 
@@ -722,7 +761,7 @@ public struct CustomPetEditorSheet: View {
             get: { activeAccessoryX },
             set: { newValue in
                 let clamped = min(40.0, max(-40.0, (newValue * 2.0).rounded() / 2.0))
-                setActiveAccessoryOffset(x: clamped, y: activeAccessoryY)
+                setActiveAccessoryOffset(x: clamped, y: activeAccessoryY, angleDeg: activeAccessoryAngle)
             }
         )
     }
@@ -732,37 +771,71 @@ public struct CustomPetEditorSheet: View {
             get: { activeAccessoryY },
             set: { newValue in
                 let clamped = min(40.0, max(-40.0, (newValue * 2.0).rounded() / 2.0))
-                setActiveAccessoryOffset(x: activeAccessoryX, y: clamped)
+                setActiveAccessoryOffset(x: activeAccessoryX, y: clamped, angleDeg: activeAccessoryAngle)
             }
         )
     }
 
-    private func setActiveAccessoryOffset(x: Double, y: Double) {
+    private var activeAccessoryAngleBinding: Binding<Double> {
+        Binding(
+            get: { activeAccessoryAngle },
+            set: { newValue in
+                let clamped = min(45.0, max(-45.0, newValue.rounded()))
+                setActiveAccessoryOffset(x: activeAccessoryX, y: activeAccessoryY, angleDeg: clamped)
+            }
+        )
+    }
+
+    private func setActiveAccessoryOffset(x: Double, y: Double, angleDeg: Double) {
         switch previewAccessory {
         case .santaHat:
             headSocketX4x = x
             headSocketY4x = y
+            headSocketAngleDeg = angleDeg
+        case .sunglasses:
+            eyesSocketX4x = x
+            eyesSocketY4x = y
+            eyesSocketAngleDeg = angleDeg
         case .nationalFlag:
             pawSocketX4x = x
             pawSocketY4x = y
+            pawSocketAngleDeg = angleDeg
         default:
-            if x == 0.0 && y == 0.0 {
+            if x == 0.0 && y == 0.0 && angleDeg == 0.0 {
                 accessoryItemOffsets4x.removeValue(forKey: previewAccessory.rawValue)
             } else {
-                accessoryItemOffsets4x[previewAccessory.rawValue] = NudgePetSocketPoint(x: x, y: y)
+                accessoryItemOffsets4x[previewAccessory.rawValue] = NudgePetSocketPoint(x: x, y: y, angleDeg: angleDeg)
             }
         }
     }
 
     private func resetActiveAccessoryOffset() {
-        setActiveAccessoryOffset(x: 0.0, y: 0.0)
+        setActiveAccessoryOffset(x: 0.0, y: 0.0, angleDeg: 0.0)
     }
 
-    private func effectivePreviewSocket4x(for accessory: PetSeasonalAccessory) -> CGPoint {
-        let baseX: Double = (accessory.slot == .hat) ? headSocketX4x : pawSocketX4x
-        let baseY: Double = (accessory.slot == .hat) ? headSocketY4x : pawSocketY4x
+    private func effectivePreviewTransform4x(for accessory: PetSeasonalAccessory) -> (offset: CGPoint, angleDeg: Double) {
+        let baseX: Double
+        let baseY: Double
+        let baseAngle: Double
+        switch accessory.slot {
+        case .hat:
+            baseX = headSocketX4x
+            baseY = headSocketY4x
+            baseAngle = headSocketAngleDeg
+        case .eyes:
+            baseX = eyesSocketX4x
+            baseY = eyesSocketY4x
+            baseAngle = eyesSocketAngleDeg
+        case .paw:
+            baseX = pawSocketX4x
+            baseY = pawSocketY4x
+            baseAngle = pawSocketAngleDeg
+        }
         let item = accessoryItemOffsets4x[accessory.rawValue]
-        return CGPoint(x: baseX + (item?.x ?? 0.0), y: baseY + (item?.y ?? 0.0))
+        return (
+            offset: CGPoint(x: baseX + (item?.x ?? 0.0), y: baseY + (item?.y ?? 0.0)),
+            angleDeg: baseAngle + (item?.angleDeg ?? 0.0)
+        )
     }
 
     @ViewBuilder
@@ -772,7 +845,9 @@ public struct CustomPetEditorSheet: View {
         previewSize: CGSize,
         previewScale: CGFloat
     ) -> some View {
-        let effSocket4x = effectivePreviewSocket4x(for: accessory)
+        let effTransform = effectivePreviewTransform4x(for: accessory)
+        let effSocket4x = effTransform.offset
+        let effAngleDeg = effTransform.angleDeg
         let dragGesture = DragGesture(minimumDistance: 0)
             .onChanged { value in
                 let origin = dragStartSocket4x ?? CGPoint(x: activeAccessoryX, y: activeAccessoryY)
@@ -783,17 +858,18 @@ public struct CustomPetEditorSheet: View {
                 let dy4x = Double(value.translation.height / previewScale)
                 let nextX = min(40.0, max(-40.0, ((origin.x + dx4x) * 2.0).rounded() / 2.0))
                 let nextY = min(40.0, max(-40.0, ((origin.y + dy4x) * 2.0).rounded() / 2.0))
-                setActiveAccessoryOffset(x: nextX, y: nextY)
+                setActiveAccessoryOffset(x: nextX, y: nextY, angleDeg: activeAccessoryAngle)
             }
             .onEnded { _ in
                 dragStartSocket4x = nil
             }
 
         switch accessory {
-        case .santaHat:
+        case .santaHat, .gat, .sunglasses, .swirlGlasses:
             if let accImage = accessory.image {
                 let accLayout = accessory.layout(
                     headSocketOffset4x: effSocket4x,
+                    angleOffsetDeg: effAngleDeg,
                     headTrack4x: headTrack4x,
                     frameIndex: frameIndex,
                     petFrameSize: previewSize
@@ -809,6 +885,7 @@ public struct CustomPetEditorSheet: View {
         case .rubberDuck:
             let accLayout = accessory.layout(
                 headSocketOffset4x: effSocket4x,
+                angleOffsetDeg: effAngleDeg,
                 headTrack4x: headTrack4x,
                 frameIndex: frameIndex,
                 petFrameSize: previewSize
@@ -820,6 +897,7 @@ public struct CustomPetEditorSheet: View {
         case .miniSnowman:
             let accLayout = accessory.layout(
                 headSocketOffset4x: effSocket4x,
+                angleOffsetDeg: effAngleDeg,
                 headTrack4x: headTrack4x,
                 frameIndex: frameIndex,
                 petFrameSize: previewSize
@@ -831,6 +909,8 @@ public struct CustomPetEditorSheet: View {
         case .nationalFlag:
             let flagLayout = PetSeasonalAccessory.flagLayout(
                 pawSocketOffset4x: effSocket4x,
+                angleOffsetDeg: effAngleDeg,
+                headTrack4x: headTrack4x,
                 frameIndex: frameIndex,
                 petFrameSize: previewSize
             )
@@ -838,7 +918,8 @@ public struct CustomPetEditorSheet: View {
                 flagEmoji: NationalHolidayCatalog.flagEmoji(for: settings.effectiveFlagRegionCode),
                 size: flagLayout.size,
                 waveAngle: flagLayout.waveAngle,
-                isMirrored: false
+                isMirrored: false,
+                renderStyle: NationalHolidayCatalog.pawRenderStyle(for: settings.effectiveFlagRegionCode)
             )
             .offset(x: flagLayout.origin.x, y: flagLayout.origin.y)
             .gesture(dragGesture)

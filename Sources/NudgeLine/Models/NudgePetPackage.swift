@@ -18,10 +18,16 @@ public struct CustomPetHeadTrackPoint: Codable, Hashable, Sendable {
 public struct NudgePetSocketPoint: Codable, Hashable, Sendable {
     public var x: Double
     public var y: Double
+    public var angleDeg: Double?
 
-    public init(x: Double, y: Double) {
+    public init(x: Double, y: Double, angleDeg: Double? = nil) {
         self.x = x
         self.y = y
+        if let angleDeg, angleDeg.isFinite, angleDeg != 0.0 {
+            self.angleDeg = angleDeg
+        } else {
+            self.angleDeg = nil
+        }
     }
 }
 
@@ -66,10 +72,13 @@ public struct DecodedNudgePet {
     public let supportsAccessories: Bool
     public let headSocketOffsetX4x: Double
     public let headSocketOffsetY4x: Double
+    public let headSocketAngleDeg: Double
     public let eyesSocketOffsetX4x: Double
     public let eyesSocketOffsetY4x: Double
+    public let eyesSocketAngleDeg: Double
     public let pawSocketOffsetX4x: Double
     public let pawSocketOffsetY4x: Double
+    public let pawSocketAngleDeg: Double
     public let accessoryItemOffsets4x: [String: NudgePetSocketPoint]
     public let headTrack4x: [CustomPetHeadTrackPoint]
     public let snackEmoji: String
@@ -83,7 +92,12 @@ public struct NudgePetPackage: Codable, Sendable {
     public static let maxPackageBytes: Int = 10 * 1024 * 1024 // 10MB
     public static let maxFrameCount: Int = 30
     public static let maxFrameDimension: Int = 1024
-    public static let guideURL = URL(string: "https://github.com/rareram/NudgeLine/tree/main/docs/pet-maker")!
+    public static let guideURL = URL(string: "https://github.com/rareram/NudgePet-Maker")!
+    public static let guideURLKorean = URL(string: "https://github.com/rareram/NudgePet-Maker/blob/main/README_KR.md")!
+
+    public static func guideURL(for language: AppLanguage) -> URL {
+        language.isKorean ? guideURLKorean : guideURL
+    }
 
     public static var contentType: UTType {
         UTType(filenameExtension: fileExtension) ?? .json
@@ -209,10 +223,13 @@ public struct NudgePetPackage: Codable, Sendable {
         let hatSocket = acc?.hat ?? pkg.headSocket4x
         let safeHatX = clamp(hatSocket?.x ?? 0.0, min: -40.0, max: 40.0, fallback: 0.0)
         let safeHatY = clamp(hatSocket?.y ?? 0.0, min: -40.0, max: 40.0, fallback: 0.0)
+        let safeHatAngle = clamp(hatSocket?.angleDeg ?? 0.0, min: -45.0, max: 45.0, fallback: 0.0)
         let safeEyesX = clamp(acc?.eyes?.x ?? 0.0, min: -40.0, max: 40.0, fallback: 0.0)
         let safeEyesY = clamp(acc?.eyes?.y ?? 0.0, min: -40.0, max: 40.0, fallback: 0.0)
+        let safeEyesAngle = clamp(acc?.eyes?.angleDeg ?? 0.0, min: -45.0, max: 45.0, fallback: 0.0)
         let safePawX = clamp(acc?.paw?.x ?? 0.0, min: -40.0, max: 40.0, fallback: 0.0)
         let safePawY = clamp(acc?.paw?.y ?? 0.0, min: -40.0, max: 40.0, fallback: 0.0)
+        let safePawAngle = clamp(acc?.paw?.angleDeg ?? 0.0, min: -45.0, max: 45.0, fallback: 0.0)
 
         var safeItemOffsets: [String: NudgePetSocketPoint] = [:]
         if let rawOffsets = acc?.itemOffsets {
@@ -221,8 +238,9 @@ public struct NudgePetPackage: Codable, Sendable {
                 guard !key.isEmpty else { continue }
                 let cx = clamp(pt.x, min: -40.0, max: 40.0, fallback: 0.0)
                 let cy = clamp(pt.y, min: -40.0, max: 40.0, fallback: 0.0)
-                if cx != 0.0 || cy != 0.0 {
-                    safeItemOffsets[key] = NudgePetSocketPoint(x: cx, y: cy)
+                let ca = clamp(pt.angleDeg ?? 0.0, min: -45.0, max: 45.0, fallback: 0.0)
+                if cx != 0.0 || cy != 0.0 || ca != 0.0 {
+                    safeItemOffsets[key] = NudgePetSocketPoint(x: cx, y: cy, angleDeg: ca)
                 }
             }
         }
@@ -245,10 +263,13 @@ public struct NudgePetPackage: Codable, Sendable {
             supportsAccessories: safeSupportsAccessories,
             headSocketOffsetX4x: safeHatX,
             headSocketOffsetY4x: safeHatY,
+            headSocketAngleDeg: safeHatAngle,
             eyesSocketOffsetX4x: safeEyesX,
             eyesSocketOffsetY4x: safeEyesY,
+            eyesSocketAngleDeg: safeEyesAngle,
             pawSocketOffsetX4x: safePawX,
             pawSocketOffsetY4x: safePawY,
+            pawSocketAngleDeg: safePawAngle,
             accessoryItemOffsets4x: safeItemOffsets,
             headTrack4x: safeTrack,
             snackEmoji: safeSnack,
@@ -277,7 +298,8 @@ public struct NudgePetPackage: Codable, Sendable {
 
         let hatSocket = NudgePetSocketPoint(
             x: clamp(pet.headSocketOffsetX4x, min: -40.0, max: 40.0, fallback: 0.0),
-            y: clamp(pet.headSocketOffsetY4x, min: -40.0, max: 40.0, fallback: 0.0)
+            y: clamp(pet.headSocketOffsetY4x, min: -40.0, max: 40.0, fallback: 0.0),
+            angleDeg: clamp(pet.headSocketAngleDeg, min: -45.0, max: 45.0, fallback: 0.0)
         )
         var cleanItemOffsets: [String: NudgePetSocketPoint] = [:]
         for (rawKey, pt) in pet.accessoryItemOffsets4x.prefix(32) {
@@ -285,8 +307,9 @@ public struct NudgePetPackage: Codable, Sendable {
             guard !key.isEmpty else { continue }
             let cx = clamp(pt.x, min: -40.0, max: 40.0, fallback: 0.0)
             let cy = clamp(pt.y, min: -40.0, max: 40.0, fallback: 0.0)
-            if cx != 0.0 || cy != 0.0 {
-                cleanItemOffsets[key] = NudgePetSocketPoint(x: cx, y: cy)
+            let ca = clamp(pt.angleDeg ?? 0.0, min: -45.0, max: 45.0, fallback: 0.0)
+            if cx != 0.0 || cy != 0.0 || ca != 0.0 {
+                cleanItemOffsets[key] = NudgePetSocketPoint(x: cx, y: cy, angleDeg: ca)
             }
         }
 
@@ -295,11 +318,13 @@ public struct NudgePetPackage: Codable, Sendable {
             hat: hatSocket,
             eyes: NudgePetSocketPoint(
                 x: clamp(pet.eyesSocketOffsetX4x, min: -40.0, max: 40.0, fallback: 0.0),
-                y: clamp(pet.eyesSocketOffsetY4x, min: -40.0, max: 40.0, fallback: 0.0)
+                y: clamp(pet.eyesSocketOffsetY4x, min: -40.0, max: 40.0, fallback: 0.0),
+                angleDeg: clamp(pet.eyesSocketAngleDeg, min: -45.0, max: 45.0, fallback: 0.0)
             ),
             paw: NudgePetSocketPoint(
                 x: clamp(pet.pawSocketOffsetX4x, min: -40.0, max: 40.0, fallback: 0.0),
-                y: clamp(pet.pawSocketOffsetY4x, min: -40.0, max: 40.0, fallback: 0.0)
+                y: clamp(pet.pawSocketOffsetY4x, min: -40.0, max: 40.0, fallback: 0.0),
+                angleDeg: clamp(pet.pawSocketAngleDeg, min: -45.0, max: 45.0, fallback: 0.0)
             ),
             itemOffsets: cleanItemOffsets.isEmpty ? nil : cleanItemOffsets
         )

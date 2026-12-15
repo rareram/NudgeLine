@@ -1,0 +1,38 @@
+/* NudgeLine AppIntents & Focus Filters Localization (Korean) */
+"Refresh NudgeLine Schedule" = "NudgeLine 일정 새로고침";
+"Refreshes today's calendar events and reminders on the NudgeLine timeline bar." = "NudgeLine 타임라인 바의 오늘 일정과 미리알림을 즉시 새로고침합니다.";
+"Toggle NudgeLine Pet Visibility" = "NudgeLine 펫 표시 토글";
+"Toggles the visibility of the pet companion on the timeline bar." = "타임라인 바 위 마스코트 펫 표시 여부를 전환합니다.";
+"Toggle NudgeLine Pet Snooze" = "NudgeLine 펫 잠시 숨김";
+"Temporarily snoozes or wakes the mascot pet on the timeline bar." = "타임라인 바의 펫을 설정 시간 동안 잠시 숨기거나 다시 깨웁니다.";
+"Open NudgeLine Mini Calendar" = "NudgeLine 미니 달력 열기";
+"Opens or closes the NudgeLine mini calendar popover from the menu bar." = "메뉴바에서 NudgeLine 미니 달력을 열거나 닫습니다.";
+"Set NudgeLine Pet" = "NudgeLine 펫 변경";
+"Switches the active mascot pet on the NudgeLine timeline bar to a built-in or custom pet." = "NudgeLine 타임라인 바의 마스코트 펫을 기본 펫 또는 커스텀 펫으로 변경합니다.";
+"Set NudgeLine Focus Filter" = "NudgeLine 집중 모드 필터";
+"Automatically hide the timeline bar or mascot pet while this Focus is active." = "이 집중 모드가 켜져 있는 동안 타임라인 바나 펫을 자동으로 숨깁니다.";
+
+"Pet" = "펫";
+"Custom Pet Name" = "커스텀 펫 이름";
+"Set NudgeLine pet to ${pet}" = "NudgeLine 펫을 ${pet}(으)로 변경";
+"Set NudgeLine pet to ${pet} named ${customPetName}" = "NudgeLine 펫을 ${pet}(${customPetName})(으)로 변경";
+"Hide Timeline Bar" = "타임라인 바 숨기기";
+"Hide Mascot Pet" = "마스코트 펫 숨기기";
+"Timeline bar and pet hidden during Focus" = "집중 모드 동안 타임라인 바와 펫 숨김";
+"Timeline bar visible, pet hidden during Focus" = "집중 모드 동안 타임라인 바 유지, 펫만 숨김";
+"Show Timeline Bar & Pet" = "타임라인 바와 펫 모두 표시";
+"Default NudgeLine visibility" = "NudgeLine 기본 표시 설정 사용";
+
+"NudgeLine Pet" = "NudgeLine 펫";
+"Calico Cat" = "삼색고양이";
+"Jindo Dog" = "진도백구";
+"White Tiger" = "백호";
+"Moon Bear" = "반달곰";
+"Sapsali" = "삽살이";
+"Custom Pet" = "커스텀 펫";
+
+"Refresh Schedule" = "일정 새로고침";
+"Toggle Pet" = "펫 토글";
+"Snooze Pet" = "펫 잠시 숨김";
+"Mini Calendar" = "미니 달력";
+"Set Pet" = "펫 변경";

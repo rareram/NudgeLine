@@ -69,14 +69,10 @@ brew upgrade rareram/tap/nudgeline
 
 ### 3. 首次启动权限与安全须知
 
-NudgeLine 目前处于开源发布阶段，首次运行时需进行 macOS 标准的系统权限确认：
+NudgeLine 已通过 Apple Developer ID 正式代码签名并完成 Apple 公证 (Notarization)，首次运行仅需确认 macOS 标准系统权限：
 
-1. **Gatekeeper 安全提示确认 (仅首次启动)**:
-   - 由于未包含商业开发者证书，首次启动时可能会弹出安全拦截提示。
-   - 在“应用程序”文件夹中对 `NudgeLine.app` **右键 (或按住 Control 点击) > 选择 [打开]**，或在终端中运行：
-     ```bash
-     xattr -cr /Applications/NudgeLine.app
-     ```
+1. **Apple 正式签名与公证**:
+   - 官方 `.dmg` 已完成 Apple Developer ID 签名与公证，无需绕过 Gatekeeper 或在终端执行额外命令，拖入“应用程序”文件夹后即可直接打开。
 2. **日历与提醒事项访问权限 (TCC)**:
    - 首次启动时会弹出系统提示，请求读取日程和提醒事项以渲染时间线。
    - 您可随时在 **系统设置 > 隐私与安全性 > 日历 / 提醒事项** 中审查和管理权限状态。
@@ -115,7 +111,7 @@ NudgeLine 目前处于开源发布阶段，首次运行时需进行 macOS 标准
   - `vortex`: 像小漩涡一样转着圈消失。
   - `squish`: 像果冻一样贴边压扁躲起来。
   - `smoke`: 像一缕轻烟慢慢散开。
-- **可分享的自定义宠物（`.nudgepet`）**: 通过 5 重本地安全校验的单文件 `.nudgepet` 包（最多 30 帧）一键导入或导出分享，支持各配饰位置拖拽微调、专属零食表情、拟声词及躲藏位置实时预览（详见 [`.nudgepet` 格式指南](docs/pet-maker/README.md)）。
+- **可分享的自定义宠物（`.nudgepet`）**: 通过 5 重本地安全校验的单文件 `.nudgepet` 包（最多 30 帧）一键导入或导出分享，支持各配饰位置拖拽微调、专属零食表情、拟声词及躲藏位置实时预览（详见 [`.nudgepet` 格式指南](https://github.com/rareram/NudgePet-Maker)）。
 - **宠物小憩 (Snooze)**: 点击时间指示器或悬浮提示即可让宠物暂时躲起来，并显示柔和的呼吸光晕与倒计时。
 
 ### 4. 时间线里的 Apple“提醒事项”

@@ -149,6 +149,7 @@ public enum NudgeLineURLRoute: Equatable, Sendable {
     case calendar
     case settings
     case onboarding
+    case selectPet(query: String)
 
     public static func parse(_ url: URL) -> NudgeLineURLRoute? {
         guard url.scheme?.lowercased() == "nudgeline" else { return nil }
@@ -169,6 +170,14 @@ public enum NudgeLineURLRoute: Equatable, Sendable {
             return .settings
         case "onboarding", "guide":
             return .onboarding
+        case "pet", "set-pet":
+            if let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
+               let value = comps.queryItems?.first(where: { $0.name == "name" || $0.name == "id" })?.value?
+                .trimmingCharacters(in: .whitespacesAndNewlines),
+               !value.isEmpty {
+                return .selectPet(query: value)
+            }
+            return nil
         default:
             return nil
         }

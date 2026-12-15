@@ -42,12 +42,13 @@ public enum PetAccessoryOption: String, Codable, CaseIterable, Identifiable, Sen
         }
     }
 
-    /// 다중 슬롯(모자 + 앞발) 지원 소품 목록 해석
+    /// 다중 슬롯(모자 + 얼굴 + 앞발) 지원 소품 목록 해석
     public func resolvedAccessories(
         at date: Date = Date(),
         calendar: Calendar = Calendar.current,
         regionCode: String? = NationalHolidayCatalog.currentRegionCode,
         manualHat: PetSeasonalAccessory? = nil,
+        manualEyes: PetSeasonalAccessory? = nil,
         manualPaw: PetSeasonalAccessory? = nil
     ) -> [PetSeasonalAccessory] {
         switch self {
@@ -63,7 +64,11 @@ public enum PetAccessoryOption: String, Codable, CaseIterable, Identifiable, Sen
         case .nationalFlag:
             return [.nationalFlag]
         case .custom:
+            // Z-Order: 얼굴(eyes) -> 모자(hat) -> 앞발(paw) 순으로 배치해 머리 소품이 얼굴 소품 위 레이어에 렌더링되도록 보장
             var result: [PetSeasonalAccessory] = []
+            if let eyes = manualEyes, eyes.slot == .eyes {
+                result.append(eyes)
+            }
             if let hat = manualHat, hat.slot == .hat {
                 result.append(hat)
             }
@@ -76,8 +81,16 @@ public enum PetAccessoryOption: String, Codable, CaseIterable, Identifiable, Sen
 }
 
 public enum PetAccessorySlot: String, Codable, CaseIterable, Sendable {
-    case hat  = "hat"  // 머리 위 (산타모자, 노란 오리, 작은 눈사람)
-    case paw  = "paw"  // 왼앞발 (국기 등)
+    case hat  = "hat"  // 머리 위 (산타모자, 갓, 노란 오리, 작은 눈사람)
+    case eyes = "eyes" // 얼굴/눈 (선글라스)
+    case paw  = "paw"  // 왼앞발 (국기, 꽃·하트 소품)
+}
+
+public enum PawEmojiRenderStyle: Equatable, Sendable {
+    case flagWithPole  // 일반 국가 국기 (벡터 깃대 + 이모지)
+    case bouquet       // 꽃다발 (좌상단 꽃·우하단 줄기 -> 좌우 반전 + waveAngle - 45도)
+    case stemVertical  // 수직 줄기 꽃 (장미 등 -> 하단 피벗 + waveAngle 그대로)
+    case centered      // 중앙 대칭형 소품 (벚꽃, 데이지, 하트 -> 손바닥 안착, 몸통 기울기만 반영)
 }
 
 // MARK: - 1-2. 11개국 축하 국경일 카탈로그 (Locale.current.region 기반, 추모일 제외)
@@ -143,8 +156,42 @@ public enum NationalHolidayCatalog {
         return holidays.first { $0.regionCode == code && $0.month == month && $0.day == day }
     }
 
-    /// ISO 3166-1 alpha-2 국가 코드를 Apple Color Emoji 국기 문자열로 변환
+    /// 특수 앞발 소품 코드 (꽃다발, 장미, 벚꽃, 데이지, 하트)
+    public static let specialPawCodes: [String] = [
+        "SPECIAL_BOUQUET",
+        "SPECIAL_ROSE",
+        "SPECIAL_CHERRY_BLOSSOM",
+        "SPECIAL_BLOSSOM",
+        "SPECIAL_HEART"
+    ]
+
+    public static func pawRenderStyle(for code: String?) -> PawEmojiRenderStyle {
+        switch code {
+        case "SPECIAL_BOUQUET":
+            return .bouquet
+        case "SPECIAL_ROSE":
+            return .stemVertical
+        case "SPECIAL_CHERRY_BLOSSOM", "SPECIAL_BLOSSOM", "SPECIAL_HEART":
+            return .centered
+        default:
+            return .flagWithPole
+        }
+    }
+
+    public static func isStandalonePawEmoji(for code: String?) -> Bool {
+        pawRenderStyle(for: code) != .flagWithPole
+    }
+
+    /// ISO 3166-1 alpha-2 국가 코드 또는 특수 앞발 코드를 Apple Color Emoji 문자열로 변환
     public static func flagEmoji(for regionCode: String?) -> String {
+        switch regionCode {
+        case "SPECIAL_BOUQUET":        return "💐"
+        case "SPECIAL_ROSE":           return "🌹"
+        case "SPECIAL_CHERRY_BLOSSOM": return "🌸"
+        case "SPECIAL_BLOSSOM":        return "🌼"
+        case "SPECIAL_HEART":          return "❤️"
+        default: break
+        }
         let code = (regionCode ?? "KR").uppercased()
         guard code.count == 2, code.unicodeScalars.allSatisfy({ $0.value >= 65 && $0.value <= 90 }) else {
             return "🏳️"
@@ -159,10 +206,42 @@ public enum NationalHolidayCatalog {
         return String(scalars)
     }
 
-    /// 수동 국기 선택 메뉴용 11개국 목록 (중복 제거, 고정 순서)
+    public static func localizedSpecialPawName(for code: String, language: AppLanguage) -> String {
+        switch code {
+        case "SPECIAL_BOUQUET":        return L10n.tr(.petAccessoryBouquet, lang: language)
+        case "SPECIAL_ROSE":           return L10n.tr(.petAccessoryRose, lang: language)
+        case "SPECIAL_CHERRY_BLOSSOM": return L10n.tr(.petAccessoryCherryBlossom, lang: language)
+        case "SPECIAL_BLOSSOM":        return L10n.tr(.petAccessoryDaisy, lang: language)
+        case "SPECIAL_HEART":          return L10n.tr(.petAccessoryHeart, lang: language)
+        default:                       return localizedRegionName(for: code, language: language)
+        }
+    }
+
+    /// 축하 국경일 자동 말풍선 지원 11개국 목록
     public static let supportedRegionCodes: [String] = [
         "KR", "US", "CA", "JP", "CN", "TW", "FR", "DE", "NL", "ES", "RU"
     ]
+
+    /// Apple Foundation 내장 ISO 3166-1 alpha-2 전 세계 국가·지역 코드 목록 (2글자 영문 대문자, Apple 국기 이모지 1:1 매핑)
+    private static let allISORegionCodes: [String] = {
+        let codes = Locale.Region.isoRegions
+            .filter { $0.subRegions.isEmpty }
+            .map { $0.identifier.uppercased() }
+            .filter { code in
+                code.count == 2 && code.unicodeScalars.allSatisfy { $0.value >= 65 && $0.value <= 90 }
+            }
+        return Array(Set(codes))
+    }()
+
+    /// 현재 UI 언어 기준 가나다/알파벳순 정렬된 전 세계 국기 선택 목록
+    public static func allFlagRegionCodes(language: AppLanguage) -> [String] {
+        allISORegionCodes.sorted { lhs, rhs in
+            let lName = localizedRegionName(for: lhs, language: language)
+            let rName = localizedRegionName(for: rhs, language: language)
+            let cmp = lName.localizedStandardCompare(rName)
+            return cmp == .orderedSame ? (lhs < rhs) : (cmp == .orderedAscending)
+        }
+    }
 
     public static func localizedRegionName(for regionCode: String, language: AppLanguage) -> String {
         let localeId: String
@@ -179,30 +258,42 @@ public enum NationalHolidayCatalog {
 // MARK: - 2. 시즌 소품 정의 및 좌표 계산 (소켓 + 16프레임 공통 머리 트랙)
 public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Codable, Sendable {
     case santaHat     = "santaHat"
+    case gat          = "gat"
     case rubberDuck   = "rubberDuck"
     case miniSnowman  = "miniSnowman"
+    case sunglasses   = "sunglasses"
+    case swirlGlasses = "swirlGlasses"
     case nationalFlag = "nationalFlag"
 
     public var id: String { rawValue }
 
     public var slot: PetAccessorySlot {
         switch self {
-        case .santaHat, .rubberDuck, .miniSnowman:
+        case .santaHat, .gat, .rubberDuck, .miniSnowman:
             return .hat
+        case .sunglasses, .swirlGlasses:
+            return .eyes
         case .nationalFlag:
             return .paw
         }
     }
 
     public static var hatAccessories: [PetSeasonalAccessory] {
-        [.santaHat, .rubberDuck, .miniSnowman]
+        [.santaHat, .gat, .rubberDuck, .miniSnowman]
+    }
+
+    public static var eyesAccessories: [PetSeasonalAccessory] {
+        [.sunglasses, .swirlGlasses]
     }
 
     public func title(lang: AppLanguage = .system) -> String {
         switch self {
         case .santaHat:     return L10n.tr(.petAccessorySantaHat, lang: lang)
+        case .gat:          return L10n.tr(.petAccessoryGat, lang: lang)
         case .rubberDuck:   return L10n.tr(.petAccessoryRubberDuck, lang: lang)
         case .miniSnowman:  return L10n.tr(.petAccessoryMiniSnowman, lang: lang)
+        case .sunglasses:   return L10n.tr(.petAccessorySunglasses, lang: lang)
+        case .swirlGlasses: return L10n.tr(.petAccessorySwirlGlasses, lang: lang)
         case .nationalFlag: return L10n.tr(.petAccessoryFlag, lang: lang)
         }
     }
@@ -212,7 +303,7 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Codable, S
         switch self {
         case .santaHat:
             return .dateRange(startMonth: 12, startDay: 20, endMonth: 12, endDay: 26)
-        case .rubberDuck, .miniSnowman, .nationalFlag:
+        case .gat, .rubberDuck, .miniSnowman, .sunglasses, .swirlGlasses, .nationalFlag:
             return nil
         }
     }
@@ -238,15 +329,24 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Codable, S
         switch self {
         case .santaHat:
             return CGPoint(x: 55.25, y: -10.25)
+        case .gat:
+            // 레퍼런스 실측 기준: 160x232 @4x 펫 프레임 위 시계방향 17도 기울기로 이마 위 깊숙이 안착
+            return CGPoint(x: 8.5, y: -34.5)
         case .rubberDuck:
             // 펫 정수리(y≈30 @4x) 중앙 위 안착
             return CGPoint(x: 50.0, y: -32.0)
         case .miniSnowman:
             // 펫 정수리(y≈30 @4x) 중앙 위 안착 (2단 눈사람)
             return CGPoint(x: 52.0, y: -48.0)
+        case .sunglasses:
+            // 레퍼런스 실측 기준: 삼색고양이 양눈 중심(76.0, 59.8 @4x), 15도 기울기
+            return CGPoint(x: 23.0, y: 41.0)
+        case .swirlGlasses:
+            // 레퍼런스 실측 기준: 삼색고양이 양눈 중심(75.0, 57.8 @4x), 15도 기울기
+            return CGPoint(x: 16.0, y: 27.3)
         case .nationalFlag:
-            // 펫 기준 왼앞발(정면 우측 안쪽 손바닥 x≈97, y≈120 @4x)에 깃대 맨 아래 끝(y=1.0) 밀착
-            return CGPoint(x: 88.0, y: 36.0)
+            // 펫 기준 왼앞발 손바닥 중심(99, 126 @4x)에 깃대 맨 아래 끝(x=0.14, y=1.0) 밀착
+            return CGPoint(x: 87.0, y: 30.0)
         }
     }
 
@@ -255,12 +355,18 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Codable, S
         switch self {
         case .santaHat:
             return CGSize(width: 103.75, height: 131.75)
+        case .gat:
+            return CGSize(width: 174.0, height: 106.5)
         case .rubberDuck:
             return CGSize(width: 76.0, height: 68.0)
         case .miniSnowman:
             return CGSize(width: 70.0, height: 84.0)
+        case .sunglasses:
+            return CGSize(width: 106.0, height: 37.5)
+        case .swirlGlasses:
+            return CGSize(width: 118.0, height: 61.0)
         case .nationalFlag:
-            return CGSize(width: 64.0, height: 84.0)
+            return CGSize(width: 84.0, height: 96.0)
         }
     }
 
@@ -269,6 +375,12 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Codable, S
         switch self {
         case .santaHat:
             return Self.cachedSantaHatImage
+        case .gat:
+            return GatAccessoryAsset.cachedImage
+        case .sunglasses:
+            return EyewearAccessoryAsset.cachedSunglassesImage
+        case .swirlGlasses:
+            return EyewearAccessoryAsset.cachedSwirlGlassesImage
         case .rubberDuck, .miniSnowman, .nationalFlag:
             return nil
         }
@@ -290,109 +402,149 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Codable, S
 
     private static let catTrack4x: [(dx: CGFloat, dy: CGFloat, ccwDeg: Double)] = [
         (  0.00,   0.00,   0.00),
-        ( -0.83,   0.48,   0.42),
-        ( -1.78,   0.67,   1.09),
-        ( -2.70,   0.53,   1.90),
-        ( -3.45,   0.11,   2.71),
-        ( -3.92,  -0.54,   3.42),
-        ( -4.02,  -1.33,   3.91),
-        ( -3.74,  -2.14,   4.11),
-        ( -3.14,  -2.87,   4.00),
-        ( -2.30,  -3.39,   3.60),
-        ( -1.36,  -3.63,   2.95),
-        ( -0.46,  -3.52,   2.16),
-        (  0.27,  -3.09,   1.33),
-        (  0.72,  -2.40,   0.61),
-        (  0.83,  -1.56,   0.10),
-        (  0.58,  -0.72,  -0.11)
+        ( -0.82,   0.77,   0.53),
+        ( -1.74,   1.41,   1.26),
+        ( -2.61,   1.77,   2.06),
+        ( -3.31,   1.77,   2.81),
+        ( -3.72,   1.41,   3.46),
+        ( -3.79,   0.77,   3.93),
+        ( -3.50,   0.00,   4.17),
+        ( -2.90,  -0.75,   4.13),
+        ( -2.08,  -1.38,   3.77),
+        ( -1.16,  -1.81,   3.12),
+        ( -0.29,  -2.02,   2.25),
+        (  0.41,  -2.02,   1.31),
+        (  0.82,  -1.81,   0.49),
+        (  0.89,  -1.38,  -0.05),
+        (  0.60,  -0.75,  -0.22)
     ]
 
     private static let dogTrack4x: [(dx: CGFloat, dy: CGFloat, ccwDeg: Double)] = [
         (  0.00,   0.00,   0.00),
-        ( -1.34,   0.42,   0.88),
-        ( -2.68,   0.36,   2.01),
-        ( -3.65,  -0.09,   3.04),
-        ( -4.09,  -0.75,   3.76),
-        ( -4.05,  -1.43,   4.09),
-        ( -3.74,  -2.01,   4.15),
-        ( -3.36,  -2.46,   4.11),
-        ( -2.99,  -2.84,   4.03),
-        ( -2.57,  -3.17,   3.88),
-        ( -1.96,  -3.43,   3.52),
-        ( -1.09,  -3.50,   2.84),
-        ( -0.08,  -3.27,   1.86),
-        (  0.80,  -2.68,   0.80),
-        (  1.22,  -1.79,  -0.03),
-        (  0.94,  -0.81,  -0.34)
+        ( -1.31,   0.86,   0.95),
+        ( -2.59,   1.44,   2.10),
+        ( -3.50,   1.62,   3.10),
+        ( -3.86,   1.39,   3.72),
+        ( -3.76,   0.90,   3.97),
+        ( -3.41,   0.31,   3.97),
+        ( -3.04,  -0.26,   3.93),
+        ( -2.72,  -0.75,   3.91),
+        ( -2.37,  -1.19,   3.83),
+        ( -1.84,  -1.59,   3.52),
+        ( -1.04,  -1.94,   2.84),
+        ( -0.07,  -2.15,   1.82),
+        (  0.78,  -2.08,   0.71),
+        (  1.19,  -1.66,  -0.14),
+        (  0.92,  -0.92,  -0.41)
     ]
 
     private static let tigerTrack4x: [(dx: CGFloat, dy: CGFloat, ccwDeg: Double)] = [
         (  0.00,   0.00,   0.00),
-        ( -0.82,   0.54,   0.42),
-        ( -1.77,   0.78,   1.07),
-        ( -2.69,   0.69,   1.86),
-        ( -3.44,   0.31,   2.66),
-        ( -3.90,  -0.33,   3.36),
-        ( -4.00,  -1.13,   3.85),
-        ( -3.72,  -1.97,   4.05),
-        ( -3.12,  -2.74,   3.94),
-        ( -2.28,  -3.31,   3.53),
-        ( -1.34,  -3.60,   2.89),
-        ( -0.45,  -3.54,   2.10),
-        (  0.28,  -3.15,   1.29),
-        (  0.73,  -2.47,   0.58),
-        (  0.83,  -1.63,   0.09),
-        (  0.58,  -0.76,  -0.11)
+        ( -0.89,   0.90,   0.49),
+        ( -1.87,   1.62,   1.19),
+        ( -2.80,   1.99,   1.96),
+        ( -3.54,   1.94,   2.70),
+        ( -3.96,   1.52,   3.33),
+        ( -4.02,   0.86,   3.81),
+        ( -3.69,   0.12,   4.07),
+        ( -3.03,  -0.58,   4.08),
+        ( -2.15,  -1.15,   3.79),
+        ( -1.16,  -1.59,   3.20),
+        ( -0.23,  -1.89,   2.37),
+        (  0.50,  -2.02,   1.46),
+        (  0.93,  -1.92,   0.62),
+        (  0.98,  -1.54,   0.05),
+        (  0.66,  -0.87,  -0.17)
     ]
 
     private static let bearTrack4x: [(dx: CGFloat, dy: CGFloat, ccwDeg: Double)] = [
         (  0.00,   0.00,   0.00),
-        ( -1.53,   0.53,   0.62),
-        ( -3.33,   0.72,   1.48),
-        ( -4.99,   0.54,   2.38),
-        ( -6.24,   0.06,   3.13),
-        ( -6.95,  -0.61,   3.64),
-        ( -7.13,  -1.33,   3.93),
-        ( -6.88,  -2.02,   4.04),
-        ( -6.27,  -2.60,   4.00),
-        ( -5.33,  -3.03,   3.78),
-        ( -4.08,  -3.26,   3.34),
-        ( -2.59,  -3.25,   2.64),
-        ( -1.05,  -2.97,   1.75),
-        (  0.25,  -2.41,   0.83),
-        (  0.98,  -1.64,   0.12),
-        (  0.90,  -0.78,  -0.18)
+        ( -1.45,   0.90,   0.47),
+        ( -3.17,   1.62,   1.23),
+        ( -4.81,   1.99,   2.13),
+        ( -6.07,   1.94,   2.99),
+        ( -6.81,   1.52,   3.65),
+        ( -7.00,   0.86,   4.03),
+        ( -6.71,   0.12,   4.10),
+        ( -6.01,  -0.58,   3.89),
+        ( -4.99,  -1.15,   3.46),
+        ( -3.70,  -1.59,   2.86),
+        ( -2.24,  -1.89,   2.15),
+        ( -0.80,  -2.02,   1.40),
+        (  0.37,  -1.92,   0.70),
+        (  0.98,  -1.54,   0.16),
+        (  0.87,  -0.87,  -0.10)
     ]
 
     private static let sapsareeTrack4x: [(dx: CGFloat, dy: CGFloat, ccwDeg: Double)] = [
         (  0.00,   0.00,   0.00),
-        ( -0.09,   1.60,  -2.34),
-        ( -0.26,   3.58,  -4.64),
-        ( -0.46,   5.68,  -6.58),
-        ( -0.63,   7.36,  -7.85),
-        ( -0.72,   8.00,  -8.24),
-        ( -0.69,   7.21,  -7.67),
-        ( -0.59,   5.07,  -6.23),
-        ( -0.46,   2.12,  -4.14),
-        ( -0.35,  -0.82,  -1.73),
-        ( -0.28,  -3.02,   0.61),
-        ( -0.23,  -4.10,   2.52),
-        ( -0.20,  -4.10,   3.72),
-        ( -0.14,  -3.40,   4.03),
-        ( -0.06,  -2.39,   3.43),
-        (  0.00,  -1.28,   2.02)
+        (  0.00,   0.25,  -2.26),
+        (  0.00,   0.89,  -4.34),
+        (  0.00,   1.91,  -5.95),
+        (  0.00,   2.94,  -6.95),
+        (  0.00,   3.46,  -7.27),
+        (  0.00,   3.06,  -6.90),
+        (  0.00,   1.74,  -5.86),
+        (  0.00,  -0.10,  -4.22),
+        (  0.00,  -1.80,  -2.14),
+        (  0.00,  -2.80,   0.12),
+        (  0.00,  -2.86,   2.16),
+        (  0.00,  -2.18,   3.58),
+        (  0.00,  -1.24,   4.07),
+        (  0.00,  -0.49,   3.53),
+        (  0.00,  -0.13,   2.07)
     ]
 
-    /// 정수리 안착형 소품(오리·눈사람)의 펫별 정수리 높이 차이 보정 (@4x, 산타모자 기존 위치 보존)
+    /// 펫별 얼굴 회전 피벗(양눈 중심 @4x) — PetLandmarks 단일 진실 원천 참조
+    private static func facePivot4x(for petType: PetType) -> CGPoint {
+        petType.landmarks.facePivot4x
+    }
+
+    /// 펫별 갓 가로 중심 미세 보정 (@4x)
+    private func crownTopOffsetX4x(for petType: PetType) -> CGFloat {
+        switch self {
+        case .gat:
+            switch petType {
+            case .calicoCat:  return 0.0
+            case .jindoDog:   return 2.0
+            case .whiteTiger: return 0.0
+            case .moonBear:   return 1.5
+            case .sapsaree:   return 4.5
+            }
+        default:
+            return 0.0
+        }
+    }
+
+    /// 펫별 정수리 높이·머리 크기 차이 보정 (@4x, 산타모자 기존 위치 보존)
     private func crownTopOffsetY4x(for petType: PetType) -> CGFloat {
         switch self {
+        case .gat:
+            // 고양이·진도백구(상대적으로 작은 머리) 대비 호랑이·반달곰·삽살이 상단 보정
+            switch petType {
+            case .calicoCat, .jindoDog: return 0.0
+            case .whiteTiger, .moonBear: return -5.5
+            case .sapsaree: return -5.5
+            }
         case .rubberDuck, .miniSnowman:
             switch petType {
             case .calicoCat: return 9.0
             case .jindoDog:  return 8.0
             case .whiteTiger, .moonBear, .sapsaree: return 0.0
             }
-        case .santaHat, .nationalFlag:
+        case .santaHat, .sunglasses, .swirlGlasses, .nationalFlag:
+            return 0.0
+        }
+    }
+
+    /// 소품 자체 기본 착용 기울기 (시계방향 각도)
+    private var baseTiltDegrees: Double {
+        switch self {
+        case .gat:
+            return 17.0
+        case .sunglasses, .swirlGlasses:
+            return 15.0
+        default:
             return 0.0
         }
     }
@@ -403,24 +555,47 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Codable, S
         let tracks = Self.headTrack4x(for: petType)
         let safeIndex = ((frameIndex % tracks.count) + tracks.count) % tracks.count
         let track = tracks[safeIndex]
-        let socket = petType.headSocketOffset4x
+        let socket: CGPoint
+        switch slot {
+        case .eyes:
+            socket = petType.eyesSocketOffset4x
+        case .hat, .paw:
+            socket = petType.headSocketOffset4x
+        }
+        let crownDx = crownTopOffsetX4x(for: petType)
         let crownDy = crownTopOffsetY4x(for: petType)
 
+        // 얼굴 중심(facePivot4x) 기준 강체 2D 회전 보정:
+        // 모자(산타모자·갓·오리·눈사람)와 얼굴(선글라스·회오리 안경) 모두 펫 얼굴과 단일 강체처럼 0px 오차로 동기화
+        let staticX4x = baseOrigin4x.x + socket.x + crownDx
+        let staticY4x = baseOrigin4x.y + socket.y + crownDy
+        let itemCenterX4x = staticX4x + baseSize4x.width * 0.5
+        let itemCenterY4x = staticY4x + baseSize4x.height * 0.5
+        let pivot = Self.facePivot4x(for: petType)
+        let relX = itemCenterX4x - pivot.x
+        let relY = itemCenterY4x - pivot.y
+        let cwRad = -track.ccwDeg * .pi / 180.0
+        let cosA = cos(cwRad)
+        let sinA = sin(cwRad)
+        let rigidDx = relX * (cosA - 1.0) - relY * sinA
+        let rigidDy = relX * sinA + relY * (cosA - 1.0)
+
         let origin = CGPoint(
-            x: (baseOrigin4x.x + socket.x + track.dx) * scale,
-            y: (baseOrigin4x.y + socket.y + crownDy + track.dy) * scale
+            x: (staticX4x + track.dx + rigidDx) * scale,
+            y: (staticY4x + track.dy + rigidDy) * scale
         )
         let size = CGSize(
             width: baseSize4x.width * scale,
             height: baseSize4x.height * scale
         )
         // SwiftUI rotationEffect는 시계방향이 양수이므로 반시계 실측각의 부호를 반전
-        return (origin, size, Angle.degrees(-track.ccwDeg))
+        return (origin, size, Angle.degrees(baseTiltDegrees - track.ccwDeg))
     }
 
-    /// 커스텀 펫(.nudgepet) 소켓 오프셋 및 선택적 16프레임 트랙 기준 소품 배치 산출
+    /// 커스텀 펫(.nudgepet) 소켓 오프셋·각도 보정 및 16프레임 강체 2D 회전 기준 소품 배치 산출
     public func layout(
         headSocketOffset4x: CGPoint,
+        angleOffsetDeg: Double = 0.0,
         headTrack4x: [CustomPetHeadTrackPoint],
         frameIndex: Int,
         petFrameSize: CGSize
@@ -434,38 +609,87 @@ public enum PetSeasonalAccessory: String, CaseIterable, Identifiable, Codable, S
             track = CustomPetHeadTrackPoint(dx: 0.0, dy: 0.0, ccwDeg: 0.0)
         }
 
+        // 내장 펫과 동일한 얼굴 중심 피벗 기준 강체 2D 회전 보정
+        let staticX4x = baseOrigin4x.x + headSocketOffset4x.x
+        let staticY4x = baseOrigin4x.y + headSocketOffset4x.y
+        let itemCenterX4x = staticX4x + baseSize4x.width * 0.5
+        let itemCenterY4x = staticY4x + baseSize4x.height * 0.5
+        let pivot = CGPoint(x: 76.0 + headSocketOffset4x.x, y: 58.0 + headSocketOffset4x.y)
+        let relX = itemCenterX4x - pivot.x
+        let relY = itemCenterY4x - pivot.y
+        let cwRad = -track.ccwDeg * .pi / 180.0
+        let cosA = cos(cwRad)
+        let sinA = sin(cwRad)
+        let rigidDx = relX * (cosA - 1.0) - relY * sinA
+        let rigidDy = relX * sinA + relY * (cosA - 1.0)
+
         let origin = CGPoint(
-            x: (baseOrigin4x.x + headSocketOffset4x.x + CGFloat(track.dx)) * scale,
-            y: (baseOrigin4x.y + headSocketOffset4x.y + CGFloat(track.dy)) * scale
+            x: (staticX4x + CGFloat(track.dx) + rigidDx) * scale,
+            y: (staticY4x + CGFloat(track.dy) + rigidDy) * scale
         )
         let size = CGSize(
             width: baseSize4x.width * scale,
             height: baseSize4x.height * scale
         )
-        return (origin, size, Angle.degrees(-track.ccwDeg))
+        return (origin, size, Angle.degrees(baseTiltDegrees + angleOffsetDeg - track.ccwDeg))
     }
 
-    /// 왼앞발(paw) 소켓 기준 국기 깃대 배치 산출
+    /// 내장 펫 왼앞발(paw) 소켓 기준 국기·소품 배치 산출 (몸통 16프레임 움직임과 1:1 동기화, 독립 시소 운동 없음)
     public static func flagLayout(
-        pawSocketOffset4x: CGPoint,
+        for petType: PetType,
         frameIndex: Int,
         petFrameSize: CGSize
     ) -> (origin: CGPoint, size: CGSize, waveAngle: Angle) {
         let scale = petFrameSize.width / 160.0
         let base = PetSeasonalAccessory.nationalFlag.baseOrigin4x
         let baseSize = PetSeasonalAccessory.nationalFlag.baseSize4x
+        let paw = petType.pawSocketOffset4x
+        let tracks = Self.headTrack4x(for: petType)
+        let safeIndex = ((frameIndex % tracks.count) + tracks.count) % tracks.count
+        let track = tracks[safeIndex]
+
         let origin = CGPoint(
-            x: (base.x + pawSocketOffset4x.x) * scale,
-            y: (base.y + pawSocketOffset4x.y) * scale
+            x: (base.x + paw.x + track.dx * 0.75) * scale,
+            y: (base.y + paw.y + track.dy * 0.45) * scale
         )
         let size = CGSize(
             width: baseSize.width * scale,
             height: baseSize.height * scale
         )
-        // 16프레임 주기 몸통 호흡 동기화 깃발 흔들림 (기본 100도 가로 들기 ± 6도)
-        let phase = Double(frameIndex % 16) / 16.0 * 2.0 * .pi
-        let waveDeg = 100.0 + sin(phase) * 6.0
-        return (origin, size, Angle.degrees(waveDeg))
+        // 인위적 시소 운동 대신 몸통 흔들림과 동일한 각도 변화만 반영
+        let bodyAngleDeg = 100.0 - track.ccwDeg * 0.65
+        return (origin, size, Angle.degrees(bodyAngleDeg))
+    }
+
+    /// 커스텀 펫 왼앞발(paw) 소켓 기준 국기·소품 배치 산출 (몸통 트랙 + 각도 보정 동기화)
+    public static func flagLayout(
+        pawSocketOffset4x: CGPoint,
+        angleOffsetDeg: Double = 0.0,
+        headTrack4x: [CustomPetHeadTrackPoint] = [],
+        frameIndex: Int,
+        petFrameSize: CGSize
+    ) -> (origin: CGPoint, size: CGSize, waveAngle: Angle) {
+        let scale = petFrameSize.width / 160.0
+        let base = PetSeasonalAccessory.nationalFlag.baseOrigin4x
+        let baseSize = PetSeasonalAccessory.nationalFlag.baseSize4x
+        let track: CustomPetHeadTrackPoint
+        if !headTrack4x.isEmpty {
+            let safeIndex = ((frameIndex % headTrack4x.count) + headTrack4x.count) % headTrack4x.count
+            track = headTrack4x[safeIndex]
+        } else {
+            track = CustomPetHeadTrackPoint(dx: 0.0, dy: 0.0, ccwDeg: 0.0)
+        }
+
+        let origin = CGPoint(
+            x: (base.x + pawSocketOffset4x.x + CGFloat(track.dx) * 0.75) * scale,
+            y: (base.y + pawSocketOffset4x.y + CGFloat(track.dy) * 0.45) * scale
+        )
+        let size = CGSize(
+            width: baseSize.width * scale,
+            height: baseSize.height * scale
+        )
+        let bodyAngleDeg = 100.0 + angleOffsetDeg - track.ccwDeg * 0.65
+        return (origin, size, Angle.degrees(bodyAngleDeg))
     }
 
     // MARK: - 3. Base64 투명 PNG 에셋 캐시

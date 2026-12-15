@@ -67,14 +67,10 @@ brew upgrade rareram/tap/nudgeline
 
 ### 3. Important Permissions & Security Notice
 
-Because NudgeLine is an open-source project and not yet distributed through the Mac App Store, macOS requires standard system permissions on first launch:
+NudgeLine is code-signed with an Apple Developer ID certificate and notarized by Apple. On first launch, macOS only requests standard system permissions:
 
-1. **Gatekeeper Security Confirmation (First launch only)**:
-   - macOS may display an unidentified developer warning.
-   - Right-click (or Control + Click) `NudgeLine.app` in `/Applications` > select **Open**, or run:
-     ```bash
-     xattr -cr /Applications/NudgeLine.app
-     ```
+1. **Signed & Notarized Distribution**:
+   - Official `.dmg` releases are signed with Apple Developer ID and notarized, so you can open `NudgeLine.app` directly from `/Applications` without any Gatekeeper workaround or `xattr` commands.
 2. **Calendar & Reminders Access (TCC)**:
    - When prompted, grant access to **Calendars** and **Reminders** so NudgeLine can display your schedule.
    - You can review these permissions anytime in **System Settings > Privacy & Security > Calendars / Reminders**.
@@ -113,7 +109,7 @@ Because NudgeLine is an open-source project and not yet distributed through the 
   - `vortex`: Spins into a tiny vortex.
   - `squish`: Squishes flat against the bezel.
   - `smoke`: Softly fades away like a puff of smoke.
-- **Shareable Custom Pets (`.nudgepet`)**: Import and export single-file `.nudgepet` bundles (up to 30 frames, verified by a 5-stage local security check) with live drag/stepper accessory tuning, custom treat emojis, speech sounds, and hide-offset previews. See the [`.nudgepet` Format Guide](docs/pet-maker/README.md).
+- **Shareable Custom Pets (`.nudgepet`)**: Import and export single-file `.nudgepet` bundles (up to 30 frames, verified by a 5-stage local security check) with live drag/stepper accessory tuning, custom treat emojis, speech sounds, and hide-offset previews. See the [`.nudgepet` Format Guide](https://github.com/rareram/NudgePet-Maker).
 - **Pet Snooze**: Click the current time indicator or tooltip to tuck the mascot away for a while, with a gentle breathing glow and countdown.
 
 ### 4. Apple Reminders on Timeline

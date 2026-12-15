@@ -38,59 +38,70 @@ struct InteractiveCustomPetView: View {
                         .scaledToFit()
                         .frame(width: frameSize.width, height: frameSize.height)
                         .overlay(alignment: .topLeading) {
-                            ForEach(accessories) { accessory in
-                                let effSocket4x = pet?.effectiveSocketOffset4x(for: accessory) ?? .zero
-                                switch accessory {
-                                case .santaHat:
-                                    if let accImage = accessory.image {
+                            ZStack(alignment: .topLeading) {
+                                ForEach(accessories) { accessory in
+                                    let effTransform = pet?.effectiveSocketTransform4x(for: accessory) ?? (offset: .zero, angleDeg: 0.0)
+                                    let effSocket4x = effTransform.offset
+                                    let effAngleDeg = effTransform.angleDeg
+                                    switch accessory {
+                                    case .santaHat, .gat, .sunglasses, .swirlGlasses:
+                                        if let accImage = accessory.image {
+                                            let accLayout = accessory.layout(
+                                                headSocketOffset4x: effSocket4x,
+                                                angleOffsetDeg: effAngleDeg,
+                                                headTrack4x: headTrack4x,
+                                                frameIndex: index,
+                                                petFrameSize: frameSize
+                                            )
+                                            Image(nsImage: accImage)
+                                                .resizable()
+                                                .interpolation(.high)
+                                                .frame(width: accLayout.size.width, height: accLayout.size.height)
+                                                .rotationEffect(accLayout.angle)
+                                                .offset(x: accLayout.origin.x, y: accLayout.origin.y)
+                                        }
+                                    case .rubberDuck:
                                         let accLayout = accessory.layout(
                                             headSocketOffset4x: effSocket4x,
+                                            angleOffsetDeg: effAngleDeg,
                                             headTrack4x: headTrack4x,
                                             frameIndex: index,
                                             petFrameSize: frameSize
                                         )
-                                        Image(nsImage: accImage)
-                                            .resizable()
-                                            .interpolation(.high)
-                                            .frame(width: accLayout.size.width, height: accLayout.size.height)
+                                        RubberDuckAccessoryView(size: accLayout.size)
                                             .rotationEffect(accLayout.angle)
                                             .offset(x: accLayout.origin.x, y: accLayout.origin.y)
+                                    case .miniSnowman:
+                                        let accLayout = accessory.layout(
+                                            headSocketOffset4x: effSocket4x,
+                                            angleOffsetDeg: effAngleDeg,
+                                            headTrack4x: headTrack4x,
+                                            frameIndex: index,
+                                            petFrameSize: frameSize
+                                        )
+                                        MiniSnowmanAccessoryView(size: accLayout.size)
+                                            .rotationEffect(accLayout.angle)
+                                            .offset(x: accLayout.origin.x, y: accLayout.origin.y)
+                                    case .nationalFlag:
+                                        let flagLayout = PetSeasonalAccessory.flagLayout(
+                                            pawSocketOffset4x: effSocket4x,
+                                            angleOffsetDeg: effAngleDeg,
+                                            headTrack4x: headTrack4x,
+                                            frameIndex: index,
+                                            petFrameSize: frameSize
+                                        )
+                                        NationalFlagAccessoryView(
+                                            flagEmoji: NationalHolidayCatalog.flagEmoji(for: settings.effectiveFlagRegionCode),
+                                            size: flagLayout.size,
+                                            waveAngle: flagLayout.waveAngle,
+                                            isMirrored: isRightEdge,
+                                            renderStyle: NationalHolidayCatalog.pawRenderStyle(for: settings.effectiveFlagRegionCode)
+                                        )
+                                        .offset(x: flagLayout.origin.x, y: flagLayout.origin.y)
                                     }
-                                case .rubberDuck:
-                                    let accLayout = accessory.layout(
-                                        headSocketOffset4x: effSocket4x,
-                                        headTrack4x: headTrack4x,
-                                        frameIndex: index,
-                                        petFrameSize: frameSize
-                                    )
-                                    RubberDuckAccessoryView(size: accLayout.size)
-                                        .rotationEffect(accLayout.angle)
-                                        .offset(x: accLayout.origin.x, y: accLayout.origin.y)
-                                case .miniSnowman:
-                                    let accLayout = accessory.layout(
-                                        headSocketOffset4x: effSocket4x,
-                                        headTrack4x: headTrack4x,
-                                        frameIndex: index,
-                                        petFrameSize: frameSize
-                                    )
-                                    MiniSnowmanAccessoryView(size: accLayout.size)
-                                        .rotationEffect(accLayout.angle)
-                                        .offset(x: accLayout.origin.x, y: accLayout.origin.y)
-                                case .nationalFlag:
-                                    let flagLayout = PetSeasonalAccessory.flagLayout(
-                                        pawSocketOffset4x: effSocket4x,
-                                        frameIndex: index,
-                                        petFrameSize: frameSize
-                                    )
-                                    NationalFlagAccessoryView(
-                                        flagEmoji: NationalHolidayCatalog.flagEmoji(for: settings.effectiveFlagRegionCode),
-                                        size: flagLayout.size,
-                                        waveAngle: flagLayout.waveAngle,
-                                        isMirrored: isRightEdge
-                                    )
-                                    .offset(x: flagLayout.origin.x, y: flagLayout.origin.y)
                                 }
                             }
+                            .transaction { $0.animation = nil }
                         }
                         .scaleEffect(x: isRightEdge ? -1.0 : 1.0, y: 1.0)
                 }

@@ -67,14 +67,10 @@ brew upgrade rareram/tap/nudgeline
 
 ### 3. Autorisations et avis de sécurité
 
-NudgeLine étant un projet open-source non distribué sur le Mac App Store, macOS demande les autorisations système standard lors du premier lancement :
+NudgeLine est signé avec un certificat Apple Developer ID et notarisé par Apple. Au premier lancement, macOS demande uniquement les autorisations système standard :
 
-1. **Confirmation de sécurité Gatekeeper (Premier lancement uniquement)** :
-   - macOS peut afficher un avertissement de développeur non identifié.
-   - Faites un clic droit (ou Contrôle + Clic) sur `NudgeLine.app` dans `/Applications` > sélectionnez **Ouvrir**, ou exécutez :
-     ```bash
-     xattr -cr /Applications/NudgeLine.app
-     ```
+1. **Distribution signée et notarisée** :
+   - Les versions officielles `.dmg` sont signées avec Apple Developer ID et notarisées par Apple ; vous pouvez donc ouvrir `NudgeLine.app` directement depuis `/Applications` sans contournement Gatekeeper.
 2. **Accès aux Calendriers et Rappels (TCC)** :
    - Lors de l'invite, accordez l'accès aux **Calendriers** et aux **Rappels** pour permettre à NudgeLine d'afficher votre emploi du temps.
    - Vous pouvez modifier ces autorisations à tout moment dans **Réglages Système > Confidentialité et sécurité > Calendriers / Rappels**.
@@ -113,7 +109,7 @@ NudgeLine étant un projet open-source non distribué sur le Mac App Store, macO
   - `vortex` : Tourbillonne avant de s'éclipser.
   - `squish` : S'aplatit tout contre le bord.
   - `smoke` : S'évapore en un léger nuage de fumée.
-- **Mascottes personnalisées partageables (`.nudgepet`)** : Importez et exportez des paquets `.nudgepet` autonomes (jusqu'à 30 images, vérifiés par un contrôle de sécurité local en 5 étapes) avec réglage par glisser-déposer par accessoire, friandise, cri et aperçu de masquage ([guide `.nudgepet`](docs/pet-maker/README.md)).
+- **Mascottes personnalisées partageables (`.nudgepet`)** : Importez et exportez des paquets `.nudgepet` autonomes (jusqu'à 30 images, vérifiés par un contrôle de sécurité local en 5 étapes) avec réglage par glisser-déposer par accessoire, friandise, cri et aperçu de masquage ([guide `.nudgepet`](https://github.com/rareram/NudgePet-Maker)).
 - **Mode pause (Snooze)** : Cliquez sur l'indicateur d'heure ou l'infobulle pour laisser votre compagnon se reposer, avec une douce lueur et un compte à rebours.
 
 ### 4. Rappels Apple sur la chronologie

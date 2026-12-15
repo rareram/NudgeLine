@@ -1,0 +1,38 @@
+/* NudgeLine AppIntents & Focus Filters Localization (Traditional Chinese) */
+"Refresh NudgeLine Schedule" = "重新整理 NudgeLine 行程";
+"Refreshes today's calendar events and reminders on the NudgeLine timeline bar." = "立即重新整理 NudgeLine 時間線上的今日行程與提醒事項。";
+"Toggle NudgeLine Pet Visibility" = "切換 NudgeLine 寵物顯示";
+"Toggles the visibility of the pet companion on the timeline bar." = "切換時間線上桌面寵物的顯示或隱藏狀態。";
+"Toggle NudgeLine Pet Snooze" = "NudgeLine 寵物小憩";
+"Temporarily snoozes or wakes the mascot pet on the timeline bar." = "暫時隱藏或喚醒時間線上的桌面寵物。";
+"Open NudgeLine Mini Calendar" = "開啟 NudgeLine 迷你月曆";
+"Opens or closes the NudgeLine mini calendar popover from the menu bar." = "從選單列開啟或關閉 NudgeLine 迷你月曆。";
+"Set NudgeLine Pet" = "切換 NudgeLine 寵物";
+"Switches the active mascot pet on the NudgeLine timeline bar to a built-in or custom pet." = "將 NudgeLine 時間線上的寵物切換為內建寵物或自訂寵物。";
+"Set NudgeLine Focus Filter" = "設定 NudgeLine 專注模式過濾器";
+"Automatically hide the timeline bar or mascot pet while this Focus is active." = "在此專注模式開啟時自動隱藏時間線或桌面寵物。";
+
+"Pet" = "寵物";
+"Custom Pet Name" = "自訂寵物名稱";
+"Set NudgeLine pet to ${pet}" = "將 NudgeLine 寵物設為 ${pet}";
+"Set NudgeLine pet to ${pet} named ${customPetName}" = "將 NudgeLine 寵物設為 ${pet}（${customPetName}）";
+"Hide Timeline Bar" = "隱藏時間線";
+"Hide Mascot Pet" = "隱藏桌面寵物";
+"Timeline bar and pet hidden during Focus" = "專注期間隱藏時間線與寵物";
+"Timeline bar visible, pet hidden during Focus" = "專注期間保留時間線、隱藏寵物";
+"Show Timeline Bar & Pet" = "顯示時間線與寵物";
+"Default NudgeLine visibility" = "使用 NudgeLine 預設顯示設定";
+
+"NudgeLine Pet" = "NudgeLine 寵物";
+"Calico Cat" = "三花貓";
+"Jindo Dog" = "珍島犬";
+"White Tiger" = "白虎";
+"Moon Bear" = "月熊";
+"Sapsali" = "薩普薩利犬";
+"Custom Pet" = "自訂寵物";
+
+"Refresh Schedule" = "重新整理行程";
+"Toggle Pet" = "切換寵物";
+"Snooze Pet" = "寵物小憩";
+"Mini Calendar" = "迷你月曆";
+"Set Pet" = "更換寵物";

@@ -24,6 +24,7 @@ struct InteractivePetView: View {
             accentColor: accentColor,
             accessoryOption: settings.petAccessoryOption,
             manualHat: settings.manualHatAccessory,
+            manualEyes: settings.manualEyesAccessory,
             manualPaw: settings.manualPawAccessory,
             flagRegionCode: settings.effectiveFlagRegionCode
         )

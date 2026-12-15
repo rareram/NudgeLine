@@ -15,10 +15,13 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
     public var supportsAccessories: Bool
     public var headSocketOffsetX4x: Double
     public var headSocketOffsetY4x: Double
+    public var headSocketAngleDeg: Double
     public var eyesSocketOffsetX4x: Double
     public var eyesSocketOffsetY4x: Double
+    public var eyesSocketAngleDeg: Double
     public var pawSocketOffsetX4x: Double
     public var pawSocketOffsetY4x: Double
+    public var pawSocketAngleDeg: Double
     public var accessoryItemOffsets4x: [String: NudgePetSocketPoint]
     public var headTrack4x: [CustomPetHeadTrackPoint]
     public var snackEmoji: String
@@ -35,10 +38,13 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
         supportsAccessories: Bool = true,
         headSocketOffsetX4x: Double = 0.0,
         headSocketOffsetY4x: Double = 0.0,
+        headSocketAngleDeg: Double = 0.0,
         eyesSocketOffsetX4x: Double = 0.0,
         eyesSocketOffsetY4x: Double = 0.0,
+        eyesSocketAngleDeg: Double = 0.0,
         pawSocketOffsetX4x: Double = 0.0,
         pawSocketOffsetY4x: Double = 0.0,
+        pawSocketAngleDeg: Double = 0.0,
         accessoryItemOffsets4x: [String: NudgePetSocketPoint] = [:],
         headTrack4x: [CustomPetHeadTrackPoint] = [],
         snackEmoji: String = "🐾",
@@ -55,10 +61,13 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
         self.supportsAccessories = supportsAccessories
         self.headSocketOffsetX4x = headSocketOffsetX4x.isFinite ? min(40.0, max(-40.0, headSocketOffsetX4x)) : 0.0
         self.headSocketOffsetY4x = headSocketOffsetY4x.isFinite ? min(40.0, max(-40.0, headSocketOffsetY4x)) : 0.0
+        self.headSocketAngleDeg = headSocketAngleDeg.isFinite ? min(45.0, max(-45.0, headSocketAngleDeg)) : 0.0
         self.eyesSocketOffsetX4x = eyesSocketOffsetX4x.isFinite ? min(40.0, max(-40.0, eyesSocketOffsetX4x)) : 0.0
         self.eyesSocketOffsetY4x = eyesSocketOffsetY4x.isFinite ? min(40.0, max(-40.0, eyesSocketOffsetY4x)) : 0.0
+        self.eyesSocketAngleDeg = eyesSocketAngleDeg.isFinite ? min(45.0, max(-45.0, eyesSocketAngleDeg)) : 0.0
         self.pawSocketOffsetX4x = pawSocketOffsetX4x.isFinite ? min(40.0, max(-40.0, pawSocketOffsetX4x)) : 0.0
         self.pawSocketOffsetY4x = pawSocketOffsetY4x.isFinite ? min(40.0, max(-40.0, pawSocketOffsetY4x)) : 0.0
+        self.pawSocketAngleDeg = pawSocketAngleDeg.isFinite ? min(45.0, max(-45.0, pawSocketAngleDeg)) : 0.0
         self.accessoryItemOffsets4x = accessoryItemOffsets4x
         self.headTrack4x = Array(headTrack4x.prefix(30))
         self.snackEmoji = snackEmoji.isEmpty ? "🐾" : snackEmoji
@@ -68,9 +77,9 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
     enum CodingKeys: String, CodingKey {
         case id, name, fps, frameCount, createdAt, leftHideOffset, rightHideOffset
         case supportsAccessories
-        case headSocketOffsetX4x, headSocketOffsetY4x
-        case eyesSocketOffsetX4x, eyesSocketOffsetY4x
-        case pawSocketOffsetX4x, pawSocketOffsetY4x
+        case headSocketOffsetX4x, headSocketOffsetY4x, headSocketAngleDeg
+        case eyesSocketOffsetX4x, eyesSocketOffsetY4x, eyesSocketAngleDeg
+        case pawSocketOffsetX4x, pawSocketOffsetY4x, pawSocketAngleDeg
         case accessoryItemOffsets4x
         case headTrack4x, snackEmoji, sound
     }
@@ -90,33 +99,51 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
         self.supportsAccessories = try container.decodeIfPresent(Bool.self, forKey: .supportsAccessories) ?? true
         self.headSocketOffsetX4x = try container.decodeIfPresent(Double.self, forKey: .headSocketOffsetX4x) ?? 0.0
         self.headSocketOffsetY4x = try container.decodeIfPresent(Double.self, forKey: .headSocketOffsetY4x) ?? 0.0
+        self.headSocketAngleDeg = try container.decodeIfPresent(Double.self, forKey: .headSocketAngleDeg) ?? 0.0
         self.eyesSocketOffsetX4x = try container.decodeIfPresent(Double.self, forKey: .eyesSocketOffsetX4x) ?? 0.0
         self.eyesSocketOffsetY4x = try container.decodeIfPresent(Double.self, forKey: .eyesSocketOffsetY4x) ?? 0.0
+        self.eyesSocketAngleDeg = try container.decodeIfPresent(Double.self, forKey: .eyesSocketAngleDeg) ?? 0.0
         self.pawSocketOffsetX4x = try container.decodeIfPresent(Double.self, forKey: .pawSocketOffsetX4x) ?? 0.0
         self.pawSocketOffsetY4x = try container.decodeIfPresent(Double.self, forKey: .pawSocketOffsetY4x) ?? 0.0
+        self.pawSocketAngleDeg = try container.decodeIfPresent(Double.self, forKey: .pawSocketAngleDeg) ?? 0.0
         self.accessoryItemOffsets4x = try container.decodeIfPresent([String: NudgePetSocketPoint].self, forKey: .accessoryItemOffsets4x) ?? [:]
         self.headTrack4x = try container.decodeIfPresent([CustomPetHeadTrackPoint].self, forKey: .headTrack4x) ?? []
         self.snackEmoji = try container.decodeIfPresent(String.self, forKey: .snackEmoji) ?? "🐾"
         self.sound = try container.decodeIfPresent(String.self, forKey: .sound) ?? ""
     }
 
-    /// 슬롯 기준 좌표 + 소품별 개별 미세 오프셋을 합산한 최종 4x 소켓 오프셋 반환
-    public func effectiveSocketOffset4x(for accessory: PetSeasonalAccessory) -> CGPoint {
+    /// 슬롯 기준 좌표·각도 + 소품별 개별 미세 오프셋을 합산한 최종 4x 소켓 변환 반환
+    public func effectiveSocketTransform4x(for accessory: PetSeasonalAccessory) -> (offset: CGPoint, angleDeg: Double) {
         let baseX: Double
         let baseY: Double
+        let baseAngle: Double
         switch accessory.slot {
         case .hat:
             baseX = headSocketOffsetX4x
             baseY = headSocketOffsetY4x
+            baseAngle = headSocketAngleDeg
+        case .eyes:
+            baseX = eyesSocketOffsetX4x
+            baseY = eyesSocketOffsetY4x
+            baseAngle = eyesSocketAngleDeg
         case .paw:
             baseX = pawSocketOffsetX4x
             baseY = pawSocketOffsetY4x
+            baseAngle = pawSocketAngleDeg
         }
         let item = accessoryItemOffsets4x[accessory.rawValue]
-        return CGPoint(
-            x: baseX + (item?.x ?? 0.0),
-            y: baseY + (item?.y ?? 0.0)
+        return (
+            offset: CGPoint(
+                x: baseX + (item?.x ?? 0.0),
+                y: baseY + (item?.y ?? 0.0)
+            ),
+            angleDeg: baseAngle + (item?.angleDeg ?? 0.0)
         )
+    }
+
+    /// 슬롯 기준 좌표 + 소품별 개별 미세 오프셋을 합산한 최종 4x 소켓 오프셋 반환 (하위 호환)
+    public func effectiveSocketOffset4x(for accessory: PetSeasonalAccessory) -> CGPoint {
+        effectiveSocketTransform4x(for: accessory).offset
     }
 }
 
@@ -124,8 +151,13 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
 public final class CustomPetService: ObservableObject {
     public static let shared = CustomPetService()
 
+    public static let maxCachedPets: Int = 4
+
     @Published public private(set) var customPets: [CustomPet] = []
+    /// Finder .nudgepet 더블클릭 수신 후 AppearanceTab 마운트 시 안전하게 소비하는 대기 URL
+    public var pendingImportFileURL: URL? = nil
     private var imageCache: [String: [NSImage]] = [:]
+    private var cacheOrder: [String] = []
     private let cacheLock = NSLock()
     private let fileManager = FileManager.default
 
@@ -193,12 +225,16 @@ extension CustomPetService {
         }
     }
 
-    // 특정 펫 ID의 PNG 프레임 이미지 목록 반환 (메모리 캐시 우선)
+    // 특정 펫 ID의 PNG 프레임 이미지 목록 반환 (LRU 메모리 캐시 우선, 최대 4종 유지)
     public func getFrames(for petId: String) -> [NSImage] {
         guard UUID(uuidString: petId) != nil else { return [] }
 
-        let cachedImages = cacheLock.withLock { imageCache[petId] }
-        if let cached = cachedImages, !cached.isEmpty {
+        let cachedImages: [NSImage]? = cacheLock.withLock {
+            guard let existing = imageCache[petId], !existing.isEmpty else { return nil }
+            touchCacheOrderLocked(for: petId)
+            return existing
+        }
+        if let cached = cachedImages {
             return cached
         }
 
@@ -213,9 +249,30 @@ extension CustomPetService {
         // 비정상적인 대량 파일 주입 시 메모리 고갈 방지를 위해 최대 30프레임으로 제한 로드
         let images = pngFiles.prefix(30).compactMap { NSImage(contentsOf: $0) }
         cacheLock.withLock {
-            imageCache[petId] = images
+            storeInCacheLocked(images, for: petId)
         }
         return images
+    }
+
+    private func touchCacheOrderLocked(for petId: String) {
+        if let idx = cacheOrder.firstIndex(of: petId) {
+            cacheOrder.remove(at: idx)
+        }
+        cacheOrder.append(petId)
+    }
+
+    private func storeInCacheLocked(_ images: [NSImage], for petId: String) {
+        imageCache[petId] = images
+        touchCacheOrderLocked(for: petId)
+        while cacheOrder.count > Self.maxCachedPets {
+            let evictedId = cacheOrder.removeFirst()
+            imageCache.removeValue(forKey: evictedId)
+        }
+    }
+
+    private func removeFromCacheLocked(for petId: String) {
+        imageCache.removeValue(forKey: petId)
+        cacheOrder.removeAll { $0 == petId }
     }
 }
 
@@ -232,10 +289,13 @@ extension CustomPetService {
         supportsAccessories: Bool = true,
         headSocketOffsetX4x: Double = 0.0,
         headSocketOffsetY4x: Double = 0.0,
+        headSocketAngleDeg: Double = 0.0,
         eyesSocketOffsetX4x: Double = 0.0,
         eyesSocketOffsetY4x: Double = 0.0,
+        eyesSocketAngleDeg: Double = 0.0,
         pawSocketOffsetX4x: Double = 0.0,
         pawSocketOffsetY4x: Double = 0.0,
+        pawSocketAngleDeg: Double = 0.0,
         accessoryItemOffsets4x: [String: NudgePetSocketPoint] = [:],
         headTrack4x: [CustomPetHeadTrackPoint] = [],
         snackEmoji: String = "🐾",
@@ -272,10 +332,13 @@ extension CustomPetService {
                 supportsAccessories: supportsAccessories,
                 headSocketOffsetX4x: headSocketOffsetX4x,
                 headSocketOffsetY4x: headSocketOffsetY4x,
+                headSocketAngleDeg: headSocketAngleDeg,
                 eyesSocketOffsetX4x: eyesSocketOffsetX4x,
                 eyesSocketOffsetY4x: eyesSocketOffsetY4x,
+                eyesSocketAngleDeg: eyesSocketAngleDeg,
                 pawSocketOffsetX4x: pawSocketOffsetX4x,
                 pawSocketOffsetY4x: pawSocketOffsetY4x,
+                pawSocketAngleDeg: pawSocketAngleDeg,
                 accessoryItemOffsets4x: accessoryItemOffsets4x,
                 headTrack4x: headTrack4x,
                 snackEmoji: snackEmoji,
@@ -286,7 +349,7 @@ extension CustomPetService {
             try metaData.write(to: metaURL)
 
             cacheLock.withLock {
-                imageCache[petId] = clampedImages
+                storeInCacheLocked(clampedImages, for: petId)
             }
             loadAllPets()
             return pet
@@ -326,7 +389,7 @@ extension CustomPetService {
                 }
                 updated.frameCount = clamped.count
                 cacheLock.withLock {
-                    imageCache[pet.id] = clamped
+                    storeInCacheLocked(clamped, for: pet.id)
                 }
             }
 
@@ -353,7 +416,7 @@ extension CustomPetService {
         let petDir = petsDirectoryURL.appendingPathComponent(id)
         try? fileManager.removeItem(at: petDir)
         cacheLock.withLock {
-            _ = imageCache.removeValue(forKey: id)
+            removeFromCacheLocked(for: id)
         }
         loadAllPets()
 

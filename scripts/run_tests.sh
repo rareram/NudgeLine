@@ -7,7 +7,8 @@ cd "$PROJECT_ROOT"
 echo "=== NudgeLine 단위 테스트(Unit Tests) 실행 ==="
 
 TEST_ARGS=()
-if [[ ! -d "/Applications/Xcode.app" ]]; then
+ACTIVE_DEV_DIR="$(xcode-select -p 2>/dev/null || true)"
+if [[ "${ACTIVE_DEV_DIR}" != *".app/Contents/Developer"* ]]; then
     TEST_ARGS+=(--build-system native)
     if [[ -z "${SDKROOT:-}" ]]; then
         if [[ -d "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk" ]]; then
