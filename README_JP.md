@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <strong>日本語</strong> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a>
+  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <strong>日本語</strong> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_IT.md">Italiano</a> | <a href="README_PT.md">Português</a> | <a href="README_TR.md">Türkçe</a>
 </p>
 
 <p align="center">
@@ -222,6 +222,9 @@ NudgeLine は Apple macOS HIG 公式標準用語に準拠し、以下の 10 言�
 - **フランス語** (Français)
 - **ドイツ語** (Deutsch)
 - **スペイン語** (Español)
+- **イタリア語** (Italiano)
+- **ポルトガル語** (Português)
+- **トルコ語** (Türkçe)
 さらに、特別な記念日や隠されたインタラクションによって目覚める秘密の言語（イースターエッグ）がどこかに眠っています。
 
 言語は **設定 > 一般 > 言語** からいつでも切り替えることができます。

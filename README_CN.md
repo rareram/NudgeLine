@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <strong>简体中文</strong> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a>
+  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <strong>简体中文</strong> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_IT.md">Italiano</a> | <a href="README_PT.md">Português</a> | <a href="README_TR.md">Türkçe</a>
 </p>
 
 <p align="center">
@@ -210,7 +210,7 @@ NudgeLine/
 
 ## 多语言支持 (Localization)
 
-NudgeLine 严格遵循 Apple macOS HIG 官方标准术语，原生支持以下 10 种语言环境：
+NudgeLine 严格遵循 Apple macOS HIG 官方标准术语，原生支持以下 13 种语言环境：
 - **系统默认** (自动跟随 macOS 系统首选语言)
 - **简体中文**
 - **English** (英语)
@@ -222,6 +222,9 @@ NudgeLine 严格遵循 Apple macOS HIG 官方标准术语，原生支持以下 1
 - **法语** (Français)
 - **德语** (Deutsch)
 - **西班牙语** (Español)
+- **意大利语** (Italiano)
+- **葡萄牙语** (Português)
+- **土耳其语** (Türkçe)
 此外，还隐藏着一种神秘的隐藏语言，等待在特定时刻或通过探索被唤醒。
 
 您可以随时在 **设置 > 通用 > 语言** 中自由切换界面显示语言。

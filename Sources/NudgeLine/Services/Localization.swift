@@ -1,6 +1,6 @@
 // NudgeLine - 다국어 현지화(Localization) 코어 엔진 및 기본 언어셋(한국어, 영어)
 // CJK는 Localization+CJK.swift, 유럽권(ru, nl, fr, de, es)은 Localization+Europe.swift,
-// 히든 로케일은 Localization+Special.swift에 모듈화 분리되어 있습니다.
+// 확장 언어권(it, pt, tr)은 Localization+Extended.swift, 히든 로케일은 Localization+Special.swift에 모듈화 분리되어 있습니다.
 import Foundation
 
 // MARK: - 1. 지원 언어 모델
@@ -11,8 +11,11 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
     case en = "en"
     case es = "es"
     case fr = "fr"
+    case it = "it"
     case nl = "nl"
+    case pt = "pt"
     case ru = "ru"
+    case tr = "tr"
     case ja = "ja"
     case zhHans = "zh-Hans"
     case zhHant = "zh-Hant"
@@ -33,6 +36,9 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
                 if lower.hasPrefix("fr") { return "Système par défaut" }
                 if lower.hasPrefix("de") { return "Systemstandard" }
                 if lower.hasPrefix("es") { return "Predeterminado del sistema" }
+                if lower.hasPrefix("it") { return "Predefinito di sistema" }
+                if lower.hasPrefix("pt") { return "Padrão do sistema" }
+                if lower.hasPrefix("tr") { return "Sistem Varsayılanı" }
                 if lower.hasPrefix("en") { return "System Default" }
             }
             return "System Default"
@@ -46,6 +52,9 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
         case .fr: return "Français"
         case .de: return "Deutsch"
         case .es: return "Español"
+        case .it: return "Italiano"
+        case .pt: return "Português"
+        case .tr: return "Türkçe"
         case .sindarin: return "Sindarin (Elvish)"
         }
     }
@@ -65,6 +74,9 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
                 if lower.hasPrefix("fr") { return "fr" }
                 if lower.hasPrefix("de") { return "de" }
                 if lower.hasPrefix("es") { return "es" }
+                if lower.hasPrefix("it") { return "it" }
+                if lower.hasPrefix("pt") { return "pt" }
+                if lower.hasPrefix("tr") { return "tr" }
                 if lower.hasPrefix("en") { return "en" }
             }
             return "en"
@@ -78,6 +90,9 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
         case .fr: return "fr"
         case .de: return "de"
         case .es: return "es"
+        case .it: return "it"
+        case .pt: return "pt"
+        case .tr: return "tr"
         case .sindarin: return "sindarin"
         }
     }
@@ -104,6 +119,9 @@ public struct L10n {
         case "fr": return key.fr
         case "de": return key.de
         case "es": return key.es
+        case "it": return key.it
+        case "pt": return key.pt
+        case "tr": return key.tr
         case "sindarin": return key.sindarin
         default: return key.en
         }

@@ -1,0 +1,8 @@
+/* Localized versions of Info.plist keys for Portuguese (Brazil) */
+"CFBundleDisplayName" = "NudgeLine";
+"CFBundleName" = "NudgeLine";
+"NSCalendarsFullAccessUsageDescription" = "O NudgeLine precisa de acesso ao calendário para exibir sua agenda de hoje na borda da tela.";
+"NSCalendarsUsageDescription" = "O NudgeLine precisa de acesso ao calendário para exibir sua agenda de hoje na borda da tela.";
+"NSRemindersFullAccessUsageDescription" = "O NudgeLine precisa de acesso aos lembretes para exibir suas tarefas agendadas na borda da tela.";
+"NSRemindersUsageDescription" = "O NudgeLine precisa de acesso aos lembretes para exibir suas tarefas agendadas na borda da tela.";
+"NSAppleEventsUsageDescription" = "O NudgeLine precisa de permissão para controlar o Calendário e abrir eventos em datas específicas.";

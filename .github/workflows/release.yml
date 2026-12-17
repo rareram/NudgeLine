@@ -2,6 +2,8 @@ name: Release & Build DMG
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -23,31 +25,69 @@ jobs:
         run: |
           swift --version
 
-      - name: Verify Tag and App Version Consistency
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Resolve Release Target & Version Guard
+        id: resolve_release
         run: |
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
           EXPECTED_VERSION=$(osascript -l JavaScript -e "
             const v = JSON.parse($.NSString.stringWithContentsOfFileEncodingError('version.json', $.NSUTF8StringEncoding, null).js);
             v.version + '.' + v.build;
           ")
-          echo ">> Tag: ${TAG_VERSION}, Expected (Version.Build): ${EXPECTED_VERSION}"
-          if [[ "${TAG_VERSION}" != "${EXPECTED_VERSION}" ]]; then
-            echo "::error::Tag version (${TAG_VERSION}) does not match version.json (${EXPECTED_VERSION})! Update version.json before tagging."
-            exit 1
+          SHORT_VERSION=$(osascript -l JavaScript -e "
+            const v = JSON.parse($.NSString.stringWithContentsOfFileEncodingError('version.json', $.NSUTF8StringEncoding, null).js);
+            v.version;
+          ")
+          TARGET_TAG="v${EXPECTED_VERSION}"
+
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG_VERSION="${GITHUB_REF_NAME#v}"
+            echo ">> Tag trigger: ${GITHUB_REF_NAME}, Expected: ${TARGET_TAG}"
+            if [[ "${TAG_VERSION}" != "${EXPECTED_VERSION}" ]]; then
+              echo "::error::Tag version (${TAG_VERSION}) does not match version.json (${EXPECTED_VERSION})! Update version.json before tagging."
+              exit 1
+            fi
+            SHOULD_RELEASE="true"
+          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            echo ">> Manual dispatch trigger: ${TARGET_TAG}"
+            SHOULD_RELEASE="true"
+          else
+            # main 브랜치 머지 시 version.json의 vX.Y.BUILD 태그가 아직 없을 때만 자동 릴리스
+            if git rev-parse -q --verify "refs/tags/${TARGET_TAG}" >/dev/null; then
+              echo ">> Tag ${TARGET_TAG} already exists. Skipping release build & Homebrew update."
+              SHOULD_RELEASE="false"
+            else
+              echo ">> New version detected on main (${TARGET_TAG}). Proceeding with Release & Homebrew update."
+              SHOULD_RELEASE="true"
+            fi
           fi
 
+          # 이전 태그와 major.minor 비교하여 MAS 업데이트 권장 여부 감지
+          PREV_TAG="$(git tag --list 'v*' --sort=-v:refname | grep -v "^${TARGET_TAG}$" | head -n 1 || true)"
+          PREV_MINOR="$(echo "${PREV_TAG#v}" | awk -F. '{print $1"."$2}')"
+          MAS_RECOMMENDED="false"
+          if [[ -n "${PREV_MINOR}" && "${PREV_MINOR}" != "${SHORT_VERSION}" ]]; then
+            MAS_RECOMMENDED="true"
+          fi
+
+          echo "should_release=${SHOULD_RELEASE}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TARGET_TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${EXPECTED_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "short_version=${SHORT_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "mas_recommended=${MAS_RECOMMENDED}" >> "$GITHUB_OUTPUT"
+
       - name: Build Universal App (Apple Silicon + Intel)
+        if: steps.resolve_release.outputs.should_release == 'true'
         run: |
           chmod +x ./scripts/build_app.sh
           ./scripts/build_app.sh --universal
 
       - name: Install DMG Builder Tool
+        if: steps.resolve_release.outputs.should_release == 'true'
         run: |
           brew install create-dmg
 
       - name: Package DMG and Homebrew ZIP
         id: package
+        if: steps.resolve_release.outputs.should_release == 'true'
         run: |
           mkdir -p dist
           
@@ -76,31 +116,33 @@ jobs:
           
           ZIP_SHA=$(shasum -a 256 NudgeLine.zip | awk '{print $1}')
           echo "zip_sha=${ZIP_SHA}" >> "$GITHUB_OUTPUT"
-          
-          # Extract clean version (v0.1 -> 0.1)
-          RAW_TAG="${GITHUB_REF_NAME}"
-          CLEAN_VERSION="${RAW_TAG#v}"
-          echo "version=${CLEAN_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "version=${{ steps.resolve_release.outputs.version }}" >> "$GITHUB_OUTPUT"
 
       - name: Extract Release Notes from Tag or Commit
         id: release_notes
+        if: steps.resolve_release.outputs.should_release == 'true'
         run: |
-          OBJ_TYPE="$(git for-each-ref --format='%(objecttype)' "refs/tags/${GITHUB_REF_NAME}" 2>/dev/null || true)"
+          TARGET_TAG="${{ steps.resolve_release.outputs.tag }}"
+          OBJ_TYPE="$(git for-each-ref --format='%(objecttype)' "refs/tags/${TARGET_TAG}" 2>/dev/null || true)"
           if [[ "${OBJ_TYPE}" == "tag" ]]; then
             # Annotated 태그는 태그 주석 본문을 사용 (빈 줄 유지)
-            RAW_NOTES="$(git tag -l --format='%(contents)' "${GITHUB_REF_NAME}" 2>/dev/null || true)"
+            RAW_NOTES="$(git tag -l --format='%(contents)' "${TARGET_TAG}" 2>/dev/null || true)"
           else
-            # Lightweight 태그는 커밋 제목(feat: ...)을 제외한 순수 본문만 추출 (빈 줄 유지)
-            RAW_NOTES="$(git log -1 --pretty=%b "${GITHUB_REF_NAME}" 2>/dev/null || true)"
+            # Lightweight 태그 또는 main 머지 커밋은 제목(feat: ...)을 제외한 순수 본문만 추출
+            REF_TARGET="HEAD"
+            if [[ "${OBJ_TYPE}" == "commit" ]]; then
+              REF_TARGET="${TARGET_TAG}"
+            fi
+            RAW_NOTES="$(git log -1 --pretty=%b "${REF_TARGET}" 2>/dev/null || true)"
             if [[ -z "$(printf '%s' "${RAW_NOTES}" | tr -d '[:space:]')" ]]; then
-              RAW_NOTES="$(git log -1 --pretty=%s "${GITHUB_REF_NAME}" 2>/dev/null || true)"
+              RAW_NOTES="$(git log -1 --pretty=%s "${REF_TARGET}" 2>/dev/null || true)"
             fi
           fi
 
           # 앞뒤 불필요한 빈 줄만 제거하고 섹션 간 빈 줄은 보존
           TAG_MSG="$(printf '%s\n' "${RAW_NOTES}" | awk 'NF { found=1 } found { lines[++n]=$0; last=n } END { for (i=1; i<=last; i++) if (lines[i] ~ /[^[:space:]]/) last_nonempty=i; for (i=1; i<=last_nonempty; i++) print lines[i] }')"
 
-          echo ">> Extracted Release Notes (objecttype=${OBJ_TYPE}):"
+          echo ">> Extracted Release Notes (objecttype=${OBJ_TYPE:-branch}):"
           echo "${TAG_MSG}"
           {
             echo "notes<<EOF"
@@ -109,8 +151,11 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
+        if: steps.resolve_release.outputs.should_release == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.resolve_release.outputs.tag }}
+          name: ${{ steps.resolve_release.outputs.tag }}
           files: |
             dist/NudgeLine.dmg
             dist/NudgeLine.zip
@@ -123,7 +168,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Update Homebrew Tap (Cask)
-        if: env.HAS_TAP_TOKEN == 'true'
+        if: steps.resolve_release.outputs.should_release == 'true' && env.HAS_TAP_TOKEN == 'true'
         env:
           HAS_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN != '' }}
           TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
@@ -189,3 +234,12 @@ jobs:
           git commit -m "Update nudgeline to v${VERSION}" || echo "No changes to commit"
           git push origin main
           echo ">> Homebrew Tap updated successfully!"
+
+      - name: MAS Minor Update Reminder
+        if: steps.resolve_release.outputs.should_release == 'true' && steps.resolve_release.outputs.mas_recommended == 'true'
+        run: |
+          {
+            echo "## Mac App Store Update Recommended"
+            echo "- Minor version changed to \`${{ steps.resolve_release.outputs.short_version }}\` (build \`${{ steps.resolve_release.outputs.version }}\`)."
+            echo "- Run \`./scripts/upload_mas.sh\` locally and submit version \`${{ steps.resolve_release.outputs.short_version }}\` in App Store Connect."
+          } >> "$GITHUB_STEP_SUMMARY"

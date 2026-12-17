@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <strong>Русский</strong> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a>
+  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <strong>Русский</strong> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_IT.md">Italiano</a> | <a href="README_PT.md">Português</a> | <a href="README_TR.md">Türkçe</a>
 </p>
 
 <p align="center">
@@ -211,6 +211,9 @@ NudgeLine поддерживает 10 официальных языков в п�
 - **Français** (Французский)
 - **Deutsch** (Немецкий)
 - **Español** (Испанский)
+- **Italiano** (Итальянский)
+- **Português** (Португальский)
+- **Türkçe** (Турецкий)
 А также секретный язык, который можно обнаружить в особые дни или благодаря скрытому действию.
 
 Изменить язык интерфейса можно в любое время в разделе **Настройки > Основные > Язык**.

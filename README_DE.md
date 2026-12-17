@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <strong>Deutsch</strong> | <a href="README_ES.md">Español</a>
+  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <strong>Deutsch</strong> | <a href="README_ES.md">Español</a> | <a href="README_IT.md">Italiano</a> | <a href="README_PT.md">Português</a> | <a href="README_TR.md">Türkçe</a>
 </p>
 
 <p align="center">
@@ -208,7 +208,7 @@ NudgeLine/
 
 ## Lokalisierung (Localization)
 
-NudgeLine unterstützt 10 Sprachen nativ gemäß den Apple macOS HIG-Richtlinien:
+NudgeLine unterstützt 13 Sprachen nativ gemäß den Apple macOS HIG-Richtlinien:
 - **Systemstandard** (folgt der Systemsprache Ihres macOS)
 - **Deutsch**
 - **English** (Englisch)
@@ -220,6 +220,9 @@ NudgeLine unterstützt 10 Sprachen nativ gemäß den Apple macOS HIG-Richtlinien
 - **Nederlands** (Niederländisch)
 - **Français** (Französisch)
 - **Español** (Spanisch)
+- **Italiano** (Italienisch)
+- **Português** (Portugiesisch)
+- **Türkçe** (Türkisch)
 
 Sowie eine geheime Sprache, die zu besonderen Anlässen oder durch feine Interaktionen entdeckt werden kann.
 

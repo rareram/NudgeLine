@@ -2,11 +2,11 @@ name: CI Tests
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, dev, 'feat/**', 'fix/**' ]
     paths-ignore:
       - 'docs/**'
       - 'draft/**'
-      - 'README.md'
+      - 'README*.md'
       - 'PRIVACY.md'
   pull_request:
     branches: [ main ]

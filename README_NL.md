@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <strong>Nederlands</strong> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a>
+  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <strong>Nederlands</strong> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_IT.md">Italiano</a> | <a href="README_PT.md">Português</a> | <a href="README_TR.md">Türkçe</a>
 </p>
 
 <p align="center">
@@ -211,6 +211,9 @@ NudgeLine ondersteunt 10 officiële talen conform de Apple macOS HIG-standaarden
 - **Français** (Frans)
 - **Deutsch** (Duits)
 - **Español** (Spaans)
+- **Italiano** (Italiaans)
+- **Português** (Portugees)
+- **Türkçe** (Turks)
 En een geheime verborgen taal die op speciale momenten of via verborgen interacties ontdekt kan worden.
 
 U kunt de weergavetaal op elk moment wijzigen via **Instellingen > Algemeen > Taal**.
