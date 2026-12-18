@@ -6,6 +6,7 @@ public struct EventPopoverView: View {
     public let events: [CalendarEvent]
     public let allDayEvents: [CalendarEvent]
     @ObservedObject public var settings: AppSettings
+    @Environment(\.colorScheme) private var colorScheme
 
     public init(
         events: [CalendarEvent],
@@ -18,14 +19,9 @@ public struct EventPopoverView: View {
     }
 
     private var bubbleDirection: BubbleArrowDirection {
-        switch settings.barPosition {
-        case .left: return .left
-        case .right: return .right
-        case .bottom: return .bottom
-        }
+        settings.barPosition.bubbleArrowDirection
     }
 
-    @Environment(\.colorScheme) private var colorScheme
     private var isDarkTheme: Bool {
         settings.eventCardTheme.isDark(for: colorScheme)
     }
@@ -312,7 +308,7 @@ public struct EventPopoverView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // ponytail: 위치 및 웹 링크 공통 액션 버튼 렌더러 (중복 제거 및 일관성 유지)
+    // 위치 및 웹 링크 공통 액션 버튼 렌더러
     @ViewBuilder
     private func actionLinkButton(icon: String, text: String, url: URL, isExternal: Bool = false) -> some View {
         Button(action: {

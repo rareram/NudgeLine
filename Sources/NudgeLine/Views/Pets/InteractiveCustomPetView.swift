@@ -25,6 +25,8 @@ struct InteractiveCustomPetView: View {
             let supportsAccessories = pet?.supportsAccessories ?? true
             let headTrack4x = pet?.headTrack4x ?? []
             let isRightEdge = !isHorizontal && settings.barPosition == .right
+            let activeFlagEmoji = NationalHolidayCatalog.flagEmoji(for: settings.effectiveFlagRegionCode)
+            let activePawRenderStyle = NationalHolidayCatalog.pawRenderStyle(for: settings.effectiveFlagRegionCode)
 
             TimelineView(.animation(minimumInterval: 1.0 / max(1.0, fps))) { context in
                 let count = max(1, frames.count)
@@ -91,11 +93,11 @@ struct InteractiveCustomPetView: View {
                                             petFrameSize: frameSize
                                         )
                                         NationalFlagAccessoryView(
-                                            flagEmoji: NationalHolidayCatalog.flagEmoji(for: settings.effectiveFlagRegionCode),
+                                            flagEmoji: activeFlagEmoji,
                                             size: flagLayout.size,
                                             waveAngle: flagLayout.waveAngle,
                                             isMirrored: isRightEdge,
-                                            renderStyle: NationalHolidayCatalog.pawRenderStyle(for: settings.effectiveFlagRegionCode)
+                                            renderStyle: activePawRenderStyle
                                         )
                                         .offset(x: flagLayout.origin.x, y: flagLayout.origin.y)
                                     }

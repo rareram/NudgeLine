@@ -162,19 +162,20 @@ public struct MiniCalendarPopoverView: View {
 
     // MARK: - 3. 6주 날짜 그리드 (일정 유무 음영/외곽선 표시)
     private func dateGrid(_ dates: [Date]) -> some View {
-        LazyVGrid(columns: columns, spacing: 3) {
+        let cal = calendar
+        return LazyVGrid(columns: columns, spacing: 3) {
             ForEach(dates, id: \.self) { date in
-                dayCell(for: date)
+                dayCell(for: date, calendar: cal)
             }
         }
     }
 
-    private func dayCell(for date: Date) -> some View {
-        let dayNumber = calendar.component(.day, from: date)
-        let isInCurrentMonth = calendar.isDate(date, equalTo: displayedMonth, toGranularity: .month)
-        let isToday = calendar.isDateInToday(date)
-        let isSelectedPreview = previewStore.previewDate.map { calendar.isDate($0, inSameDayAs: date) } ?? false
-        let dayKey = TimelineDatePreviewStore.dayKey(for: date, calendar: calendar)
+    private func dayCell(for date: Date, calendar cal: Calendar) -> some View {
+        let dayNumber = cal.component(.day, from: date)
+        let isInCurrentMonth = cal.isDate(date, equalTo: displayedMonth, toGranularity: .month)
+        let isToday = cal.isDateInToday(date)
+        let isSelectedPreview = previewStore.previewDate.map { cal.isDate($0, inSameDayAs: date) } ?? false
+        let dayKey = TimelineDatePreviewStore.dayKey(for: date, calendar: cal)
         let hasItems = previewStore.busyDayKeys.contains(dayKey)
 
         return Button(action: { handleDateTap(date, isInCurrentMonth: isInCurrentMonth) }) {

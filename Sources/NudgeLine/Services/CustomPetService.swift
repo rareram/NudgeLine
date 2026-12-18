@@ -141,7 +141,7 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
         )
     }
 
-    /// 슬롯 기준 좌표 + 소품별 개별 미세 오프셋을 합산한 최종 4x 소켓 오프셋 반환 (하위 호환)
+    /// [Backward-Compat] 슬롯 기준 좌표 + 소품별 개별 미세 오프셋을 합산한 최종 4x 소켓 오프셋 반환
     public func effectiveSocketOffset4x(for accessory: PetSeasonalAccessory) -> CGPoint {
         effectiveSocketTransform4x(for: accessory).offset
     }

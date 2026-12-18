@@ -1,9 +1,9 @@
 // 환경설정 탭 3: 일정 및 캘린더 설정 (근무 시간, 활성 캘린더 목록, 개별 색상)
 import AppKit
-import EventKit
 import SwiftUI
 
 struct ScheduleTab: View {
+    private static let minuteOptions: [Int] = Array(stride(from: 0, to: 60, by: 5))
     @ObservedObject var settings: AppSettings
     @ObservedObject var calendarService: CalendarService
 
@@ -28,7 +28,7 @@ struct ScheduleTab: View {
                                 .fontWeight(.bold)
 
                             Picker("", selection: $settings.startMinute) {
-                                ForEach(Array(stride(from: 0, to: 60, by: 5)), id: \.self) { m in
+                                ForEach(Self.minuteOptions, id: \.self) { m in
                                     Text(String(format: "%02d", m)).tag(m)
                                 }
                             }
@@ -53,7 +53,7 @@ struct ScheduleTab: View {
                                 .fontWeight(.bold)
 
                             Picker("", selection: $settings.endMinute) {
-                                ForEach(Array(stride(from: 0, to: 60, by: 5)), id: \.self) { m in
+                                ForEach(Self.minuteOptions, id: \.self) { m in
                                     Text(String(format: "%02d", m)).tag(m)
                                 }
                             }

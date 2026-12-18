@@ -117,6 +117,7 @@ public struct NudgeSeriesSharedEventState: Codable, Sendable, Equatable {
 }
 
 // MARK: - 4. 특수 이벤트 총괄 레지스트리 (SpecialEventManager)
+// [NudgeSeries-Contract] NudgeSaver 등 패밀리 앱 공유 상태 확장을 위해 ObservableObject 채택 유지
 public final class SpecialEventManager: ObservableObject, @unchecked Sendable {
     public static let shared = SpecialEventManager()
 

@@ -1,7 +1,5 @@
-// 환경설정 4대 탭(타임라인, 외형, 일정, 일반) 모달 창 뷰
+// 환경설정 5대 탭(타임라인, 외형, 일정, 미리알림, 일반) 모달 창 뷰
 import SwiftUI
-import EventKit
-import AppKit
 
 public struct SettingsView: View {
     @ObservedObject var settings: AppSettings

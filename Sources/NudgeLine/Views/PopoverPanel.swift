@@ -181,27 +181,22 @@ extension PopoverPanel {
             defaultHeight: targetHeight
         )
 
-        var finalX: CGFloat
-        var finalY: CGFloat
+        let finalX: CGFloat
+        let finalY: CGFloat
 
-        if isHorizontal {
+        switch barPosition {
+        case .bottom:
             let idealFinalX = visibleFrame.minX + blockOffset + (blockLength / 2) - (targetWidth / 2)
             finalX = max(visibleFrame.minX + 8, min(visibleFrame.maxX - targetWidth - 8, idealFinalX))
             finalY = visibleFrame.minY + thickness + 6
-        } else {
+        case .left:
             let idealFinalY = visibleFrame.maxY - blockOffset - (blockLength / 2) - (targetHeight / 2)
+            finalX = fullFrame.minX + thickness + 6
             finalY = max(visibleFrame.minY + 8, min(visibleFrame.maxY - targetHeight - 8, idealFinalY))
-
-            switch barPosition {
-            case .left:
-                finalX = fullFrame.minX + thickness + 6
-            case .right:
-                finalX = fullFrame.maxX - thickness - targetWidth - 6
-            case .bottom:
-                let idealFinalX = visibleFrame.minX + blockOffset + (blockLength / 2) - (targetWidth / 2)
-                finalX = max(visibleFrame.minX + 8, min(visibleFrame.maxX - targetWidth - 8, idealFinalX))
-                finalY = visibleFrame.minY + thickness + 6
-            }
+        case .right:
+            let idealFinalY = visibleFrame.maxY - blockOffset - (blockLength / 2) - (targetHeight / 2)
+            finalX = fullFrame.maxX - thickness - targetWidth - 6
+            finalY = max(visibleFrame.minY + 8, min(visibleFrame.maxY - targetHeight - 8, idealFinalY))
         }
 
         let isNewCluster = currentClusterId != clusterId || !self.isVisible
@@ -535,26 +530,22 @@ extension PopoverPanel {
         let fullFrame = screen.frame
         let thickness = max(context.settings.barWidth, context.settings.hoverWidth)
 
-        var finalX: CGFloat
-        var finalY: CGFloat
+        let finalX: CGFloat
+        let finalY: CGFloat
 
-        if context.isHorizontal {
+        switch context.barPosition {
+        case .bottom:
             let idealFinalX = visibleFrame.minX + context.cursorOffset - (targetWidth / 2)
             finalX = max(visibleFrame.minX + 8, min(visibleFrame.maxX - targetWidth - 8, idealFinalX))
             finalY = visibleFrame.minY + thickness + 6
-        } else {
+        case .left:
             let idealFinalY = visibleFrame.maxY - context.cursorOffset - (targetHeight / 2)
+            finalX = fullFrame.minX + thickness + 6
             finalY = max(visibleFrame.minY + 8, min(visibleFrame.maxY - targetHeight - 8, idealFinalY))
-
-            switch context.barPosition {
-            case .left:
-                finalX = fullFrame.minX + thickness + 6
-            case .right:
-                finalX = fullFrame.maxX - thickness - targetWidth - 6
-            case .bottom:
-                finalX = visibleFrame.minX + context.cursorOffset - (targetWidth / 2)
-                finalY = visibleFrame.minY + thickness + 6
-            }
+        case .right:
+            let idealFinalY = visibleFrame.maxY - context.cursorOffset - (targetHeight / 2)
+            finalX = fullFrame.maxX - thickness - targetWidth - 6
+            finalY = max(visibleFrame.minY + 8, min(visibleFrame.maxY - targetHeight - 8, idealFinalY))
         }
 
         let expandedFrame = computePanelFrame(
@@ -616,26 +607,22 @@ extension PopoverPanel {
         let fullFrame = screen.frame
         let thickness = max(context.settings.barWidth, context.settings.hoverWidth)
 
-        var finalX: CGFloat
-        var finalY: CGFloat
+        let finalX: CGFloat
+        let finalY: CGFloat
 
-        if context.isHorizontal {
+        switch context.barPosition {
+        case .bottom:
             let idealFinalX = visibleFrame.minX + context.offset - (targetWidth / 2)
             finalX = max(visibleFrame.minX + 8, min(visibleFrame.maxX - targetWidth - 8, idealFinalX))
             finalY = visibleFrame.minY + thickness + 6
-        } else {
+        case .left:
             let idealFinalY = visibleFrame.maxY - context.offset - (targetHeight / 2)
+            finalX = fullFrame.minX + thickness + 6
             finalY = max(visibleFrame.minY + 8, min(visibleFrame.maxY - targetHeight - 8, idealFinalY))
-
-            switch context.barPosition {
-            case .left:
-                finalX = fullFrame.minX + thickness + 6
-            case .right:
-                finalX = fullFrame.maxX - thickness - targetWidth - 6
-            case .bottom:
-                finalX = visibleFrame.minX + context.offset - (targetWidth / 2)
-                finalY = visibleFrame.minY + thickness + 6
-            }
+        case .right:
+            let idealFinalY = visibleFrame.maxY - context.offset - (targetHeight / 2)
+            finalX = fullFrame.maxX - thickness - targetWidth - 6
+            finalY = max(visibleFrame.minY + 8, min(visibleFrame.maxY - targetHeight - 8, idealFinalY))
         }
 
         let expandedFrame = computePanelFrame(
@@ -1362,11 +1349,7 @@ private struct AllDayWithRemindersPopoverView: View {
     }
 
     private var bubbleDirection: BubbleArrowDirection {
-        switch barPosition {
-        case .left: return .left
-        case .right: return .right
-        case .bottom: return .bottom
-        }
+        barPosition.bubbleArrowDirection
     }
 
     private var textColor: Color {
@@ -1678,7 +1661,7 @@ private struct AllDayWithRemindersPopoverView: View {
         )
     }
 
-    // ponytail: 위치 및 웹 링크 공통 액션 버튼 렌더러
+    // 위치 및 웹 링크 공통 액션 버튼 렌더러
     @ViewBuilder
     private func actionLinkButton(icon: String, text: String, url: URL, isExternal: Bool = false) -> some View {
         Button(action: {
@@ -1774,11 +1757,7 @@ private struct ReminderPopoverCardView: View {
     }
 
     private var bubbleDirection: BubbleArrowDirection {
-        switch barPosition {
-        case .left: return .left
-        case .right: return .right
-        case .bottom: return .bottom
-        }
+        barPosition.bubbleArrowDirection
     }
 
     private var tintColor: Color {

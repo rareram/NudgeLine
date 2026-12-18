@@ -1,10 +1,10 @@
 // 초경량 무간섭 일정 요약 툴팁 팝오버 뷰
 import SwiftUI
-import AppKit
 
 public struct SimpleInfoPopoverView: View {
     public let events: [CalendarEvent]
     @ObservedObject public var settings: AppSettings
+    @Environment(\.colorScheme) private var colorScheme
 
     public init(events: [CalendarEvent], settings: AppSettings = .shared) {
         self.events = events
@@ -12,14 +12,9 @@ public struct SimpleInfoPopoverView: View {
     }
 
     private var bubbleDirection: BubbleArrowDirection {
-        switch settings.barPosition {
-        case .left: return .left
-        case .right: return .right
-        case .bottom: return .bottom
-        }
+        settings.barPosition.bubbleArrowDirection
     }
 
-    @Environment(\.colorScheme) private var colorScheme
     private var isDarkTheme: Bool {
         settings.eventCardTheme.isDark(for: colorScheme)
     }

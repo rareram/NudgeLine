@@ -2416,3 +2416,86 @@ struct TimelineDatePreviewTests {
         #expect(settings.resolvedPetAccessories().isEmpty)
     }
 }
+
+// MARK: - 12. 사전 리팩토링 회귀 방지 및 아키텍처 계약 불변식 테스트
+@Suite("Pre-Refactoring Invariant & Contract Tests")
+struct RefactoringInvariantTests {
+
+    @Test("NudgeSeries 패밀리 앱 공유 계약(SpecialEventManager ObservableObject) 컴파일 타임 잠금")
+    func testNudgeSeriesObservableContractLock() {
+        let observableContract: any ObservableObject = SpecialEventManager.shared
+        #expect(observableContract is SpecialEventManager)
+        #expect(SpecialEventManager.sharedAppGroupSuite == "group.com.rareram.nudge")
+    }
+
+    @Test("HTML 태그 제거(strippingHTMLTags) 정규식 동작 불변식 검증")
+    func testStrippingHTMLTagsInvariant() {
+        let raw = "Line 1<br>Line 2<br/><b>Bold</b> &amp; <i>Italic</i>\n\n\n\nLine 3"
+        let cleaned = raw.strippingHTMLTags()
+        #expect(cleaned == "Line 1\nLine 2\nBold & Italic\n\nLine 3")
+
+        let plain = "  Plain meeting note  "
+        #expect(plain.strippingHTMLTags() == "Plain meeting note")
+    }
+
+    @Test("전 세계 국기 코드 언어별 정렬 결정론성 및 15개국 축하 국경일 판정 검증")
+    func testFlagSortingDeterminismAndExtendedHolidays() {
+        let koFirst = NationalHolidayCatalog.allFlagRegionCodes(language: .ko)
+        let koSecond = NationalHolidayCatalog.allFlagRegionCodes(language: .ko)
+        #expect(koFirst.count >= 200)
+        #expect(koFirst == koSecond)
+
+        let enFirst = NationalHolidayCatalog.allFlagRegionCodes(language: .en)
+        let enSecond = NationalHolidayCatalog.allFlagRegionCodes(language: .en)
+        #expect(enFirst == enSecond)
+        #expect(enFirst != koFirst)
+
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        func makeDate(_ m: Int, _ d: Int) -> Date {
+            cal.date(from: DateComponents(year: 2026, month: m, day: d, hour: 12))!
+        }
+
+        #expect(NationalHolidayCatalog.activeHoliday(at: makeDate(6, 2), calendar: cal, regionCode: "IT")?.shortTitle == "2 Giugno")
+        #expect(NationalHolidayCatalog.activeHoliday(at: makeDate(9, 7), calendar: cal, regionCode: "BR")?.shortTitle == "7 Setembro")
+        #expect(NationalHolidayCatalog.activeHoliday(at: makeDate(6, 10), calendar: cal, regionCode: "PT")?.shortTitle == "10 de Junho")
+        #expect(NationalHolidayCatalog.activeHoliday(at: makeDate(10, 29), calendar: cal, regionCode: "TR")?.shortTitle == "29 Ekim")
+        #expect(NationalHolidayCatalog.supportedRegionCodes.count == 15)
+        #expect(Set(NationalHolidayCatalog.supportedRegionCodes) == Set(NationalHolidayCatalog.holidays.map(\.regionCode)))
+    }
+
+    @Test("13개 공식 언어 메타데이터, 시스템 기본값 해석 및 언어 메뉴 정렬 불변식 검증")
+    func testLanguageResolutionAndMenuOrderingInvariant() {
+        let publicLangs = AppLanguage.allCases.filter { $0 != .system && !$0.isHidden }
+        #expect(publicLangs.count == 13)
+        #expect(!AppLanguage.system.title.isEmpty)
+        #expect(!AppLanguage.system.resolvedCode.isEmpty)
+
+        for lang in publicLangs {
+            #expect(!lang.title.isEmpty)
+            #expect(!L10n.tr(.settings, lang: lang).isEmpty)
+        }
+
+        let settings = AppSettings.shared
+        let ordered = settings.availableLanguages(on: Date(timeIntervalSince1970: 0))
+        #expect(ordered.first == .system)
+        #expect(ordered.count >= 14)
+        #expect(Set(ordered).count == ordered.count)
+        if let deIdx = ordered.firstIndex(of: .de), let zhIdx = ordered.firstIndex(of: .zhHans) {
+            #expect(deIdx < zhIdx)
+        }
+    }
+
+    @Test("앞발 소품 이모지 및 렌더 스타일 매핑 불변식 검증")
+    func testPawAccessoryMappingInvariant() {
+        #expect(NationalHolidayCatalog.pawRenderStyle(for: "SPECIAL_BOUQUET") == .bouquet)
+        #expect(NationalHolidayCatalog.pawRenderStyle(for: "SPECIAL_ROSE") == .stemVertical)
+        #expect(NationalHolidayCatalog.pawRenderStyle(for: "SPECIAL_HEART") == .centered)
+        #expect(NationalHolidayCatalog.pawRenderStyle(for: "KR") == .flagWithPole)
+        #expect(NationalHolidayCatalog.flagEmoji(for: "KR") == "🇰🇷")
+        #expect(NationalHolidayCatalog.flagEmoji(for: "SPECIAL_ROSE") == "🌹")
+        #expect(BarPosition.left.bubbleArrowDirection == .left)
+        #expect(BarPosition.right.bubbleArrowDirection == .right)
+        #expect(BarPosition.bottom.bubbleArrowDirection == .bottom)
+    }
+}

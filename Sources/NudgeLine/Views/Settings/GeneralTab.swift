@@ -1,4 +1,4 @@
-// 환경설정 탭 4: 일반 설정 (언어, 로그인 시 자동 실행, 모든 화면 표시, 앱 정보)
+// 환경설정 탭 5: 일반 설정 (언어, 지도 앱, 로그인 자동 실행, 화면 공유·전체화면 숨김, 글로벌 단축키, 앱 정보)
 import AppKit
 import Combine
 import SwiftUI
@@ -15,7 +15,7 @@ struct GeneralTab: View {
     @State private var sessionToast: String? = nil
     @State private var isSpecialBadgeGlowing: Bool = false
     @State private var now: Date = Date()
-    private let periodicTimer = Timer.publish(every: 10, on: .main, in: .common).autoconnect()
+    private static let periodicTimer = Timer.publish(every: 10, on: .main, in: .common).autoconnect()
 
     var body: some View {
         VStack(spacing: 12) {
@@ -252,7 +252,7 @@ struct GeneralTab: View {
                 .transition(.opacity)
             }
         }
-        .onReceive(periodicTimer) { input in
+        .onReceive(Self.periodicTimer) { input in
             self.now = input
             settings.checkSpecialExpiration(on: input)
         }

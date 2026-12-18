@@ -1,6 +1,5 @@
 // 기본 내장 펫 캐릭터 종류 열거형 (삼색이, 진도백구, 백호, 반달곰, 삽살이)
 import CoreGraphics
-import Foundation
 
 /// 펫 신체 랜드마크 규격 (160x232 @4x 기준 — 소켓-앵커 소품 자동 배치용)
 public struct PetLandmarks: Equatable, Sendable {

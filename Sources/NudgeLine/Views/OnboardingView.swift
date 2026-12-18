@@ -55,8 +55,7 @@ public final class OnboardingWindowController: NSWindowController, NSWindowDeleg
             calendarService: CalendarService.shared,
             reminderService: ReminderService.shared,
             stepState: stepState,
-            onFinish: { [weak stepState] in
-                _ = stepState
+            onFinish: {
                 OnboardingWindowController.shared.completeAndClose()
             }
         )

@@ -22,7 +22,7 @@ public enum PetAccessoryOption: String, Codable, CaseIterable, Identifiable, Sen
         }
     }
 
-    /// 현재 선택 옵션과 기준 시각·시스템 지역에 따라 실제 착용할 단일 소품 결정 (하위 호환)
+    /// [Backward-Compat] 단일 소품 기준 API (회귀 테스트 및 구버전 호출 계약 유지)
     public func resolvedAccessory(
         at date: Date = Date(),
         calendar: Calendar = Calendar.current,
@@ -82,7 +82,7 @@ public enum PetAccessoryOption: String, Codable, CaseIterable, Identifiable, Sen
 
 public enum PetAccessorySlot: String, Codable, CaseIterable, Sendable {
     case hat  = "hat"  // 머리 위 (산타모자, 갓, 노란 오리, 작은 눈사람)
-    case eyes = "eyes" // 얼굴/눈 (선글라스)
+    case eyes = "eyes" // 얼굴/눈 (선글라스, 회오리 안경)
     case paw  = "paw"  // 왼앞발 (국기, 꽃·하트 소품)
 }
 
@@ -93,7 +93,7 @@ public enum PawEmojiRenderStyle: Equatable, Sendable {
     case centered      // 중앙 대칭형 소품 (벚꽃, 데이지, 하트 -> 손바닥 안착, 몸통 기울기만 반영)
 }
 
-// MARK: - 1-2. 11개국 축하 국경일 카탈로그 (Locale.current.region 기반, 추모일 제외)
+// MARK: - 1-2. 15개국 축하 국경일 카탈로그 (Locale.current.region 기반, 추모일 제외)
 public struct NationalHolidayInfo: Equatable, Sendable {
     public let regionCode: String
     public let month: Int
@@ -119,7 +119,7 @@ public enum NationalHolidayCatalog {
         Locale.current.region?.identifier.uppercased()
     }
 
-    /// 공식 지원 10개 언어권 대표 10개국 + 캐나다 (양력 고정 축하 국경일, 추모일 제외)
+    /// 공식 지원 언어권 대표 15개국 (양력 고정 축하 국경일, 추모일 제외)
     public static let holidays: [NationalHolidayInfo] = [
         // 대한민국 (5대 국경일, 6/6 현충일 추모일 제외)
         NationalHolidayInfo(regionCode: "KR", month: 3,  day: 1,  shortTitle: "대한독립만세"),
@@ -221,10 +221,15 @@ public enum NationalHolidayCatalog {
         }
     }
 
-    /// 축하 국경일 자동 말풍선 지원 11개국 목록
-    public static let supportedRegionCodes: [String] = [
-        "KR", "US", "CA", "JP", "CN", "TW", "FR", "DE", "NL", "ES", "RU"
-    ]
+    /// 축하 국경일 자동 말풍선 지원 국가 목록 (holidays 배열에서 순서 보존 자동 파생)
+    public static let supportedRegionCodes: [String] = {
+        var seen = Set<String>()
+        var result: [String] = []
+        for holiday in holidays where seen.insert(holiday.regionCode).inserted {
+            result.append(holiday.regionCode)
+        }
+        return result
+    }()
 
     /// Apple Foundation 내장 ISO 3166-1 alpha-2 전 세계 국가·지역 코드 목록 (2글자 영문 대문자, Apple 국기 이모지 1:1 매핑)
     private static let allISORegionCodes: [String] = {
@@ -237,25 +242,45 @@ public enum NationalHolidayCatalog {
         return Array(Set(codes))
     }()
 
-    /// 현재 UI 언어 기준 가나다/알파벳순 정렬된 전 세계 국기 선택 목록
+    private static let flagSortCacheLock = NSLock()
+    private nonisolated(unsafe) static var cachedFlagRegionCodesByLocale: [String: [String]] = [:]
+
+    /// 현재 UI 언어 기준 가나다/알파벳순 정렬된 전 세계 국기 선택 목록 (로케일별 1회 계산 후 캐시)
     public static func allFlagRegionCodes(language: AppLanguage) -> [String] {
-        allISORegionCodes.sorted { lhs, rhs in
-            let lName = localizedRegionName(for: lhs, language: language)
-            let rName = localizedRegionName(for: rhs, language: language)
-            let cmp = lName.localizedStandardCompare(rName)
-            return cmp == .orderedSame ? (lhs < rhs) : (cmp == .orderedAscending)
+        let localeId = resolvedLocaleIdentifier(for: language)
+        flagSortCacheLock.lock()
+        if let cached = cachedFlagRegionCodesByLocale[localeId] {
+            flagSortCacheLock.unlock()
+            return cached
         }
+        flagSortCacheLock.unlock()
+
+        let locale = Locale(identifier: localeId)
+        let named: [(code: String, name: String)] = allISORegionCodes.map { code in
+            (code, locale.localizedString(forRegionCode: code) ?? code)
+        }
+        let sorted = named.sorted { lhs, rhs in
+            let cmp = lhs.name.localizedStandardCompare(rhs.name)
+            return cmp == .orderedSame ? (lhs.code < rhs.code) : (cmp == .orderedAscending)
+        }.map(\.code)
+
+        flagSortCacheLock.lock()
+        cachedFlagRegionCodesByLocale[localeId] = sorted
+        flagSortCacheLock.unlock()
+        return sorted
     }
 
     public static func localizedRegionName(for regionCode: String, language: AppLanguage) -> String {
-        let localeId: String
-        switch language {
-        case .system: localeId = Locale.current.identifier
-        case .sindarin: localeId = "en"
-        default: localeId = language.resolvedCode
-        }
-        let locale = Locale(identifier: localeId)
+        let locale = Locale(identifier: resolvedLocaleIdentifier(for: language))
         return locale.localizedString(forRegionCode: regionCode) ?? regionCode
+    }
+
+    private static func resolvedLocaleIdentifier(for language: AppLanguage) -> String {
+        switch language {
+        case .system: return Locale.current.identifier
+        case .sindarin: return "en"
+        default: return language.resolvedCode
+        }
     }
 }
 

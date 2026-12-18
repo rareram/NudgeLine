@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 import Combine
 
-public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSPopoverDelegate {
+public final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private var overlayPanels: [OverlayPanel] = []
     private var statusItem: NSStatusItem?
     private var statusMenu: NSMenu?
@@ -197,7 +197,6 @@ extension AppDelegate {
         }
 
         let menu = NSMenu()
-        menu.delegate = self
 
         // 1. 환경설정
         let prefsItem = NSMenuItem(title: L10n.tr(.settings, lang: settings.language), action: #selector(openSettings), keyEquivalent: ",")

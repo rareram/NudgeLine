@@ -262,6 +262,7 @@ public enum PetSpeechBubbleEvaluator {
         calendar: Calendar = .current
     ) -> String {
         let code = language.resolvedCode
+        // [Thread-Safety] DateFormatter는 비스레드안전 타입이므로 병렬 테스트·멀티스레드 안전을 위해 의도적으로 호출별 생성 유지
         let formatter = DateFormatter()
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone

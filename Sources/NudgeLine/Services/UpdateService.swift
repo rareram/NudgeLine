@@ -50,7 +50,6 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
     private var progressIndicator: NSProgressIndicator?
     private var statusLabel: NSTextField?
     private var percentLabel: NSTextField?
-    private var pendingRelease: ReleaseInfo?
 
     private override init() {
         super.init()
@@ -117,7 +116,6 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         let targetHeaders = isKorean
             ? ["주요 변경 사항", "[ko]"]
             : ["What's New", "Key Highlights", "[en]"]
-        let allHeaders = ["주요 변경 사항", "[ko]", "What's New", "Key Highlights", "[en]"]
 
         let lines = trimmed.components(separatedBy: .newlines)
         var capturing = false
@@ -142,8 +140,6 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
                     break
                 }
                 capturedLines.append(line)
-            } else if allHeaders.contains(where: { clean.hasPrefix("### \($0)") || clean.hasPrefix("## \($0)") }) {
-                continue
             }
         }
 
@@ -162,9 +158,13 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         return nil
     }
 
+    private static let conventionalCommitPrefixes: [String] = [
+        "feat:", "feat(", "fix:", "fix(", "refactor:", "refactor(",
+        "chore:", "chore(", "docs:", "docs(", "perf:", "perf("
+    ]
+
     private static func isConventionalCommitHeaderLine(_ trimmedLine: String) -> Bool {
-        let prefixes = ["feat:", "feat(", "fix:", "fix(", "refactor:", "refactor(", "chore:", "chore(", "docs:", "docs(", "perf:", "perf("]
-        return prefixes.contains { trimmedLine.hasPrefix($0) }
+        return conventionalCommitPrefixes.contains { trimmedLine.hasPrefix($0) }
     }
 
     public static func isNewerVersion(latest: String, current: String, currentBuild: String) -> Bool {
@@ -201,7 +201,6 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         self.currentJobId = jobId
         self.isCancelled = false
 
-        self.pendingRelease = release
         self.updateState = .downloading(version: release.version, progress: 0.0)
 
         showProgressUI(version: release.version)

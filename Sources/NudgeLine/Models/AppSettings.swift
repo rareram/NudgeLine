@@ -839,13 +839,13 @@ public final class AppSettings: ObservableObject {
         language = .system
     }
 
-    /// 현재 시점에 노출 가능한 언어 목록 반환 (시스템 기본값 고정 + 자국어 표기 기준 정렬)
+    /// 현재 시점에 노출 가능한 언어 목록 반환 (시스템 기본값 고정 + en_US 기준 라틴→키릴→CJK 고정 정렬)
     public func availableLanguages(on date: Date = Date()) -> [AppLanguage] {
-        let locale = Locale(identifier: language.resolvedCode == "sindarin" ? "en" : language.resolvedCode)
+        let latinFirstLocale = Locale(identifier: "en_US")
         let standard = AppLanguage.allCases
             .filter { $0 != .system && !$0.isHidden }
             .sorted { lhs, rhs in
-                let cmp = lhs.title.compare(rhs.title, options: [.caseInsensitive, .numeric], locale: locale)
+                let cmp = lhs.title.compare(rhs.title, options: [.caseInsensitive, .numeric], locale: latinFirstLocale)
                 return cmp == .orderedSame ? (lhs.rawValue < rhs.rawValue) : (cmp == .orderedAscending)
             }
         var result: [AppLanguage] = [.system]

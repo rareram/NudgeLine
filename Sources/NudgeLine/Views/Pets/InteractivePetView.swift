@@ -1,5 +1,4 @@
 // 펫 마스코트 피벗 회전 및 6대 숨김 물리 인터랙션 뷰
-import AppKit
 import SwiftUI
 
 struct InteractivePetView: View {
