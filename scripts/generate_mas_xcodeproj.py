@@ -113,6 +113,11 @@ for lproj in "${SRC_RES}/"*.lproj; do
     fi
   fi
 done
+SRC_ASSETS="${PROJECT_DIR}/../Sources/NudgeLine/Resources/Assets"
+if [ -d "${SRC_ASSETS}" ]; then
+  rm -rf "${DST_RES}/Assets"
+  cp -R "${SRC_ASSETS}" "${DST_RES}/Assets"
+fi
 """
     lproj_script = raw_lproj_script.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 

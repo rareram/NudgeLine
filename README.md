@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgePet-Maker"><img src="https://img.shields.io/badge/Custom%20Pets-NudgePet--Maker-FF9500.svg" alt="NudgePet-Maker" /></a>
   <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Platform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift Version" />
@@ -38,7 +39,7 @@ It keeps the same quiet screen-edge timeline, then adds playful mascots that duc
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Hide - Tail Wag" alt="Hide - Tail Wag" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Hide - Head Peek" alt="Hide - Head Peek" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Disappear - Squish" alt="Disappear - Squish" style="margin: 0 18px;" /><br>
-  <em>Your mascot ducks behind the bezel when your cursor gets close (6 hide motions).</em>
+  <em>Your mascot ducks behind the bezel when your cursor gets close (6 hide motions).<br>Want your own? Build custom mascots with <a href="https://github.com/rareram/NudgePet-Maker">NudgePet-Maker</a>.</em>
 </p>
 
 ---
@@ -100,7 +101,7 @@ NudgeLine is code-signed with an Apple Developer ID certificate and notarized by
 
 ### 3. Animated Mascots & Physical Interactions
 - **5 Built-in Mascots**: Calico Cat, Jindo Dog, White Tiger, Moon Bear, and Sapsali (16-frame 3D-style animations).
-- **Multi-Slot Accessories & Holiday Flags**: Mix and match a head accessory (Santa Hat, Rubber Duck, or Mini Snowman) with a paw accessory (national flags for 11 countries). In **Auto** mode, your mascot automatically puts on a Santa Hat during the holiday season (Dec 20–26) and waves your local flag with a short celebratory bubble on national holidays.
+- **Multi-Slot Accessories & Holiday Flags**: Mix and match a head accessory (Santa Hat, Rubber Duck, or Mini Snowman) with a paw accessory (national flags for 15 countries). In **Auto** mode, your mascot automatically puts on a Santa Hat during the holiday season (Dec 20–26) and waves your local flag with a short celebratory bubble on national holidays.
 - **Pet Speech Bubbles & Pre-event Alerts**: Choose **Bubble** (default) or **Timeline** (bar/marker pulse) 5–20 minutes before schedules and reminders. Bubbles show a short headline plus a localized pet sound (Roar, Woof, Meow, Grrr) for 5 seconds and dissolve into cloud particles when your cursor nears. Enable **Detailed Alerts** to expand from key meetings and priority reminders to all events, regular reminders, a daily briefing, and an extra 3-minute reminder.
 - **6 Smooth Hide Motions**:
   - `tailPeek`: Ducks behind the bezel with its tail wagging.
@@ -109,8 +110,11 @@ NudgeLine is code-signed with an Apple Developer ID certificate and notarized by
   - `vortex`: Spins into a tiny vortex.
   - `squish`: Squishes flat against the bezel.
   - `smoke`: Softly fades away like a puff of smoke.
-- **Shareable Custom Pets (`.nudgepet`)**: Import and export single-file `.nudgepet` bundles (up to 30 frames, verified by a 5-stage local security check) with live drag/stepper accessory tuning, custom treat emojis, speech sounds, and hide-offset previews. See the [`.nudgepet` Format Guide](https://github.com/rareram/NudgePet-Maker).
+- **Shareable Custom Pets (`.nudgepet`)**: Import and export single-file `.nudgepet` bundles (up to 30 frames, verified by a 5-stage local security check) with live drag/stepper accessory tuning, custom treat emojis, speech sounds, and hide-offset previews.
 - **Pet Snooze**: Click the current time indicator or tooltip to tuck the mascot away for a while, with a gentle breathing glow and countdown.
+
+> **Create Your Own Mascot with [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
+> You don't have to stop at the 5 built-in mascots. The official open-source companion repository **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)** ships with an AI agent skill and packager so anyone can turn their pet or original character into a ready-to-import, shareable `.nudgepet` bundle in minutes.
 
 ### 4. Apple Reminders on Timeline
 - **Pinpoint Markers**: Displays today's timed reminders right on the timeline bar.
@@ -184,7 +188,7 @@ open "build/NudgeLine.app"
 
 ### Running Unit Tests
 
-Run the full automated test suite (69 tests across 11 suites) covering localization, reminder parsing, event segmentation, speech-bubble evaluation, fullscreen detection, and security filters:
+Run the full automated test suite (80 tests across 12 suites) covering localization, reminder parsing, event segmentation, speech-bubble evaluation, fullscreen detection, and security filters:
 
 ```bash
 ./scripts/run_tests.sh
@@ -240,6 +244,9 @@ No. Clicks and scrolls outside the slim bar pass straight through to your apps, 
 
 **Does any of my schedule data leave my Mac?**
 Never. All calendar events and reminders stay strictly in local memory on your Mac with zero analytics or tracking. Read more in [PRIVACY.md](PRIVACY.md).
+
+**Can I create a custom mascot of my own pet or character?**
+Yes. Use the official open-source companion toolkit [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker), which includes an AI agent skill and packager to create and share single-file `.nudgepet` mascots without manual asset assembly.
 
 ---
 

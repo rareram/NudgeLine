@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgePet-Maker"><img src="https://img.shields.io/badge/Custom%20Pets-NudgePet--Maker-FF9500.svg" alt="NudgePet-Maker" /></a>
   <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Plateforme" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Version de Swift" />
@@ -38,7 +39,7 @@ On retrouve cette fine ligne de temps posée au bord de l'écran, enrichie de pe
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Se cacher (Queue remuante)" alt="Se cacher (Queue remuante)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Se cacher (Tête curieuse)" alt="Se cacher (Tête curieuse)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Disparaître (Écrasé)" alt="Disparaître (Écrasé)" style="margin: 0 18px;" /><br>
-  <em>Votre compagnon se glisse derrière le bord de l'écran dès que votre curseur s'approche (6 animations).</em>
+  <em>Votre compagnon se glisse derrière le bord de l'écran dès que votre curseur s'approche (6 animations).<br>Envie du vôtre ? Créez vos propres mascottes avec <a href="https://github.com/rareram/NudgePet-Maker">NudgePet-Maker</a>.</em>
 </p>
 
 ---
@@ -100,7 +101,7 @@ NudgeLine est signé avec un certificat Apple Developer ID et notarisé par Appl
 
 ### 3. Mascottes animées & Interactions
 - **5 mascottes intégrées** : Chat calico, Chien Jindo, Tigre blanc, Ours lune et Sapsali (animations 3D en 16 images).
-- **Accessoires combinables & drapeaux de fête nationale** : Associez un accessoire de tête (Bonnet de Noël, Canard en plastique, Mini bonhomme de neige) à un accessoire de patte (drapeaux de 11 pays). En mode **Automatique**, le bonnet de Noël (20–26 déc.) et le drapeau local accompagné d'une courte bulle festive apparaissent automatiquement les jours fériés nationaux.
+- **Accessoires combinables & drapeaux de fête nationale** : Associez un accessoire de tête (Bonnet de Noël, Canard en plastique, Mini bonhomme de neige) à un accessoire de patte (drapeaux de 15 pays). En mode **Automatique**, le bonnet de Noël (20–26 déc.) et le drapeau local accompagné d'une courte bulle festive apparaissent automatiquement les jours fériés nationaux.
 - **Bulles & rappels anticipés** : Choisissez **Bulle** (par défaut) ou **Chronologie** (pulsation douce) 5 à 20 minutes avant vos rendez-vous et rappels. Les bulles s'affichent 5 secondes et s'envolent en nuages quand la souris s'approche. Le **Mode détaillé** ajoute les événements courants, rappels ordinaires, un résumé matinal et un rappel 3 minutes avant.
 - **6 mouvements pour se cacher** :
   - `tailPeek` : Se cache derrière le bord en remuant la queue.
@@ -109,8 +110,11 @@ NudgeLine est signé avec un certificat Apple Developer ID et notarisé par Appl
   - `vortex` : Tourbillonne avant de s'éclipser.
   - `squish` : S'aplatit tout contre le bord.
   - `smoke` : S'évapore en un léger nuage de fumée.
-- **Mascottes personnalisées partageables (`.nudgepet`)** : Importez et exportez des paquets `.nudgepet` autonomes (jusqu'à 30 images, vérifiés par un contrôle de sécurité local en 5 étapes) avec réglage par glisser-déposer par accessoire, friandise, cri et aperçu de masquage ([guide `.nudgepet`](https://github.com/rareram/NudgePet-Maker)).
+- **Mascottes personnalisées partageables (`.nudgepet`)** : Importez et exportez des paquets `.nudgepet` autonomes (jusqu'à 30 images, vérifiés par un contrôle de sécurité local en 5 étapes) avec réglage par glisser-déposer par accessoire, friandise, cri et aperçu de masquage.
 - **Mode pause (Snooze)** : Cliquez sur l'indicateur d'heure ou l'infobulle pour laisser votre compagnon se reposer, avec une douce lueur et un compte à rebours.
+
+> **Créez votre propre mascotte avec [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
+> Ne vous limitez pas aux 5 mascottes intégrées. Le dépôt compagnon officiel open source **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)** inclut une skill d'agent IA et un outil d'empaquetage pour transformer votre animal ou personnage original en fichier `.nudgepet` prêt à importer et partager en quelques minutes.
 
 ### 4. Rappels Apple sur la chronologie
 - **Marqueurs précis** : Les rappels du jour avec une heure définie apparaissent directement sur la barre.
@@ -184,7 +188,7 @@ open "build/NudgeLine.app"
 
 ### Exécuter les tests unitaires
 
-Exécutez la suite de tests automatisés (69 tests répartis en 11 suites) couvrant la localisation, l'analyse des rappels, la segmentation des événements, les bulles, la détection plein écran et les filtres de sécurité :
+Exécutez la suite de tests automatisés (80 tests répartis en 12 suites) couvrant la localisation, l'analyse des rappels, la segmentation des événements, les bulles, la détection plein écran et les filtres de sécurité :
 
 ```bash
 ./scripts/run_tests.sh
@@ -240,6 +244,9 @@ Non. Les clics et défilements hors de la barre passent directement à vos apps,
 
 **Mes données d'agenda quittent-elles mon Mac ?**
 Jamais. Vos événements et rappels sont traités uniquement en mémoire locale, sans analyse ni suivi. Plus d'infos dans [PRIVACY.md](PRIVACY.md).
+
+**Puis-je créer une mascotte personnalisée de mon propre animal ou personnage ?**
+Oui. Utilisez la boîte à outils compagnon open source [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker), qui fournit une skill d'agent IA et un empaqueteur pour créer et partager des mascottes `.nudgepet` en un seul fichier sans assemblage manuel.
 
 ---
 

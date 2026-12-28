@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgePet-Maker"><img src="https://img.shields.io/badge/Custom%20Pets-NudgePet--Maker-FF9500.svg" alt="NudgePet-Maker" /></a>
   <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Platform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift Version" />
@@ -38,7 +39,7 @@
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="隠れる (尻尾フリフリ)" alt="隠れる (尻尾フリフリ)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="隠れる (頭ひょっこり)" alt="隠れる (頭ひょっこり)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="消滅 (むぎゅっ)" alt="消滅 (むぎゅっ)" style="margin: 0 18px;" /><br>
-  <em>カーソルが近づくと画面の端の後ろへひょっこり隠れるマスコットペット（6 種類のモーションに対応）。</em>
+  <em>カーソルが近づくと画面の端の後ろへひょっこり隠れるマスコットペット（6 種類のモーションに対応）。<br>標準 5 匹だけでなく、<a href="https://github.com/rareram/NudgePet-Maker">NudgePet-Maker</a> で自分だけのペットを作ることもできます。</em>
 </p>
 
 ---
@@ -102,7 +103,7 @@ NudgeLine は Apple Developer ID による正式なコード署名と Apple の�
 
 ### 3. デスクトップペットとインタラクション
 - **5 種類のプリセットペット**: 三毛猫、珍島犬 (白)、白虎、ツキノワグマ、サプサル犬（3D スタイル 16 フレームアニメーション）。
-- **グループ別アクセサリー＆祝日の国旗**: 帽子（サンタ帽・あひる・ミニ雪だるま）と前足（11か国の国旗）を組み合わせて同時に装着できます。**自動**モードではクリスマス（12/20〜12/26）のサンタ帽や、システム地域の祝日に合わせた国旗と短いお祝いふきだしが自動で表示されます。
+- **グループ別アクセサリー＆祝日の国旗**: 帽子（サンタ帽・あひる・ミニ雪だるま）と前足（15か国の国旗）を組み合わせて同時に装着できます。**自動**モードではクリスマス（12/20〜12/26）のサンタ帽や、システム地域の祝日に合わせた国旗と短いお祝いふきだしが自動で表示されます。
 - **ふきだし＆開始前通知**: 予定やリマインダーの 5〜20 分前に **ふきだし**（デフォルト）または **タイムライン**（バー・マーカーの点滅）でお知らせします。ふきだしは要点と鳴き声（ガオー・ワン・ニャー・グルル）を 5 秒間表示し、カーソルが近づくと雲のように消えます。**詳細通知**をオンにすると、一般の予定・リマインダー・朝の初回案内・3 分前の再通知も受け取れます。
 - **6 種類の隠れモーション**:
   - `tailPeek`: 体は隠れ、尻尾だけフリフリ振ります。
@@ -111,8 +112,11 @@ NudgeLine は Apple Developer ID による正式なコード署名と Apple の�
   - `vortex`: くるっと渦を巻くように消えます。
   - `squish`: ゼリーのようにむぎゅっと縮んで隠れます。
   - `smoke`: 煙のようにふわっと溶けて消えます。
-- **共有できるカスタムペット（`.nudgepet`）**: 5段階のローカル安全性チェックを備えた単一ファイル `.nudgepet`（最大30フレーム）をインポート・エクスポートできます。アクセサリーごとの位置ドラッグ調整、おやつ絵文字、鳴き声、隠れ位置のライブプレビューに対応（[`.nudgepet` 仕様ガイド](https://github.com/rareram/NudgePet-Maker)）。
+- **共有できるカスタムペット（`.nudgepet`）**: 5段階のローカル安全性チェックを備えた単一ファイル `.nudgepet`（最大30フレーム）をインポート・エクスポートできます。アクセサリーごとの位置ドラッグ調整、おやつ絵文字、鳴き声、隠れ位置のライブプレビューに対応しています。
 - **ペットのスヌーズ（一時非表示）**: 時間インジケータやツールチップをクリックするとペットが静かに隠れ、やさしい光とカウントダウンで残り時間を知らせます。
+
+> **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker) で自分だけのマスコットを作る**
+> 標準の 5 匹にとどまらず、公式オープンソースのコンパニオンリポジトリ **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)** に含まれる AI エージェントスキルとパッケージャーを使えば、愛犬・愛猫やオリジナルキャラクターをそのまま取り込める `.nudgepet` ファイルとして誰でも簡単に作成・共有できます。
 
 ### 4. タイムライン上の Apple リマインダー
 - **ピンポイントマーカー**: 今日期限・時間指定のリマインダーをタイムライン上にわかりやすく表示します。
@@ -186,7 +190,7 @@ open "build/NudgeLine.app"
 
 ### ユニットテストの実行
 
-言語辞書、リマインダー解析、予定分割、ふきだし通知、フルスクリーン判定、セキュリティフィルターを検証する自動テスト（11 スイート・69 テスト）を実行できます：
+言語辞書、リマインダー解析、予定分割、ふきだし通知、フルスクリーン判定、セキュリティフィルターを検証する自動テスト（12 スイート・80 テスト）を実行できます：
 
 ```bash
 ./scripts/run_tests.sh
@@ -210,7 +214,7 @@ NudgeLine/
 
 ## 多言語対応 (Localization)
 
-NudgeLine は Apple macOS HIG 公式標準用語に準拠し、以下の 10 言語をサポートしています：
+NudgeLine は Apple macOS HIG 公式標準用語に準拠し、以下の 13 言語をサポートしています：
 - **システムデフォルト** (macOS のシステム言語に自動追従)
 - **日本語**
 - **英語** (English)
@@ -241,6 +245,9 @@ NudgeLine は Apple macOS HIG 公式標準用語に準拠し、以下の 10 言�
 
 **予定データが外部サーバーに送信されることはありますか？**
 ありません。予定やリマインダーはすべて Mac のローカルメモリ内だけで処理されます。詳細は [PRIVACY.md](PRIVACY.md) をご確認ください。
+
+**自分のペットやキャラクターでカスタムマスコットを作れますか？**
+はい。公式オープンソースツールキットの [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker) を使えば、同梱の AI エージェントスキルとパッケージャーにより手作業なしで単一ファイルの `.nudgepet` を作成し、すぐに取り込んで共有できます。
 
 ---
 

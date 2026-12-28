@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgePet-Maker/blob/main/README_KR.md"><img src="https://img.shields.io/badge/Custom%20Pets-NudgePet--Maker-FF9500.svg" alt="NudgePet-Maker" /></a>
   <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Platform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift Version" />
@@ -38,7 +39,7 @@
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="숨기 (꼬리 살랑)" alt="숨기 (꼬리 살랑)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="숨기 (머리 빼꼼)" alt="숨기 (머리 빼꼼)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="사라지기 (쫀득)" alt="사라지기 (쫀득)" style="margin: 0 18px;" /><br>
-  <em>마우스가 다가오면 화면 모서리 뒤로 쏙 숨는 마스코트 펫 (숨김 모션 6종 지원)</em>
+  <em>마우스가 다가오면 화면 모서리 뒤로 쏙 숨는 마스코트 펫 (숨김 모션 6종 지원)<br>기본 5종 외에도 <a href="https://github.com/rareram/NudgePet-Maker/blob/main/README_KR.md">NudgePet-Maker</a>로 나만의 펫을 직접 만들 수 있습니다.</em>
 </p>
 
 ---
@@ -102,7 +103,7 @@ NudgeLine은 Apple Developer ID 정식 코드 서명 및 Apple 공증(Notarizati
 
 ### 3. 마스코트 펫과 인터랙션
 - **기본 내장 펫 5종**: 삼색고양이, 진도백구, 백호, 반달곰, 삽살이 (각 16프레임 3D 스타일 애니메이션).
-- **그룹별 다중 소품 & 국경일 국기**: 모자(산타모자·노란 오리·작은 눈사람)와 앞발(11개국 국기)을 그룹별로 동시에 착용할 수 있습니다. **자동** 모드에서는 크리스마스 시즌(12/20~12/26) 산타모자와 시스템 지역 축하 국경일 당일 국기·기념일 말풍선이 자동으로 표시됩니다.
+- **그룹별 다중 소품 & 국경일 국기**: 모자(산타모자·노란 오리·작은 눈사람)와 앞발(15개국 국기)을 그룹별로 동시에 착용할 수 있습니다. **자동** 모드에서는 크리스마스 시즌(12/20~12/26) 산타모자와 시스템 지역 축하 국경일 당일 국기·기념일 말풍선이 자동으로 표시됩니다.
 - **펫 말풍선과 사전 알림**: 일정·미리알림 시작 5~20분 전에 `말풍선`(기본)이나 `타임라인`(바·마커 반짝임)으로 알려 줍니다. 말풍선은 핵심 내용과 펫 의성어(어흥·멍·야옹·크앙)를 5초간 띄우고 마우스가 다가오면 구름처럼 흩어집니다. **상세 알림**을 켜면 일반 일정, 미리알림, 하루 첫 브리핑, 시작 3분 전 알림까지 받아볼 수 있습니다.
 - **6가지 숨김 모션**:
   - `tailPeek`: 몸은 숨고 꼬리만 살랑살랑 흔듭니다.
@@ -111,8 +112,11 @@ NudgeLine은 Apple Developer ID 정식 코드 서명 및 Apple 공증(Notarizati
   - `vortex`: 소용돌이처럼 빙글 돌며 사라집니다.
   - `squish`: 젤리처럼 납작하게 찌그러지며 숨습니다.
   - `smoke`: 연기처럼 부드럽게 흩어집니다.
-- **커스텀 펫 공유 (`.nudgepet`)**: 5단계 로컬 보안 검증을 거치는 단일 `.nudgepet` 번들(최대 30프레임)을 끌어다 넣거나 내보내 공유할 수 있습니다. 소품별 위치 드래그·미세조정, 먹이 이모지, 의성어, 숨김 오프셋 실시간 미리보기를 지원합니다([`.nudgepet` 제작 가이드](https://github.com/rareram/NudgePet-Maker/blob/main/README_KR.md)).
+- **커스텀 펫 공유 (`.nudgepet`)**: 5단계 로컬 보안 검증을 거치는 단일 `.nudgepet` 번들(최대 30프레임)을 끌어다 넣거나 내보내 공유할 수 있습니다. 소품별 위치 드래그·미세조정, 먹이 이모지, 의성어, 숨김 오프셋 실시간 미리보기를 지원합니다.
 - **펫 잠시 숨김 (스누즈)**: 시간 인디케이터나 시계 툴팁을 클릭하면 펫이 잠시 숨고, 은은한 숨쉬기 효과와 남은 시간 게이지가 표시됩니다.
+
+> **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker/blob/main/README_KR.md)로 나만의 펫 직접 만들기**
+> 기본 내장 펫 5종에 머무르지 않고, 공식 오픈소스 동반 저장소 **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker/blob/main/README_KR.md)**의 AI 에이전트 스킬과 패키저를 활용하면 누구나 반려동물이나 오리지널 캐릭터를 `.nudgepet` 파일로 손쉽게 만들어 불러오고 공유할 수 있습니다.
 
 ### 4. 타임라인 위 Apple 미리알림 (Reminders)
 - **핀포인트 마커**: 오늘 시간이 지정된 미리알림을 타임라인 위에 딱 맞춰 표시합니다.
@@ -186,7 +190,7 @@ open "build/NudgeLine.app"
 
 ### 단위 테스트 실행
 
-다국어 사전, 미리알림 파서, 일정 분할, 말풍선 알림, 전체화면 감지, 보안 필터를 확인하는 자동화 단위 테스트(11개 스위트 69개 테스트)를 실행할 수 있습니다:
+다국어 사전, 미리알림 파서, 일정 분할, 말풍선 알림, 전체화면 감지, 보안 필터를 확인하는 자동화 단위 테스트(12개 스위트 80개 테스트)를 실행할 수 있습니다:
 
 ```bash
 ./scripts/run_tests.sh
@@ -242,6 +246,9 @@ NudgeLine은 Apple macOS HIG 공식 표준 용어를 준수하여 13개 언어�
 
 **내 일정 데이터가 외부 서버로 전송되나요?**
 전혀 전송되지 않습니다. 모든 일정과 미리알림은 사용자의 Mac 로컬 메모리에서만 처리됩니다. 자세한 내용은 [PRIVACY.md](PRIVACY.md)에서 확인할 수 있습니다.
+
+**내 반려동물이나 캐릭터로 커스텀 펫을 직접 만들 수 있나요?**
+네. 공식 오픈소스 동반 툴킷인 [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker/blob/main/README_KR.md)를 사용하면 포함된 AI 에이전트 스킬과 패키저로 번거로운 수작업 없이 단일 `.nudgepet` 파일을 만들어 바로 적용하고 공유할 수 있습니다.
 
 ---
 

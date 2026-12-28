@@ -80,17 +80,67 @@ jobs:
           chmod +x ./scripts/build_app.sh
           ./scripts/build_app.sh --universal
 
+      - name: Import Developer ID Certificate & Sign App (if Secrets configured)
+        id: signing
+        if: steps.resolve_release.outputs.should_release == 'true'
+        env:
+          CERT_P12_BASE64: ${{ secrets.DEVELOPER_ID_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.DEVELOPER_ID_CERT_PASSWORD }}
+          SIGN_IDENTITY: ${{ secrets.DEVELOPER_ID_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          if [[ -n "${CERT_P12_BASE64}" && -n "${CERT_PASSWORD}" && -n "${SIGN_IDENTITY}" ]]; then
+            echo ">> Importing Developer ID certificate into temporary keychain..."
+            KEYCHAIN_PATH="${RUNNER_TEMP}/app-signing.keychain-db"
+            KEYCHAIN_PASS="$(uuidgen)"
+            CERT_PATH="${RUNNER_TEMP}/developer_id.p12"
+
+            printf '%s' "${CERT_P12_BASE64}" | base64 --decode > "${CERT_PATH}"
+            security create-keychain -p "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+            security set-keychain-settings -lut 21600 "${KEYCHAIN_PATH}"
+            security unlock-keychain -p "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+            security import "${CERT_PATH}" -P "${CERT_PASSWORD}" -A -t cert -f pkcs12 -k "${KEYCHAIN_PATH}"
+            security list-keychain -d user -s "${KEYCHAIN_PATH}" $(security list-keychains -d user | tr -d '"')
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+            rm -f "${CERT_PATH}"
+
+            echo ">> Signing build/NudgeLine.app with Developer ID (Hardened Runtime)..."
+            codesign --force --options runtime --timestamp \
+              --entitlements Resources/NudgeLine-Direct.entitlements \
+              --sign "${SIGN_IDENTITY}" \
+              --deep build/NudgeLine.app
+            codesign --verify --deep --strict --verbose=2 build/NudgeLine.app
+
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            if [[ -n "${APPLE_ID}" && -n "${APPLE_TEAM_ID}" && -n "${APPLE_APP_SPECIFIC_PASSWORD}" ]]; then
+              echo "notarize=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "notarize=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo ">> Developer ID secrets not configured. Falling back to ad-hoc signing."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "notarize=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install DMG Builder Tool
         if: steps.resolve_release.outputs.should_release == 'true'
         run: |
           brew install create-dmg
 
-      - name: Package DMG and Homebrew ZIP
+      - name: Package DMG, Notarize, and Build Homebrew ZIP
         id: package
         if: steps.resolve_release.outputs.should_release == 'true'
+        env:
+          SIGN_IDENTITY: ${{ secrets.DEVELOPER_ID_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
         run: |
           mkdir -p dist
-          
+
           # 1. Package Styled DMG with create-dmg
           create-dmg \
             --volname "NudgeLine" \
@@ -105,18 +155,45 @@ jobs:
             --no-internet-enable \
             dist/NudgeLine.dmg \
             build/NudgeLine.app || true
-          
-          # 2. Package ZIP for Homebrew Cask
-          (cd build && zip -r -y ../dist/NudgeLine.zip NudgeLine.app)
-          
-          # 3. Generate Checksums
+
+          # 2. Sign DMG & Notarize + Staple (when Developer ID + Notary credentials exist)
+          if [[ "${{ steps.signing.outputs.signed }}" == "true" ]]; then
+            codesign --force --timestamp --sign "${SIGN_IDENTITY}" dist/NudgeLine.dmg
+          fi
+
+          if [[ "${{ steps.signing.outputs.notarize }}" == "true" ]]; then
+            echo ">> Submitting dist/NudgeLine.dmg for Apple Notarization..."
+            xcrun notarytool submit dist/NudgeLine.dmg \
+              --apple-id "${APPLE_ID}" \
+              --team-id "${APPLE_TEAM_ID}" \
+              --password "${APPLE_APP_SPECIFIC_PASSWORD}" \
+              --wait
+            xcrun stapler staple dist/NudgeLine.dmg
+            xcrun stapler validate dist/NudgeLine.dmg
+            spctl -a -t open --context context:primary-signature -v dist/NudgeLine.dmg
+
+            # Staple the .app inside build/ as well before zipping for Homebrew / in-app updater
+            xcrun stapler staple build/NudgeLine.app || true
+            xcrun stapler validate build/NudgeLine.app || true
+          fi
+
+          # 3. Package ZIP for Homebrew Cask & In-App Updater (preserve macOS metadata & signature)
+          ditto -c -k --sequesterRsrc --keepParent build/NudgeLine.app dist/NudgeLine.zip
+
+          # 4. Generate Checksums
           cd dist
           shasum -a 256 NudgeLine.dmg NudgeLine.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          
+
           ZIP_SHA=$(shasum -a 256 NudgeLine.zip | awk '{print $1}')
           echo "zip_sha=${ZIP_SHA}" >> "$GITHUB_OUTPUT"
           echo "version=${{ steps.resolve_release.outputs.version }}" >> "$GITHUB_OUTPUT"
+
+      - name: Cleanup Temporary Signing Keychain
+        if: always() && steps.signing.outputs.signed == 'true'
+        run: |
+          security delete-keychain "${RUNNER_TEMP}/app-signing.keychain-db" || true
+          rm -f "${RUNNER_TEMP}/developer_id.p12" || true
 
       - name: Extract Release Notes from Tag or Commit
         id: release_notes
@@ -178,8 +255,9 @@ jobs:
           echo ">> Updating Homebrew Tap (rareram/homebrew-tap)..."
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          
-          git clone https://x-access-token:${TAP_TOKEN}@github.com/rareram/homebrew-tap.git /tmp/homebrew-tap
+
+          AUTH_HEADER="Authorization: Basic $(printf 'x-access-token:%s' "${TAP_TOKEN}" | base64 | tr -d '\n')"
+          git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" clone https://github.com/rareram/homebrew-tap.git /tmp/homebrew-tap
           cd /tmp/homebrew-tap
           mkdir -p Casks
           
@@ -206,9 +284,10 @@ jobs:
             app "NudgeLine.app"
 
             postflight do
-              # Gatekeeper 격리 플래그 해제 (휴지통으로 이동 경고 원천 차단)
+              # 비공증 폴백 빌드 대응: 격리 플래그가 남아 있으면 조용히 해제
               system_command "/usr/bin/xattr",
                              args: ["-d", "com.apple.quarantine", "#{appdir}/NudgeLine.app"],
+                             must_succeed: false,
                              sudo: false
 
               # 2. 업그레이드/설치 완료 즉시 신버전 NudgeLine 자동 실행
@@ -232,7 +311,7 @@ jobs:
           
           git add Casks/nudgeline.rb
           git commit -m "Update nudgeline to v${VERSION}" || echo "No changes to commit"
-          git push origin main
+          git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" push origin main
           echo ">> Homebrew Tap updated successfully!"
 
       - name: MAS Minor Update Reminder

@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgePet-Maker"><img src="https://img.shields.io/badge/Custom%20Pets-NudgePet--Maker-FF9500.svg" alt="NudgePet-Maker" /></a>
   <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Platform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift Version" />
@@ -38,7 +39,7 @@
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="隱藏 (搖尾巴)" alt="隱藏 (搖尾巴)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="隱藏 (探出頭)" alt="隱藏 (探出頭)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="消失 (壓扁)" alt="消失 (壓扁)" style="margin: 0 18px;" /><br>
-  <em>游標靠近時，小寵物會機靈地躲到螢幕邊框後面（支援 6 種躲避動作）。</em>
+  <em>游標靠近時，小寵物會機靈地躲到螢幕邊框後面（支援 6 種躲避動作）。<br>除了內建 5 隻，也能用 <a href="https://github.com/rareram/NudgePet-Maker">NudgePet-Maker</a> 打造你的專屬寵物。</em>
 </p>
 
 ---
@@ -102,7 +103,7 @@ NudgeLine 已透過 Apple Developer ID 正式程式碼簽章並完成 Apple 公�
 
 ### 3. 桌面寵物與趣味互動
 - **5 款內建寵物**: 三花貓、白色珍島犬、白虎、月熊、薩普薩利犬（16 格 3D 風格動畫）。
-- **分組多配飾與國慶國旗**: 可同時搭配頭飾（聖誕帽、小黃鴨、迷你雪人）與前爪配飾（11 國國旗）。在**自動**模式下，聖誕期間（12/20–12/26）會自動戴上聖誕帽，並在系統地區的國慶節日自動揮舞國旗與簡短祝賀氣泡。
+- **分組多配飾與國慶國旗**: 可同時搭配頭飾（聖誕帽、小黃鴨、迷你雪人）與前爪配飾（15 國國旗）。在**自動**模式下，聖誕期間（12/20–12/26）會自動戴上聖誕帽，並在系統地區的國慶節日自動揮舞國旗與簡短祝賀氣泡。
 - **寵物氣泡與會前提醒**: 行程或提醒開始前 5–20 分鐘，可選**氣泡**（預設）或**時間軸**（微光脈衝）提醒。氣泡會顯示簡短重點與可愛擬聲詞 5 秒，游標一靠近立刻化成雲朵消散。開啟**詳細提醒**後，還會涵蓋一般行程、一般提醒、每日首次概覽與開始前 3 分鐘的再次提醒。
 - **6 種躲避動作**:
   - `tailPeek`: 藏起身體，只留尾巴輕輕搖晃。
@@ -111,8 +112,11 @@ NudgeLine 已透過 Apple Developer ID 正式程式碼簽章並完成 Apple 公�
   - `vortex`: 像小漩渦一樣轉圈消失。
   - `squish`: 像果凍一樣貼邊壓扁躲起來。
   - `smoke`: 像一縷輕煙慢慢散開。
-- **可分享的自訂寵物（`.nudgepet`）**: 支援經 5 階段本機安全驗證的單檔 `.nudgepet`（最多 30 格）匯入與匯出分享，內建各配飾位置拖曳微調、點心表情、擬聲詞與躲藏位置即時預覽（詳見 [`.nudgepet` 格式指南](https://github.com/rareram/NudgePet-Maker)）。
+- **可分享的自訂寵物（`.nudgepet`）**: 支援經 5 階段本機安全驗證的單檔 `.nudgepet`（最多 30 格）匯入與匯出分享，內建各配飾位置拖曳微調、點心表情、擬聲詞與躲藏位置即時預覽。
 - **寵物小憩 (Snooze)**: 點擊時間指示器或懸浮提示就能讓寵物暫時休息，並顯示柔和的呼吸光暈與倒數進度。
+
+> **使用 [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker) 打造你的專屬寵物**
+> 不必侷限於內建的 5 隻寵物。官方開源配套儲存庫 **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)** 提供 AI Agent 技能與打包工具，任何人都能在幾分鐘內將自家寵物或原創角色製作成可直接匯入並分享的 `.nudgepet` 檔案。
 
 ### 4. 時間線上的 Apple「提醒事項」
 - **精準錨點**: 今日設有時間的提醒事項會直接標示在時間線上。
@@ -186,7 +190,7 @@ open "build/NudgeLine.app"
 
 ### 執行自動化單元測試
 
-可直接執行涵蓋多語系字典、提醒解析、行程分段、氣泡提醒、全螢幕偵測與安全過濾器的自動化單元測試（11 個測試套件，共 69 項測試）：
+可直接執行涵蓋多語系字典、提醒解析、行程分段、氣泡提醒、全螢幕偵測與安全過濾器的自動化單元測試（12 個測試套件，共 80 項測試）：
 
 ```bash
 ./scripts/run_tests.sh
@@ -241,6 +245,9 @@ NudgeLine 嚴格遵循 Apple macOS HIG 官方標準術語，原生支援以下 1
 
 **我的行程資料會傳送到外部伺服器嗎？**
 完全不會。所有行程與提醒事項都只在你的 Mac 本機記憶體中處理，零追蹤、零上傳。詳情請見 [PRIVACY.md](PRIVACY.md)。
+
+**可以用自家寵物或原創角色製作自訂寵物嗎？**
+可以。使用官方開源配套工具包 [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)，透過內附的 AI Agent 技能與打包工具，無須手動組裝素材即可快速產出並分享單檔 `.nudgepet` 寵物。
 
 ---
 

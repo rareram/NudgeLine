@@ -2497,5 +2497,44 @@ struct RefactoringInvariantTests {
         #expect(BarPosition.left.bubbleArrowDirection == .left)
         #expect(BarPosition.right.bubbleArrowDirection == .right)
         #expect(BarPosition.bottom.bubbleArrowDirection == .bottom)
+        #expect(AutumnLeavesEffectAsset.image(frameIndex: 0) != nil)
+        #expect(CherryBlossomEffectAsset.image(frameIndex: 0) != nil)
+        #expect(ThunderEffectAsset.image(frameIndex: 0) != nil)
+        #expect(WinterSnowEffectAsset.image(frameIndex: 0) != nil)
+    }
+
+    @Test("업데이터 코드 서명 검증이 미서명·임시 번들을 거부하는지 검증")
+    func testUpdateServiceSignatureVerificationGuard() {
+        #expect(UpdateService.expectedTeamIdentifier == "UKK72XM6LB")
+        let fakeBundleURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("UnsignedFakeNudgeLine_\(UUID().uuidString).app")
+        try? FileManager.default.createDirectory(at: fakeBundleURL, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: fakeBundleURL) }
+
+        #expect(UpdateService.isBundleSignedWithExpectedTeam(fakeBundleURL) == false)
+        var didThrow = false
+        do {
+            try UpdateService.verifyDownloadedAppSignature(at: fakeBundleURL)
+        } catch {
+            didThrow = true
+        }
+        #expect(didThrow == true)
+    }
+
+    @Test("단축어 동적 NudgeLinePetQuery가 내장 5종을 반환하고 필터링하는지 검증")
+    func testDynamicPetEntityQueryReturnsBuiltInsAndMatches() async throws {
+        let query = NudgeLinePetQuery()
+        let suggested = try await query.suggestedEntities()
+        let builtInIDs = Set(suggested.filter { !$0.isCustom }.map(\.id))
+        #expect(builtInIDs.count == 5)
+        #expect(builtInIDs.contains("builtin:whiteTiger"))
+        #expect(builtInIDs.contains("builtin:calicoCat"))
+
+        let exact = try await query.entities(for: ["builtin:whiteTiger"])
+        #expect(exact.count == 1)
+        #expect(exact.first?.id == "builtin:whiteTiger")
+
+        let matched = try await query.entities(matching: exact.first?.displayName ?? "")
+        #expect(matched.contains(where: { $0.id == "builtin:whiteTiger" }))
     }
 }

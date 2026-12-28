@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgePet-Maker"><img src="https://img.shields.io/badge/Custom%20Pets-NudgePet--Maker-FF9500.svg" alt="NudgePet-Maker" /></a>
   <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Platform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift Version" />
@@ -38,7 +39,7 @@ Mantiene la stessa timeline discreta lungo il bordo dello schermo e aggiunge mas
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Nascondi - Coda" alt="Nascondi - Coda" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Nascondi - Testa" alt="Nascondi - Testa" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Scompari - Squish" alt="Scompari - Squish" style="margin: 0 18px;" /><br>
-  <em>La mascotte si nasconde dietro il bordo quando avvicini il cursore (6 animazioni).</em>
+  <em>La mascotte si nasconde dietro il bordo quando avvicini il cursore (6 animazioni).<br>Vuoi la tua? Crea mascotte personalizzate con <a href="https://github.com/rareram/NudgePet-Maker">NudgePet-Maker</a>.</em>
 </p>
 
 ---
@@ -101,7 +102,10 @@ NudgeLine è firmato con certificato Apple Developer ID e autenticato (notarized
 - **5 mascotte integrate**: Gatto calico, Cane Jindo, Tigre bianca, Orso lunare e Sapsali (animazioni 3D a 16 fotogrammi).
 - **Accessori a 3 slot**: combina accessori per la testa (Cappello di Natale, Gat coreano, Paperella, Pupazzo di neve), il viso (Occhiali da sole, Occhiali a spirale) e la zampa (bandiere di tutto il mondo e oggetti decorativi). In modalità **Auto**, si attivano automaticamente nei giorni di festa e ricorrenze nazionali.
 - **Fumetti e avvisi anticipati**: scegli **Fumetto** o **Timeline** 5–20 minuti prima di eventi e promemoria, con 6 animazioni di nascondimento al passaggio del cursore e modalità pausa (Snooze).
-- **Pet personalizzati condivisibili (`.nudgepet`)**: importa ed esporta pacchetti `.nudgepet` (fino a 30 frame con controllo di sicurezza locale a 5 livelli) con regolazione X/Y/angolo. Consulta la [Guida `.nudgepet`](https://github.com/rareram/NudgePet-Maker).
+- **Pet personalizzati condivisibili (`.nudgepet`)**: importa ed esporta pacchetti `.nudgepet` (fino a 30 frame con controllo di sicurezza locale a 5 livelli) con regolazione X/Y/angolo.
+
+> **Crea la tua mascotte con [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
+> Non fermarti alle 5 mascotte integrate. Il repository companion open-source ufficiale **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)** include una skill per agenti AI e un packager per trasformare il tuo animale domestico o personaggio originale in un file `.nudgepet` pronto da importare e condividere in pochi minuti.
 
 ### 4. Promemoria Apple sulla timeline
 - **Indicatori precisi**: mostra i promemoria con orario direttamente sulla barra.
@@ -137,7 +141,7 @@ cd NudgeLine
 open "build/NudgeLine.app"
 ```
 
-### Test unitari (75 test in 11 suite)
+### Test unitari (80 test in 12 suite)
 ```bash
 ./scripts/run_tests.sh
 ```
@@ -164,6 +168,9 @@ No. I clic fuori dalla barra passano direttamente alle app sottostanti e la barr
 
 **I miei dati lasciano il Mac?**
 Mai. Tutto rimane nella memoria locale del tuo Mac senza analisi né tracciamento. Vedi [PRIVACY.md](PRIVACY.md).
+
+**Posso creare una mascotte personalizzata del mio animale o personaggio?**
+Sì. Usa il toolkit companion open-source ufficiale [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker), che include una skill per agenti AI e un packager per creare e condividere facilmente file `.nudgepet` senza assemblaggio manuale.
 
 ---
 

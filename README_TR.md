@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgePet-Maker"><img src="https://img.shields.io/badge/Custom%20Pets-NudgePet--Maker-FF9500.svg" alt="NudgePet-Maker" /></a>
   <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Platform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift Version" />
@@ -38,7 +39,7 @@ Ekran kenarındaki sade zaman çizgisini korurken imleç yaklaştığında sakla
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Gizle - Kuyruk" alt="Gizle - Kuyruk" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Gizle - Baş" alt="Gizle - Baş" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Kaybol - Esne" alt="Kaybol - Esne" style="margin: 0 18px;" /><br>
-  <em>İmleç yaklaştığında maskotunuz ekran kenarının arkasına saklanır (6 farklı hareket).</em>
+  <em>İmleç yaklaştığında maskotunuz ekran kenarının arkasına saklanır (6 farklı hareket).<br>Kendi maskotunuzu mu istiyorsunuz? <a href="https://github.com/rareram/NudgePet-Maker">NudgePet-Maker</a> ile kolayca oluşturun.</em>
 </p>
 
 ---
@@ -97,7 +98,10 @@ NudgeLine, Apple Developer ID sertifikasıyla imzalanmış ve Apple tarafından 
 ### 3. Animasyonlu Maskotlar ve 3 Yuvalı Aksesuarlar
 - **5 Yerleşik Maskot**: Üç Renkli Kedi, Jindo Köpeği, Beyaz Kaplan, Ay Ayısı ve Sapsali (16 kareli 3B animasyonlar).
 - **3 Yuvalı Aksesuarlar**: Baş (Noel Şapkası, Kore Gatı, Sarı Ördek, Kardan Adam), Yüz (Güneş Gözlüğü, Spiral Gözlük) ve Pati (dünya bayrakları, buket, çiçek, kalp) aksesuarlarını birlikte kullanın. **Oto** modda sezonluk öğeler ve ulusal bayram bayrakları otomatik görünür.
-- **Paylaşılabilir Özel Maskotlar (`.nudgepet`)**: Tek dosya `.nudgepet` paketlerini (30 kareye kadar, 5 aşamalı yerel güvenlik doğrulaması, X/Y/açı ince ayarı) içe/dışa aktarın. Ayrıntılar: [`.nudgepet` Rehberi](https://github.com/rareram/NudgePet-Maker).
+- **Paylaşılabilir Özel Maskotlar (`.nudgepet`)**: Tek dosya `.nudgepet` paketlerini (30 kareye kadar, 5 aşamalı yerel güvenlik doğrulaması, X/Y/açı ince ayarı) içe/dışa aktarın.
+
+> **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker) ile Kendi Maskotunuzu Oluşturun**
+> Yalnızca 5 yerleşik maskotla sınırlı kalmayın. Resmi açık kaynak yardımcı deposu **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**, evcil hayvanınızı veya özgün karakterinizi dakikalar içinde içe aktarılabilir ve paylaşılabilir bir `.nudgepet` paketine dönüştüren yapay zeka ajan becerisi (skill) ve paketleyici içerir.
 
 ### 4. Zaman Çizgisinde Apple Anımsatıcılar
 - **Anımsatıcı İşaretçileri**: Saatli anımsatıcıları SF Sembolleri veya maskot ödül simgeleriyle çubukta gösterin ve doğrudan kart üzerinden tamamlandı olarak işaretleyin.
@@ -129,7 +133,7 @@ cd NudgeLine
 open "build/NudgeLine.app"
 ```
 
-### Birim Testleri (11 pakette 75 test)
+### Birim Testleri (12 pakette 80 test)
 ```bash
 ./scripts/run_tests.sh
 ```
@@ -156,6 +160,9 @@ Hayır. Çubuk dışındaki tıklamalar doğrudan uygulamalarınıza geçer; tam
 
 **Takvim verilerim Mac'imden dışarı çıkar mı?**
 Asla. Tüm etkinlikler ve anımsatıcılar yalnızca Mac'inizin yerel belleğinde işlenir, hiçbir analiz veya izleme yapılmaz. Bkz. [PRIVACY.md](PRIVACY.md).
+
+**Kendi evcil hayvanım veya karakterim için özel maskot oluşturabilir miyim?**
+Evet. Yapay zeka ajan becerisi ve paketleyici içeren resmi açık kaynak araç takımı [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker) ile tek dosyalık `.nudgepet` maskotlarını elle birleştirme yapmadan kolayca üretip paylaşabilirsiniz.
 
 ---
 

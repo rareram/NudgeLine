@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgePet-Maker"><img src="https://img.shields.io/badge/Custom%20Pets-NudgePet--Maker-FF9500.svg" alt="NudgePet-Maker" /></a>
   <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Platform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift Version" />
@@ -38,7 +39,7 @@ Ele mantém a mesma linha do tempo discreta na borda da tela e adiciona mascotes
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Esconder - Cauda" alt="Esconder - Cauda" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Esconder - Cabeça" alt="Esconder - Cabeça" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Sumir - Squish" alt="Sumir - Squish" style="margin: 0 18px;" /><br>
-  <em>Seu mascote se esconde atrás da borda quando o cursor se aproxima (6 animações).</em>
+  <em>Seu mascote se esconde atrás da borda quando o cursor se aproxima (6 animações).<br>Quer criar o seu? Monte mascotes personalizados com o <a href="https://github.com/rareram/NudgePet-Maker">NudgePet-Maker</a>.</em>
 </p>
 
 ---
@@ -98,7 +99,10 @@ O NudgeLine é assinado com um certificado Apple Developer ID e notarizado pela 
 ### 3. Mascotes animados e acessórios em 3 espaços
 - **5 mascotes integrados**: Gato tricolor, Cão Jindo, Tigre branco, Urso-negro e Sapsali (animações 3D de 16 quadros).
 - **Acessórios em 3 espaços**: combine acessórios de cabeça (Gorro de Natal, Gat coreano, Patinho, Boneco de neve), rosto (Óculos escuros, Óculos espiral) e pata (bandeiras do mundo todo e flores/coração). No modo **Auto**, usa automaticamente itens sazonais e bandeiras em feriados nacionais.
-- **Balões de fala e 6 animações de ocultação**: alertas 5–20 min antes, modo pausa (Snooze) e pets personalizados compartilháveis em arquivo único `.nudgepet` (até 30 quadros, verificação de segurança local em 5 etapas, ajuste de X/Y/ângulo). Veja o [Guia `.nudgepet`](https://github.com/rareram/NudgePet-Maker).
+- **Balões de fala e 6 animações de ocultação**: alertas 5–20 min antes, modo pausa (Snooze) e pets personalizados compartilháveis em arquivo único `.nudgepet` (até 30 quadros, verificação de segurança local em 5 etapas, ajuste de X/Y/ângulo).
+
+> **Crie seu próprio mascote com o [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
+> Você não precisa se limitar aos 5 mascotes integrados. O repositório complementar open-source oficial **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)** traz uma skill de agente de IA e um empacotador para transformar seu animal de estimação ou personagem original em um arquivo `.nudgepet` pronto para importar e compartilhar em minutos.
 
 ### 4. Lembretes da Apple na linha do tempo
 - **Marcadores exatos**: exibe lembretes com horário diretamente na barra em símbolos SF ou petiscos do mascote, com checklist interativo no popover.
@@ -130,7 +134,7 @@ cd NudgeLine
 open "build/NudgeLine.app"
 ```
 
-### Testes unitários (75 testes em 11 suítes)
+### Testes unitários (80 testes em 12 suítes)
 ```bash
 ./scripts/run_tests.sh
 ```
@@ -157,6 +161,9 @@ Não. Cliques fora da barra passam direto para seus apps, e o NudgeLine se ocult
 
 **Algum dado da minha agenda sai do Mac?**
 Nunca. Todos os eventos e lembretes permanecem estritamente na memória local do seu Mac, sem rastreamento. Veja [PRIVACY.md](PRIVACY.md).
+
+**Posso criar um mascote personalizado do meu pet ou personagem?**
+Sim. Use o toolkit open-source oficial [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker), que inclui uma skill de agente de IA e empacotador para criar e compartilhar arquivos `.nudgepet` sem montagem manual.
 
 ---
 
