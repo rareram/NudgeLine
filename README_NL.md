@@ -33,7 +33,7 @@ Het behoudt de rustige tijdlijn langs je schermrand en voegt speelse mascottes t
 - **Rustig en nooit in de weg**: Een smalle balk van 1–10 px langs je schermrand laat in één oogopslag zien hoe je dag verloopt, zonder een agendavenster te openen. Klikken en scrollen buiten de balk gaan gewoon door naar je browser of editor.
 - **In één klik naar je werk**: Stap direct in vergaderingen op 11 platforms (Google Meet, Zoom, Teams, FaceTime en meer), pak zakelijke SafeLinks automatisch uit en open taaklinks (Notion, Slack, Things, Obsidian) via nette badges.
 - **Zachte seintjes en 5 mascottes**: Krijg 5–20 minuten voor een afspraak of herinnering een kort tekstwolkje (of een subtiele puls op de balk). Wolkjes verdwijnen na 5 seconden of lossen direct op als je muis nadert. Vijf ingebouwde mascottes (Lapjeskat, Jindo-hond, Witte tijger, Maanbeer en Sapsali) houden je gezelschap en zijn op elk moment te pauzeren.
-- **100% native en privé**: Gebouwd met alleen SwiftUI, AppKit en EventKit—geen externe bibliotheken, minder dan 25 MB geheugen en nul tracking. Je agenda blijft altijd op je eigen Mac.
+- **100% native en privé**: Gebouwd met alleen SwiftUI, AppKit en EventKit—geen externe bibliotheken, ongeveer 50 MB geheugen en nul tracking. Je agenda blijft altijd op je eigen Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Verstoppen (Kwispelende staart)" alt="Verstoppen (Kwispelende staart)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
@@ -110,7 +110,7 @@ NudgeLine is ondertekend met een Apple Developer ID-certificaat en genotariseerd
   - `vortex`: Draait weg in een kleine draaikolk.
   - `squish`: Drukt zich plat tegen de schermrand.
   - `smoke`: Vervaagt zachtjes als een wolkje rook.
-- **Deelbare eigen mascottes (`.nudgepet`)**: Importeer en exporteer `.nudgepet`-bundels in één bestand (tot 30 frames, lokaal gecontroleerd in 5 beveiligingsstappen) met live slepen en fijninstelling per accessoire, eigen traktatie-emoji, geluid en verstopvoorbeeld.
+- **Deelbare eigen mascottes (`.nudgepet`)**: Importeer en exporteer `.nudgepet`-bundels in één bestand (tot 120 frames binnen 30 MB geheugenbudget, lokaal gecontroleerd in 5 beveiligingsstappen) met live slepen en fijninstelling per accessoire, eigen traktatie-emoji, geluid en verstopvoorbeeld.
 - **Snooze-modus**: Klik op de tijdmarkering of tooltip om je mascotte even te laten rusten, met een rustige gloed en afteller.
 
 > **Maak je eigen mascotte met [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
@@ -179,7 +179,7 @@ open "build/NudgeLine.app"
 
 ### Unittests uitvoeren
 
-Voer de volledige geautomatiseerde testsuite uit (80 tests verdeeld over 12 suites) voor lokalisatie, herinneringen, afspraaksegmentatie, wolkjes, fullscreen-detectie en beveiligingsfilters:
+Voer de volledige geautomatiseerde testsuite uit (83 tests verdeeld over 12 suites) voor lokalisatie, herinneringen, afspraaksegmentatie, wolkjes, fullscreen-detectie en beveiligingsfilters:
 
 ```bash
 ./scripts/run_tests.sh

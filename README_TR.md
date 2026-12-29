@@ -33,7 +33,7 @@ Ekran kenarındaki sade zaman çizgisini korurken imleç yaklaştığında sakla
 - **Sessiz ve Engel Olmayan Tasarım**: Ekran kenarında yer alan 1–10 px inceliğindeki çubuk, takvim penceresi açmadan günün akışını görmenizi sağlar. Çubuk dışındaki tıklamalar ve kaydırmalar doğrudan arkadaki uygulamalara geçer.
 - **Tek Tıkla Toplantı ve Görevler**: 11 görüntülü görüşme platformuna (Google Meet, Zoom, Teams, FaceTime vb.) tek tıkla katılın, kurumsal SafeLinks yönlendirmelerini otomatik temizleyin ve görev bağlantılarını (Notion, Slack, Things, Obsidian) doğrudan açın.
 - **Nazik Hatırlatmalar**: Toplantı veya anımsatıcılardan 5–20 dakika önce kısa bir konuşma balonu (veya çubuk parlaması) alın. Beş yerleşik maskot (Üç Renkli Kedi, Jindo Köpeği, Beyaz Kaplan, Ay Ayısı, Sapsali) 3 yuvalı aksesuarlar takabilir ve istendiğinde geçici olarak gizlenebilir.
-- **%100 Yerel ve Gizlilik Odaklı**: Yalnızca SwiftUI, AppKit ve EventKit ile geliştirildi — harici bağımlılık yok, 25 MB altında bellek kullanımı, sıfır izleme ve sıfır telemetri.
+- **%100 Yerel ve Gizlilik Odaklı**: Yalnızca SwiftUI, AppKit ve EventKit ile geliştirildi — harici bağımlılık yok, yaklaşık 50 MB bellek kullanımı, sıfır izleme ve sıfır telemetri.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Gizle - Kuyruk" alt="Gizle - Kuyruk" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
@@ -98,7 +98,7 @@ NudgeLine, Apple Developer ID sertifikasıyla imzalanmış ve Apple tarafından 
 ### 3. Animasyonlu Maskotlar ve 3 Yuvalı Aksesuarlar
 - **5 Yerleşik Maskot**: Üç Renkli Kedi, Jindo Köpeği, Beyaz Kaplan, Ay Ayısı ve Sapsali (16 kareli 3B animasyonlar).
 - **3 Yuvalı Aksesuarlar**: Baş (Noel Şapkası, Kore Gatı, Sarı Ördek, Kardan Adam), Yüz (Güneş Gözlüğü, Spiral Gözlük) ve Pati (dünya bayrakları, buket, çiçek, kalp) aksesuarlarını birlikte kullanın. **Oto** modda sezonluk öğeler ve ulusal bayram bayrakları otomatik görünür.
-- **Paylaşılabilir Özel Maskotlar (`.nudgepet`)**: Tek dosya `.nudgepet` paketlerini (30 kareye kadar, 5 aşamalı yerel güvenlik doğrulaması, X/Y/açı ince ayarı) içe/dışa aktarın.
+- **Paylaşılabilir Özel Maskotlar (`.nudgepet`)**: Tek dosya `.nudgepet` paketlerini (30 MB bellek sınırı içinde 120 kareye kadar, 5 aşamalı yerel güvenlik doğrulaması, X/Y/açı ince ayarı) içe/dışa aktarın.
 
 > **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker) ile Kendi Maskotunuzu Oluşturun**
 > Yalnızca 5 yerleşik maskotla sınırlı kalmayın. Resmi açık kaynak yardımcı deposu **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**, evcil hayvanınızı veya özgün karakterinizi dakikalar içinde içe aktarılabilir ve paylaşılabilir bir `.nudgepet` paketine dönüştüren yapay zeka ajan becerisi (skill) ve paketleyici içerir.
@@ -133,7 +133,7 @@ cd NudgeLine
 open "build/NudgeLine.app"
 ```
 
-### Birim Testleri (12 pakette 80 test)
+### Birim Testleri (12 pakette 83 test)
 ```bash
 ./scripts/run_tests.sh
 ```

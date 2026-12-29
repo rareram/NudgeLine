@@ -33,7 +33,7 @@ On retrouve cette fine ligne de temps posée au bord de l'écran, enrichie de pe
 - **Discret et jamais dans vos pattes** : Une fine barre de 1 à 10 px longe le bord de l'écran pour suivre le rythme de votre journée sans ouvrir Calendrier. En dehors de la barre, vos clics et défilements passent directement à vos fenêtres actives.
 - **Accès en un clic** : Rejoignez vos appels sur 11 plateformes (Google Meet, Zoom, Teams, FaceTime, etc.), nettoyez automatiquement les liens SafeLinks d'entreprise et ouvrez vos tâches (Notion, Slack, Things, Obsidian) via de jolis badges natifs.
 - **Rappels doux et 5 compagnons** : 5 à 20 minutes avant une réunion ou un rappel, votre compagnon affiche une petite bulle (ou la barre pulse doucement). La bulle s'efface après 5 secondes ou se dissipe dès que la souris approche. Cinq mascottes intégrées (Chat calico, Chien Jindo, Tigre blanc, Ours lune et Sapsali) vous accompagnent et peuvent être mises en pause à tout moment.
-- **100 % natif et privé** : Développé uniquement avec SwiftUI, AppKit et EventKit — aucune dépendance externe, moins de 25 Mo en mémoire et zéro télémétrie. Votre emploi du temps ne quitte jamais votre Mac.
+- **100 % natif et privé** : Développé uniquement avec SwiftUI, AppKit et EventKit — aucune dépendance externe, environ 50 Mo en mémoire et zéro télémétrie. Votre emploi du temps ne quitte jamais votre Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Se cacher (Queue remuante)" alt="Se cacher (Queue remuante)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
@@ -110,7 +110,7 @@ NudgeLine est signé avec un certificat Apple Developer ID et notarisé par Appl
   - `vortex` : Tourbillonne avant de s'éclipser.
   - `squish` : S'aplatit tout contre le bord.
   - `smoke` : S'évapore en un léger nuage de fumée.
-- **Mascottes personnalisées partageables (`.nudgepet`)** : Importez et exportez des paquets `.nudgepet` autonomes (jusqu'à 30 images, vérifiés par un contrôle de sécurité local en 5 étapes) avec réglage par glisser-déposer par accessoire, friandise, cri et aperçu de masquage.
+- **Mascottes personnalisées partageables (`.nudgepet`)** : Importez et exportez des paquets `.nudgepet` autonomes (jusqu'à 120 images dans la limite de 30 Mo décodés, vérifiés par un contrôle de sécurité local en 5 étapes) avec réglage par glisser-déposer par accessoire, friandise, cri et aperçu de masquage.
 - **Mode pause (Snooze)** : Cliquez sur l'indicateur d'heure ou l'infobulle pour laisser votre compagnon se reposer, avec une douce lueur et un compte à rebours.
 
 > **Créez votre propre mascotte avec [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
@@ -188,7 +188,7 @@ open "build/NudgeLine.app"
 
 ### Exécuter les tests unitaires
 
-Exécutez la suite de tests automatisés (80 tests répartis en 12 suites) couvrant la localisation, l'analyse des rappels, la segmentation des événements, les bulles, la détection plein écran et les filtres de sécurité :
+Exécutez la suite de tests automatisés (83 tests répartis en 12 suites) couvrant la localisation, l'analyse des rappels, la segmentation des événements, les bulles, la détection plein écran et les filtres de sécurité :
 
 ```bash
 ./scripts/run_tests.sh

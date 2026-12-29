@@ -33,7 +33,7 @@ Mantiene esa línea de tiempo discreta en el borde de la pantalla y le suma masc
 - **Discreto y sin estorbar**: Una fina barra de 1 a 10 px en el borde de tu pantalla te deja ver el ritmo del día sin abrir el calendario. Los clics y el desplazamiento fuera de la barra pasan directo a tus apps abiertas.
 - **Directo al grano en un clic**: Únete a llamadas en 11 plataformas (Google Meet, Zoom, Teams, FaceTime y más), limpia automáticamente los enlaces SafeLinks corporativos y abre tus tareas (Notion, Slack, Things, Obsidian) desde insignias limpias.
 - **Avisos suaves y 5 mascotas**: Entre 5 y 20 minutos antes de una reunión o recordatorio, tu mascota te avisa con un pequeño bocadillo (o un pulso sutil en la barra). El bocadillo desaparece en 5 segundos o al acercar el cursor. Cinco mascotas integradas (Gato calicó, Perro Jindo, Tigre blanco, Oso lunar y Sapsali) te acompañan y puedes pausarlas cuando quieras.
-- **100 % nativo y privado**: Hecho solo con SwiftUI, AppKit y EventKit — sin dependencias externas, menos de 25 MB de memoria y cero telemetría. Tu agenda nunca sale de tu Mac.
+- **100 % nativo y privado**: Hecho solo con SwiftUI, AppKit y EventKit — sin dependencias externas, unos 50 MB de memoria y cero telemetría. Tu agenda nunca sale de tu Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Ocultar (Mover cola)" alt="Ocultar (Mover cola)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
@@ -110,7 +110,7 @@ NudgeLine está firmado con un certificado Apple Developer ID y notarizado por A
   - `vortex`: Desaparece dando vueltas como un remolino.
   - `squish`: Se aplasta suavemente contra el borde.
   - `smoke`: Se esfuma como una nubecita de humo.
-- **Mascotas personalizadas compartibles (`.nudgepet`)**: Importa y exporta paquetes `.nudgepet` de un solo archivo (hasta 30 fotogramas, con validación de seguridad local en 5 pasos), ajuste fino de accesorios por arrastre/botones, emoji de premio, sonido y vista previa de ocultación.
+- **Mascotas personalizadas compartibles (`.nudgepet`)**: Importa y exporta paquetes `.nudgepet` de un solo archivo (hasta 120 fotogramas dentro de 30 MB decodificados, con validación de seguridad local en 5 pasos), ajuste fino de accesorios por arrastre/botones, emoji de premio, sonido y vista previa de ocultación.
 - **Pausa (Snooze)**: Haz clic en el indicador de hora o en la ayuda para dejar descansar a la mascota, con un brillo suave y cuenta atrás.
 
 > **Crea tu propia mascota con [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
@@ -188,7 +188,7 @@ open "build/NudgeLine.app"
 
 ### Ejecutar pruebas unitarias
 
-Ejecuta la suite completa de pruebas automatizadas (80 pruebas en 12 suites) que validan localización, recordatorios, segmentación de eventos, bocadillos, detección de pantalla completa y filtros de seguridad:
+Ejecuta la suite completa de pruebas automatizadas (83 pruebas en 12 suites) que validan localización, recordatorios, segmentación de eventos, bocadillos, detección de pantalla completa y filtros de seguridad:
 
 ```bash
 ./scripts/run_tests.sh

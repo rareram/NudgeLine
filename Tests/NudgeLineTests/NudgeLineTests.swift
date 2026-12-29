@@ -283,20 +283,44 @@ struct LocalizationTests {
         #expect(L10n.tr(.cancelButton, lang: .nl) == "Annuleer")
         #expect(L10n.tr(.cancelButton, lang: .sindarin) == "Bando (Cancel)")
 
-        // 6. 스케줄 기반 특수 이벤트 모듈화 검증
+        // 6. 07:00 ~ 익일 07:00 단일 주기 특수 이벤트 검증
         let settings = AppSettings.shared
         let calendar = Calendar.current
 
-        // 3/25 야간 이벤트 (19:00 ~ 익일 07:00)
+        // 3/25 새벽 5시 (07:00 시작 전이므로 비활성)
+        var springEarlyComponents = DateComponents()
+        springEarlyComponents.year = 2026
+        springEarlyComponents.month = 3
+        springEarlyComponents.day = 25
+        springEarlyComponents.hour = 5
+        if let springEarly = calendar.date(from: springEarlyComponents) {
+            settings.isSpecialSessionDismissedTonight = false
+            #expect(settings.isSpecialLanguageAvailable(on: springEarly) == false)
+            #expect(settings.isSpecialNightEffectActive(on: springEarly) == false)
+        }
+
+        // 3/25 낮 2시 (07:00~19:00: 활성, 야간 글로우 비활성)
+        var springDayComponents = DateComponents()
+        springDayComponents.year = 2026
+        springDayComponents.month = 3
+        springDayComponents.day = 25
+        springDayComponents.hour = 14
+        if let springDay = calendar.date(from: springDayComponents) {
+            settings.isSpecialSessionDismissedTonight = false
+            #expect(settings.isSpecialLanguageAvailable(on: springDay) == true)
+            #expect(settings.isSpecialNightEffectActive(on: springDay) == false)
+        }
+
+        // 3/25 밤 9시 (19:00~익일 07:00: 활성 + 야간 글로우 활성)
         var springNightComponents = DateComponents()
         springNightComponents.year = 2026
         springNightComponents.month = 3
         springNightComponents.day = 25
-        springNightComponents.hour = 21 // 밤 9시
+        springNightComponents.hour = 21
         if let springNight = calendar.date(from: springNightComponents) {
             settings.isSpecialSessionDismissedTonight = false
             #expect(settings.isSpecialLanguageAvailable(on: springNight) == true)
-            #expect(settings.isSpecialNoticeVisible(on: springNight) == false)
+            #expect(settings.isSpecialNightEffectActive(on: springNight) == true)
 
             // 세션 리셋 시 비활성화 검증
             settings.resetSpecialSession()
@@ -305,23 +329,30 @@ struct LocalizationTests {
             settings.isSpecialSessionDismissedTonight = false
         }
 
-        // 3/25 낮 시간대 (대기 안내 카드 노출)
-        var springDayComponents = DateComponents()
-        springDayComponents.year = 2026
-        springDayComponents.month = 3
-        springDayComponents.day = 25
-        springDayComponents.hour = 14 // 낮 2시
-        if let springDay = calendar.date(from: springDayComponents) {
-            #expect(settings.isSpecialLanguageAvailable(on: springDay) == false)
-            #expect(settings.isSpecialNoticeVisible(on: springDay) == true)
+        // 3/26 새벽 5시 (익일 07:00 전까지 유지) 및 아침 7시 정각 (자동 만료 및 기본 언어 복귀)
+        var nextEarlyComponents = DateComponents()
+        nextEarlyComponents.year = 2026
+        nextEarlyComponents.month = 3
+        nextEarlyComponents.day = 26
+        nextEarlyComponents.hour = 5
+        if let nextEarly = calendar.date(from: nextEarlyComponents) {
+            #expect(settings.isSpecialLanguageAvailable(on: nextEarly) == true)
+            #expect(settings.isSpecialNightEffectActive(on: nextEarly) == true)
+        }
 
-            // 낮 시간대 자동 언어 복귀 검증
+        var nextMorningComponents = DateComponents()
+        nextMorningComponents.year = 2026
+        nextMorningComponents.month = 3
+        nextMorningComponents.day = 26
+        nextMorningComponents.hour = 7
+        if let nextMorning = calendar.date(from: nextMorningComponents) {
+            #expect(settings.isSpecialLanguageAvailable(on: nextMorning) == false)
             settings.language = .sindarin
-            settings.checkSpecialExpiration(on: springDay)
+            settings.checkSpecialExpiration(on: nextMorning)
             #expect(settings.language == .system)
         }
 
-        // 9/22 종일 이벤트 (00:00:00 ~ 23:59:59)
+        // 9/22 낮 12시 (07:00~19:00: 활성, 야간 글로우 비활성)
         var hobbitDayComponents = DateComponents()
         hobbitDayComponents.year = 2026
         hobbitDayComponents.month = 9
@@ -329,10 +360,10 @@ struct LocalizationTests {
         hobbitDayComponents.hour = 12
         if let hobbitDay = calendar.date(from: hobbitDayComponents) {
             #expect(settings.isSpecialLanguageAvailable(on: hobbitDay) == true)
-            #expect(settings.isSpecialNoticeVisible(on: hobbitDay) == false)
+            #expect(settings.isSpecialNightEffectActive(on: hobbitDay) == false)
         }
 
-        // 7. 일반 날짜 (이벤트 미지정일) 비활성화 검증
+        // 7. 일반 날짜 (이벤트 미지정일) 비활성화 및 키워드 트리거 검증
         var normalNightComponents = DateComponents()
         normalNightComponents.year = 2026
         normalNightComponents.month = 5
@@ -340,7 +371,23 @@ struct LocalizationTests {
         normalNightComponents.hour = 21
         if let normalNight = calendar.date(from: normalNightComponents) {
             #expect(settings.isSpecialLanguageAvailable(on: normalNight) == false)
-            #expect(settings.isSpecialNoticeVisible(on: normalNight) == false)
+
+            // 8. 일반 날짜에서 일정/미리알림 키워드 트리거 및 세션 해제 복구 검증
+            let prevCal = settings.hasSpecialCalendarKeyword
+            let prevRem = settings.hasSpecialReminderKeyword
+            let prevDismissed = settings.isSpecialSessionDismissedTonight
+            let prevLang = settings.language
+            defer {
+                settings.hasSpecialCalendarKeyword = prevCal
+                settings.hasSpecialReminderKeyword = prevRem
+                settings.isSpecialSessionDismissedTonight = prevDismissed
+                settings.language = prevLang
+            }
+            settings.hasSpecialReminderKeyword = true
+            #expect(settings.isSpecialLanguageAvailable(on: normalNight) == true)
+            #expect(settings.isSpecialNightEffectActive(on: normalNight) == true)
+            settings.resetSpecialSession()
+            #expect(settings.isSpecialLanguageAvailable(on: normalNight) == false)
         }
 
         // SpecialEventManager cross-year dateRange 스케줄 판정 검증
@@ -354,12 +401,16 @@ struct LocalizationTests {
             #expect(crossYearWindow.isActive(at: d3, calendar: calendar) == false)
         }
 
-        // 다국어 키 및 특수 텍스트 검증
-        #expect(L10n.tr(.specialNoticeRunes, lang: .ko) == "Ennyn Durin Aran Moria: pedo mellon a minno.")
-        #expect(L10n.tr(.specialNoticeRunes, lang: .sindarin) == "Ennyn Durin Aran Moria: pedo mellon a minno.")
+        // 특수 색상 토큰 및 언어별 펫 의성어 해석 검증
         #expect(AppSettings.specialGoldPrimary != Color.clear)
         #expect(AppSettings.specialGoldText != Color.clear)
         #expect(AppSettings.specialGlowOrange != Color.clear)
+        #expect(settings.enableURLScheme == true)
+        #expect(!L10n.tr(.urlSchemeEnableLabel, lang: .ko).isEmpty)
+        #expect(!L10n.tr(.urlSchemePopoverTitle, lang: .en).isEmpty)
+        #expect(PetSpeechBubbleEvaluator.resolvePetSound(petType: .calicoCat, language: .ko) == L10n.tr(.petSoundCat, lang: .ko))
+        #expect(PetSpeechBubbleEvaluator.resolvePetSound(petType: .calicoCat, language: .en) == L10n.tr(.petSoundCat, lang: .en))
+        #expect(PetSpeechBubbleEvaluator.resolvePetSound(petType: .calicoCat, language: .sindarin) == L10n.tr(.petSoundCat, lang: .sindarin))
 
         // SpecialEventManager 이벤트 묶음(Bundle) 구조 및 넛지 시리즈 공유 스냅샷 검증
         let eventManager = SpecialEventManager.shared
@@ -381,24 +432,6 @@ struct LocalizationTests {
             #expect(decoded == snapshot)
         }
 
-        #expect(L10n.tr(.oneRingBadgeTitle, lang: .ko) == "절대반지")
-        #expect(L10n.tr(.oneRingBadgeTitle, lang: .en) == "The One Ring")
-        #expect(L10n.tr(.oneRingBadgeTitle, lang: .ja) == "一つの指輪")
-        #expect(L10n.tr(.oneRingBadgeTitle, lang: .zhHans) == "至尊魔戒")
-        #expect(L10n.tr(.oneRingBadgeTitle, lang: .zhHant) == "至尊魔戒")
-        #expect(L10n.tr(.oneRingBadgeTitle, lang: .ru) == "Единое Кольцо")
-        #expect(L10n.tr(.oneRingBadgeTitle, lang: .nl) == "De Ene Ring")
-        #expect(L10n.tr(.oneRingBadgeTitle, lang: .fr) == "L'Anneau Unique")
-        #expect(L10n.tr(.oneRingBadgeTitle, lang: .de) == "Der Eine Ring")
-        #expect(L10n.tr(.oneRingBadgeTitle, lang: .es) == "El Anillo Único")
-        #expect(L10n.tr(.oneRingBadgeTitle, lang: .sindarin) == "Ash Nazg")
-
-        #expect(L10n.tr(.ringDestroyedToast, lang: .ko) == "Cast it into the fire! 절대반지가 운명의 산 화염 속으로 사라졌습니다.")
-        #expect(L10n.tr(.ringDestroyedToast, lang: .en) == "Cast it into the fire! The One Ring has been destroyed in Mount Doom.")
-        #expect(L10n.tr(.ringDestroyedToast, lang: .fr) == "Cast it into the fire ! L'Anneau Unique a été détruit dans la Montagne du Destin.")
-        #expect(L10n.tr(.ringDestroyedToast, lang: .de) == "Cast it into the fire! Der Eine Ring wurde im Schicksalsberg vernichtet.")
-        #expect(L10n.tr(.ringDestroyedToast, lang: .es) == "¡Cast it into the fire! El Anillo Único ha sido destruido en el Monte del Destino.")
-        #expect(L10n.tr(.moriaGateDaytimeNotice, lang: .ko) == "달빛이 사라져 문이 잠들었습니다. 저녁 7시가 되면 다시 빛납니다.")
         #expect(L10n.tr(.specialSessionRevealedToast, lang: .sindarin) == "Mellon! Lam Edhellen ad-thîla mi dhu.")
     }
 }
@@ -1479,10 +1512,10 @@ struct ReminderIntegrationTests {
         #expect(listInfo.sourceTitle == "iCloud")
     }
 
-    @Test("커스텀 펫 프레임 수 30개 상한 일원화 검증")
+    @Test("커스텀 펫 프레임 수 120개 상한 일원화 검증")
     func testCustomPetFrameCountClamp() {
         let pet1 = CustomPet(name: "테스트펫", frameCount: 150)
-        #expect(pet1.frameCount == 30)
+        #expect(pet1.frameCount == NudgePetPackage.maxFrameCount)
 
         let pet2 = CustomPet(name: "테스트펫", frameCount: -5)
         #expect(pet2.frameCount == 0)
@@ -1491,7 +1524,7 @@ struct ReminderIntegrationTests {
         {"id":"test-1","name":"오버플로우펫","fps":12.0,"frameCount":999,"createdAt":0}
         """.data(using: .utf8)!
         let decoded = try? JSONDecoder().decode(CustomPet.self, from: json)
-        #expect(decoded?.frameCount == 30)
+        #expect(decoded?.frameCount == NudgePetPackage.maxFrameCount)
     }
 
     @Test("앱 정보(About) 및 릴리스 하이라이트 다국어 키 검증")
@@ -2278,10 +2311,10 @@ struct TimelineDatePreviewTests {
             _ = try NudgePetPackage.decodeAndValidate(data: badVersionData)
         }
 
-        // 4. 보안 검증: 30프레임 초과 거부
-        let tooManyFramesPkg = NudgePetPackage(name: "TooMany", framesBase64: Array(repeating: "aGVsbG8=", count: 31))
+        // 4. 보안 검증: 120프레임 DoS 상한 초과 거부
+        let tooManyFramesPkg = NudgePetPackage(name: "TooMany", framesBase64: Array(repeating: "aGVsbG8=", count: 121))
         let tooManyFramesData = try JSONEncoder().encode(tooManyFramesPkg)
-        #expect(throws: NudgePetValidationError.invalidFrameCount(31)) {
+        #expect(throws: NudgePetValidationError.invalidFrameCount(121)) {
             _ = try NudgePetPackage.decodeAndValidate(data: tooManyFramesData)
         }
 
@@ -2536,5 +2569,89 @@ struct RefactoringInvariantTests {
 
         let matched = try await query.entities(matching: exact.first?.displayName ?? "")
         #expect(matched.contains(where: { $0.id == "builtin:whiteTiger" }))
+    }
+
+    @Test(".nudgepet 디코딩 RGBA 메모리 예산(30MB), 8MB 권장 경고, 120프레임 DoS 상한 및 IHDR 사전 차단 검증")
+    func testNudgePetMemoryBudgetAndDoSGuards() throws {
+        func makeSolidPNGBase64(width: Int, height: Int) throws -> String {
+            let rep = NSBitmapImageRep(
+                bitmapDataPlanes: nil,
+                pixelsWide: width,
+                pixelsHigh: height,
+                bitsPerSample: 8,
+                samplesPerPixel: 4,
+                hasAlpha: true,
+                isPlanar: false,
+                colorSpaceName: .deviceRGB,
+                bytesPerRow: width * 4,
+                bitsPerPixel: 32
+            )!
+            if let ptr = rep.bitmapData {
+                memset(ptr, 0, width * height * 4)
+            }
+            let png = try #require(rep.representation(using: .png, properties: [:]))
+            return png.base64EncodedString()
+        }
+
+        // 1. 512x512 x 12장 = 12MB -> 허용 + 8MB 초과 권장 경고 플래그 true
+        let png512 = try makeSolidPNGBase64(width: 512, height: 512)
+        let mediumPkg = NudgePetPackage(name: "MediumPet", framesBase64: Array(repeating: png512, count: 12))
+        let mediumDecoded = try NudgePetPackage.decodeAndValidate(data: try JSONEncoder().encode(mediumPkg))
+        #expect(mediumDecoded.frames.count == 12)
+        #expect(mediumDecoded.estimatedDecodedBytes == 512 * 512 * 4 * 12)
+        #expect(mediumDecoded.exceedsRecommendedMemory == true)
+
+        // 2. 1024x1024 x 8장 = 32MB (> 30MB) -> 메모리 예산 초과 즉시 차단
+        let png1024 = try makeSolidPNGBase64(width: 1024, height: 1024)
+        let heavyPkg = NudgePetPackage(name: "HeavyPet", framesBase64: Array(repeating: png1024, count: 8))
+        let heavyData = try JSONEncoder().encode(heavyPkg)
+        #expect(throws: NudgePetValidationError.decodedMemoryLimitExceeded(32 * 1024 * 1024)) {
+            _ = try NudgePetPackage.decodeAndValidate(data: heavyData)
+        }
+
+        // 3. 16x16 x 121장 -> 120프레임 DoS 절대 상한 차단
+        let png16 = try makeSolidPNGBase64(width: 16, height: 16)
+        let dosPkg = NudgePetPackage(name: "DoSPet", framesBase64: Array(repeating: png16, count: 121))
+        let dosData = try JSONEncoder().encode(dosPkg)
+        #expect(throws: NudgePetValidationError.invalidFrameCount(121)) {
+            _ = try NudgePetPackage.decodeAndValidate(data: dosData)
+        }
+
+        // 4. 위조 IHDR 대형 해상도(2048x2048) 헤더 -> 픽셀 디코딩 전 사전 차단 (Decompression Bomb 방어)
+        var fakeIHDR = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) // PNG signature
+        fakeIHDR.append(contentsOf: [0x00, 0x00, 0x00, 0x0D]) // IHDR length (13)
+        fakeIHDR.append(contentsOf: [0x49, 0x48, 0x44, 0x52]) // "IHDR"
+        fakeIHDR.append(contentsOf: [0x00, 0x00, 0x08, 0x00]) // width = 2048
+        fakeIHDR.append(contentsOf: [0x00, 0x00, 0x08, 0x00]) // height = 2048
+        fakeIHDR.append(contentsOf: [0x08, 0x06, 0x00, 0x00, 0x00]) // bitDepth=8, RGBA
+        let bombPkg = NudgePetPackage(name: "BombPet", framesBase64: [fakeIHDR.base64EncodedString()])
+        let bombData = try JSONEncoder().encode(bombPkg)
+        #expect(throws: NudgePetValidationError.frameResolutionTooLarge(0)) {
+            _ = try NudgePetPackage.decodeAndValidate(data: bombData)
+        }
+    }
+
+    @Test("특수 일정 키워드 매칭 및 오탐 차단 검증")
+    func testSpecialScheduleKeywordMatchingAndReset() {
+        #expect(SpecialEventManager.matchesSpecialScheduleKeyword(in: ["반지"]))
+        #expect(SpecialEventManager.matchesSpecialScheduleKeyword(in: ["결혼반지 픽업"]))
+        #expect(SpecialEventManager.matchesSpecialScheduleKeyword(in: ["커플반지 맞추기"]))
+        #expect(SpecialEventManager.matchesSpecialScheduleKeyword(in: ["은반지가 예쁘다"]))
+        #expect(SpecialEventManager.matchesSpecialScheduleKeyword(in: ["Pick up ring"]))
+        #expect(SpecialEventManager.matchesSpecialScheduleKeyword(in: ["One Ring"]))
+        #expect(SpecialEventManager.matchesSpecialScheduleKeyword(in: ["Lord of the Rings"]))
+        #expect(SpecialEventManager.matchesSpecialScheduleKeyword(in: ["Ring Mom at 3pm"]))
+
+        #expect(!SpecialEventManager.matchesSpecialScheduleKeyword(in: ["반지하 원룸 계약"]))
+        #expect(!SpecialEventManager.matchesSpecialScheduleKeyword(in: ["반지층 공사"]))
+        #expect(!SpecialEventManager.matchesSpecialScheduleKeyword(in: ["중반지점 통과"]))
+        #expect(!SpecialEventManager.matchesSpecialScheduleKeyword(in: ["반지성주의 토론"]))
+        #expect(!SpecialEventManager.matchesSpecialScheduleKeyword(in: ["반지름 계산"]))
+        #expect(!SpecialEventManager.matchesSpecialScheduleKeyword(in: ["일반지식 퀴즈"]))
+        #expect(!SpecialEventManager.matchesSpecialScheduleKeyword(in: ["bring snacks"]))
+        #expect(!SpecialEventManager.matchesSpecialScheduleKeyword(in: ["spring planning"]))
+        #expect(!SpecialEventManager.matchesSpecialScheduleKeyword(in: ["string theory"]))
+        #expect(!SpecialEventManager.matchesSpecialScheduleKeyword(in: ["during meeting"]))
+        #expect(!SpecialEventManager.matchesSpecialScheduleKeyword(in: ["phone ringing"]))
     }
 }

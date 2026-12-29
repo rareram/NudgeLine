@@ -196,6 +196,8 @@ extension CalendarService {
 
             DispatchQueue.main.async {
                 self.events = filtered
+                let texts = filtered.flatMap { [$0.rawTitle, $0.notes ?? ""] }
+                AppSettings.shared.hasSpecialCalendarKeyword = SpecialEventManager.matchesSpecialScheduleKeyword(in: texts)
             }
         }
     }

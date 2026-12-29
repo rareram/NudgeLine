@@ -366,6 +366,7 @@ public final class AppSettings: ObservableObject {
         static let showDeclinedEvents = "settings_show_declined_events"
         static let hideOnScreenShare = "settings_hide_on_screen_share"
         static let hideOnFullScreen = "settings_hide_on_full_screen"
+        static let enableURLScheme = "settings_enable_url_scheme"
         static let enableReminders = "settings_enable_reminders"
         static let reminderProximityMinutes = "settings_reminder_proximity_minutes"
         static let reminderMarkerStyle = "settings_reminder_marker_style"
@@ -678,6 +679,9 @@ public final class AppSettings: ObservableObject {
     @Published public var hideOnFullScreen: Bool {
         didSet { defaults.set(hideOnFullScreen, forKey: Keys.hideOnFullScreen) }
     }
+    @Published public var enableURLScheme: Bool {
+        didSet { defaults.set(enableURLScheme, forKey: Keys.enableURLScheme) }
+    }
 
     @Published public var startHour: Int {
         didSet { defaults.set(startHour, forKey: Keys.startHour) }
@@ -789,6 +793,43 @@ public final class AppSettings: ObservableObject {
     @Published public var isSpecialSessionDismissedTonight: Bool = false {
         didSet { syncSharedEventState() }
     }
+    @Published public var hasSpecialCalendarKeyword: Bool = false {
+        didSet {
+            updateSpecialKeywordCarryover()
+            syncSharedEventState()
+        }
+    }
+    @Published public var hasSpecialReminderKeyword: Bool = false {
+        didSet {
+            updateSpecialKeywordCarryover()
+            syncSharedEventState()
+        }
+    }
+    @Published public private(set) var specialBoundaryTick: Int = 0
+    private var specialKeywordCarryoverUntil: Date? = nil
+    private var lastSpecialActiveState: Bool = false
+
+    private func updateSpecialKeywordCarryover(now: Date = Date(), calendar: Calendar = Calendar.current) {
+        let hour = calendar.component(.hour, from: now)
+        if hasSpecialCalendarKeyword || hasSpecialReminderKeyword {
+            if hour >= 7 {
+                specialKeywordCarryoverUntil = SpecialEventManager.nextMorningBoundary(from: now, calendar: calendar)
+            }
+        } else if hour >= 7 {
+            specialKeywordCarryoverUntil = nil
+        }
+    }
+
+    public func isSpecialScheduleKeywordActive(on date: Date = Date(), calendar: Calendar = Calendar.current) -> Bool {
+        let hour = calendar.component(.hour, from: date)
+        if hour >= 7 {
+            return hasSpecialCalendarKeyword || hasSpecialReminderKeyword
+        }
+        if let until = specialKeywordCarryoverUntil {
+            return date < until
+        }
+        return false
+    }
 
     // MARK: - 넛지 시리즈 공유 인터페이스 (Series Bridge)
     /// 패밀리 앱 연동 전용 브릿지 네임스페이스
@@ -806,36 +847,33 @@ public final class AppSettings: ObservableObject {
         return seriesBridge.isSpecialEventDay(on: date)
     }
 
-    /// 히든 로케일 활성화 가능 여부 (스케줄 기반 플러그인 연동)
-    public func isSpecialLanguageAvailable(on date: Date = Date()) -> Bool {
+    public func isSpecialLanguageAvailable(on date: Date = Date(), calendar: Calendar = Calendar.current) -> Bool {
         guard !isSpecialSessionDismissedTonight else { return false }
-        return SpecialEventManager.shared.isHiddenLanguageUnlocked(at: date)
+        return isSpecialScheduleKeywordActive(on: date, calendar: calendar)
+            || SpecialEventManager.shared.isHiddenLanguageUnlocked(at: date, calendar: calendar)
     }
 
-    /// 특정 상태 안내 카드 노출 여부 (당일 야간 이벤트 대기 중인 낮 시간대 07:00~19:00)
-    public func isSpecialNoticeVisible(on date: Date = Date()) -> Bool {
-        guard !isSpecialSessionDismissedTonight else { return false }
-        let calendar = Calendar.current
-        let hour = calendar.component(.hour, from: date)
-        guard hour >= 7 && hour < 19 else { return false }
-
-        let tonightDate = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: date) ?? date
-        let isTonightEvent = SpecialEventManager.shared.isHiddenLanguageUnlocked(at: tonightDate, calendar: calendar)
-        let isNowEvent = SpecialEventManager.shared.isHiddenLanguageUnlocked(at: date, calendar: calendar)
-
-        return isTonightEvent && !isNowEvent
+    public func isSpecialNightEffectActive(on date: Date = Date(), calendar: Calendar = Calendar.current) -> Bool {
+        isSpecialLanguageAvailable(on: date, calendar: calendar)
+            && SpecialEventManager.isNightVisualWindow(at: date, calendar: calendar)
     }
 
-    /// [Background Lifecycle Guard] 1초 타이머에서 호출되어 자정/만료 시 시스템 언어로 자동 복구
-    public func checkSpecialExpiration(on date: Date = Date()) {
-        if language.isHidden && !isSpecialLanguageAvailable(on: date) {
+    /// [Background Lifecycle Guard] 1초 타이머에서 호출되어 07:00 경계 만료 시 시스템 언어 및 상태 자동 복구
+    public func checkSpecialExpiration(on date: Date = Date(), calendar: Calendar = Calendar.current) {
+        let isActiveNow = isSpecialLanguageAvailable(on: date, calendar: calendar)
+        if language.isHidden && !isActiveNow {
             language = .system
+        }
+        if isActiveNow != lastSpecialActiveState {
+            lastSpecialActiveState = isActiveNow
+            specialBoundaryTick += 1
         }
     }
 
     /// 세션 상태 초기화 및 기본 언어 복귀
     public func resetSpecialSession() {
         isSpecialSessionDismissedTonight = true
+        specialKeywordCarryoverUntil = nil
         language = .system
     }
 
@@ -991,6 +1029,7 @@ public final class AppSettings: ObservableObject {
         self.showOnAllScreens = defaults.bool(forKey: Keys.showOnAllScreens)
         self.hideOnScreenShare = defaults.object(forKey: Keys.hideOnScreenShare) != nil ? defaults.bool(forKey: Keys.hideOnScreenShare) : true
         self.hideOnFullScreen = defaults.object(forKey: Keys.hideOnFullScreen) != nil ? defaults.bool(forKey: Keys.hideOnFullScreen) : true
+        self.enableURLScheme = defaults.object(forKey: Keys.enableURLScheme) != nil ? defaults.bool(forKey: Keys.enableURLScheme) : true
 
         let sHour = defaults.object(forKey: Keys.startHour) != nil ? defaults.integer(forKey: Keys.startHour) : 9
         self.startHour = max(0, min(23, sHour))
@@ -1054,6 +1093,8 @@ public final class AppSettings: ObservableObject {
 
         self.isSpecialSessionUnlocked = false
         self.isSpecialSessionDismissedTonight = false
+        self.hasSpecialCalendarKeyword = false
+        self.hasSpecialReminderKeyword = false
     }
 }
 
@@ -1097,7 +1138,12 @@ extension AppSettings {
 
     // MARK: - 시맨틱 특수 테마 색상 토큰 (Special Theme Tokens)
     public static let specialGoldPrimary = Color(red: 1.0, green: 0.84, blue: 0.0)
-    public static let specialGoldText = Color(red: 0.85, green: 0.70, blue: 0.0)
+    public static let specialGoldText = Color(nsColor: NSColor(name: nil) { appearance in
+        let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        return isDark
+            ? NSColor(red: 0.92, green: 0.76, blue: 0.12, alpha: 1.0)
+            : NSColor(red: 0.55, green: 0.36, blue: 0.02, alpha: 1.0)
+    })
     public static let specialGlowOrange = Color(red: 1.0, green: 0.35, blue: 0.0)
 
     public func setCustomColor(for id: String, color: Color?) {

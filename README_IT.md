@@ -33,7 +33,7 @@ Mantiene la stessa timeline discreta lungo il bordo dello schermo e aggiunge mas
 - **Discreta e senza interferenze**: una barra sottile da 1 a 10 px lungo il bordo dello schermo mostra il ritmo della giornata senza aprire finestre di calendario. Clic e scorrimento passano direttamente alle app sottostanti.
 - **Accesso immediato al lavoro**: entra in riunione con 1 clic su 11 piattaforme (Google Meet, Zoom, Teams, FaceTime e altre), rimuove automaticamente i wrapper SafeLinks aziendali e apre i link attività (Notion, Slack, Things, Obsidian) con badge puliti.
 - **Avvisi discreti**: ricevi un fumetto compatto (o un impulso sulla barra) 5–20 minuti prima di riunioni e promemoria. I fumetti svaniscono dopo 5 secondi o si dissolvono quando avvicini il cursore. Cinque mascotte integrate (Gatto calico, Cane Jindo, Tigre bianca, Orso lunare, Sapsali) indossano accessori a 3 slot e possono essere messe in pausa in qualsiasi momento.
-- **100% Nativa e Privata**: sviluppata esclusivamente con SwiftUI, AppKit ed EventKit — zero dipendenze esterne, sotto i 25 MB di RAM e zero telemetria. I tuoi dati non lasciano mai il Mac.
+- **100% Nativa e Privata**: sviluppata esclusivamente con SwiftUI, AppKit ed EventKit — zero dipendenze esterne, circa 50 MB di RAM e zero telemetria. I tuoi dati non lasciano mai il Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Nascondi - Coda" alt="Nascondi - Coda" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
@@ -102,7 +102,7 @@ NudgeLine è firmato con certificato Apple Developer ID e autenticato (notarized
 - **5 mascotte integrate**: Gatto calico, Cane Jindo, Tigre bianca, Orso lunare e Sapsali (animazioni 3D a 16 fotogrammi).
 - **Accessori a 3 slot**: combina accessori per la testa (Cappello di Natale, Gat coreano, Paperella, Pupazzo di neve), il viso (Occhiali da sole, Occhiali a spirale) e la zampa (bandiere di tutto il mondo e oggetti decorativi). In modalità **Auto**, si attivano automaticamente nei giorni di festa e ricorrenze nazionali.
 - **Fumetti e avvisi anticipati**: scegli **Fumetto** o **Timeline** 5–20 minuti prima di eventi e promemoria, con 6 animazioni di nascondimento al passaggio del cursore e modalità pausa (Snooze).
-- **Pet personalizzati condivisibili (`.nudgepet`)**: importa ed esporta pacchetti `.nudgepet` (fino a 30 frame con controllo di sicurezza locale a 5 livelli) con regolazione X/Y/angolo.
+- **Pet personalizzati condivisibili (`.nudgepet`)**: importa ed esporta pacchetti `.nudgepet` (fino a 120 frame entro 30 MB di memoria decodificata, con controllo di sicurezza locale a 5 livelli) con regolazione X/Y/angolo.
 
 > **Crea la tua mascotte con [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
 > Non fermarti alle 5 mascotte integrate. Il repository companion open-source ufficiale **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)** include una skill per agenti AI e un packager per trasformare il tuo animale domestico o personaggio originale in un file `.nudgepet` pronto da importare e condividere in pochi minuti.
@@ -141,7 +141,7 @@ cd NudgeLine
 open "build/NudgeLine.app"
 ```
 
-### Test unitari (80 test in 12 suite)
+### Test unitari (83 test in 12 suite)
 ```bash
 ./scripts/run_tests.sh
 ```

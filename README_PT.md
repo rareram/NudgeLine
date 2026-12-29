@@ -33,7 +33,7 @@ Ele mantém a mesma linha do tempo discreta na borda da tela e adiciona mascotes
 - **Discreto e sem atrapalhar**: uma barra fina de 1 a 10 px na borda da tela mostra o ritmo do seu dia sem precisar abrir janelas de calendário. Cliques e rolagens passam diretamente para os apps abaixo.
 - **Entrada em 1 clique**: participe de chamadas em 11 plataformas (Google Meet, Zoom, Teams, FaceTime e mais), remova automaticamente links SafeLinks corporativos e abra tarefas (Notion, Slack, Things, Obsidian) em cartões limpos.
 - **Avisos gentis**: receba um balão de fala compacto (ou pulso na barra) de 5 a 20 minutos antes de reuniões e lembretes. Cinco mascotes integrados (Gato tricolor, Cão Jindo, Tigre branco, Urso-negro, Sapsali) usam acessórios em 3 espaços e podem ser pausados a qualquer momento.
-- **100% Nativo e Privado**: construído apenas com SwiftUI, AppKit e EventKit — sem dependências externas, menos de 25 MB de memória e zero rastreamento ou telemetria.
+- **100% Nativo e Privado**: construído apenas com SwiftUI, AppKit e EventKit — sem dependências externas, cerca de 50 MB de memória e zero rastreamento ou telemetria.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Esconder - Cauda" alt="Esconder - Cauda" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
@@ -99,7 +99,7 @@ O NudgeLine é assinado com um certificado Apple Developer ID e notarizado pela 
 ### 3. Mascotes animados e acessórios em 3 espaços
 - **5 mascotes integrados**: Gato tricolor, Cão Jindo, Tigre branco, Urso-negro e Sapsali (animações 3D de 16 quadros).
 - **Acessórios em 3 espaços**: combine acessórios de cabeça (Gorro de Natal, Gat coreano, Patinho, Boneco de neve), rosto (Óculos escuros, Óculos espiral) e pata (bandeiras do mundo todo e flores/coração). No modo **Auto**, usa automaticamente itens sazonais e bandeiras em feriados nacionais.
-- **Balões de fala e 6 animações de ocultação**: alertas 5–20 min antes, modo pausa (Snooze) e pets personalizados compartilháveis em arquivo único `.nudgepet` (até 30 quadros, verificação de segurança local em 5 etapas, ajuste de X/Y/ângulo).
+- **Balões de fala e 6 animações de ocultação**: alertas 5–20 min antes, modo pausa (Snooze) e pets personalizados compartilháveis em arquivo único `.nudgepet` (até 120 quadros dentro do limite de 30 MB decodificados, verificação de segurança local em 5 etapas, ajuste de X/Y/ângulo).
 
 > **Crie seu próprio mascote com o [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
 > Você não precisa se limitar aos 5 mascotes integrados. O repositório complementar open-source oficial **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)** traz uma skill de agente de IA e um empacotador para transformar seu animal de estimação ou personagem original em um arquivo `.nudgepet` pronto para importar e compartilhar em minutos.
@@ -134,7 +134,7 @@ cd NudgeLine
 open "build/NudgeLine.app"
 ```
 
-### Testes unitários (80 testes em 12 suítes)
+### Testes unitários (83 testes em 12 suítes)
 ```bash
 ./scripts/run_tests.sh
 ```

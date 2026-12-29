@@ -10,7 +10,7 @@ let exclusiveBundleIds: [String] = bundleId.hasSuffix(".dev")
 
 if let runningInstance = exclusiveBundleIds
     .flatMap({ NSRunningApplication.runningApplications(withBundleIdentifier: $0) })
-    .first(where: { $0.processIdentifier != currentPid }) {
+    .first(where: { $0.processIdentifier != currentPid && !$0.isTerminated }) {
     runningInstance.activate()
     exit(0)
 }

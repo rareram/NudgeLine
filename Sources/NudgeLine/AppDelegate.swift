@@ -2,6 +2,7 @@
 import AppKit
 import SwiftUI
 import Combine
+import Darwin
 
 public final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private var overlayPanels: [OverlayPanel] = []
@@ -22,6 +23,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelega
     public func applicationDidFinishLaunching(_ notification: Notification) {
         // 런치패드/Spotlight 노출 및 실행 후 Dock 아이콘 숨김 (.accessory)
         NSApp.setActivationPolicy(.accessory)
+        // 메뉴바 상주 앱이 유휴 상태 자동 종료 대상으로 정리되지 않도록 선언
+        ProcessInfo.processInfo.disableAutomaticTermination("Menu bar timeline agent")
+        ProcessInfo.processInfo.disableSuddenTermination()
 
         setupStatusItem()
         setupOverlayPanels()
@@ -66,6 +70,30 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelega
         }
     }
 
+    // AppIntents 백그라운드 조회(linkd) 후 유휴 유예 만료로 전달되는 자동 Quit AppleEvent만 선별 차단
+    public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if let event = NSAppleEventManager.shared().currentAppleEvent {
+            // 시스템 로그아웃·재시동·종료 요청은 즉시 허용
+            if event.attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason)) != nil {
+                return .terminateNow
+            }
+            if let senderPID = event.attributeDescriptor(forKeyword: AEKeyword(keySenderPIDAttr))?.int32Value,
+               senderPID > 0,
+               Self.processName(for: pid_t(senderPID)) == "linkd" {
+                return .terminateCancel
+            }
+        }
+        return .terminateNow
+    }
+
+    private static func processName(for pid: pid_t) -> String? {
+        var buffer = [CChar](repeating: 0, count: 256)
+        let length = proc_name(pid, &buffer, UInt32(buffer.count))
+        guard length > 0 else { return nil }
+        let bytes = buffer.prefix(Int(length)).map { UInt8(bitPattern: $0) }
+        return String(decoding: bytes, as: UTF8.self)
+    }
+
     public func applicationWillTerminate(_ notification: Notification) {
         GlobalHotkeyService.shared.unregisterAll()
         stopPopoverDismissMonitor()
@@ -81,7 +109,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelega
                 openNudgePetImporter(with: url)
                 continue
             }
-            guard let route = NudgeLineURLRoute.parse(url) else { continue }
+            guard settings.enableURLScheme, let route = NudgeLineURLRoute.parse(url) else { continue }
             handleURLRoute(route)
         }
     }
@@ -182,7 +210,8 @@ extension AppDelegate {
         let updateVersion: String? = nil
         #endif
 
-        if let img = createStatusItemImage(hasUpdate: hasUpdate) {
+        let hasSpecialBadge = !hasUpdate && settings.isSpecialLanguageAvailable()
+        if let img = createStatusItemImage(hasUpdate: hasUpdate, hasSpecialBadge: hasSpecialBadge) {
             button.image = img
             button.title = ""
         } else {
@@ -339,93 +368,100 @@ extension AppDelegate {
     }
 
     // MARK: - 메뉴바 상태 아이콘 생성 (새 버전 감지 시 우상단 파란색 다이아몬드 뱃지 합성)
-    private func createStatusItemImage(hasUpdate: Bool) -> NSImage? {
+    private func createStatusItemImage(hasUpdate: Bool, hasSpecialBadge: Bool = false) -> NSImage? {
         let baseConfig = NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
         guard let baseSymbol = NSImage(systemSymbolName: "calendar.day.timeline.leading", accessibilityDescription: "NudgeLine")?.withSymbolConfiguration(baseConfig) else {
             return nil
         }
 
-        guard hasUpdate else {
+        guard hasUpdate || hasSpecialBadge else {
             baseSymbol.isTemplate = true
             return baseSymbol
         }
 
         let symbolSize = baseSymbol.size
-        let plateWidth = symbolSize.width + 5.0
-        let plateHeight: CGFloat = 18.0
-        let canvasWidth = plateWidth + 3.0
-        let canvasHeight: CGFloat = 20.0
-        let canvasSize = NSSize(width: canvasWidth, height: canvasHeight)
+        let canvasSize = NSSize(width: ceil(symbolSize.width), height: 18.0)
 
         let composite = NSImage(size: canvasSize, flipped: false) { _ in
             let isDarkMenu = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-
-            // 메뉴바 테마(라이트/다크)에 맞춰 칩 플레이트와 심볼 색상을 적응형으로 렌더링
-            let plateRect = NSRect(
-                x: 1.0,
-                y: round((canvasHeight - plateHeight) / 2.0),
-                width: plateWidth,
-                height: plateHeight
-            )
-            let platePath = NSBezierPath(roundedRect: plateRect, xRadius: 4.0, yRadius: 4.0)
-
-            if isDarkMenu {
-                NSColor(white: 0.16, alpha: 0.96).setFill()
-                platePath.fill()
-
-                // 1-1. 다크 모드: 칩 플레이트 외곽 미세 림 라이트 (0.5px)
-                NSColor(white: 1.0, alpha: 0.18).setStroke()
-                platePath.lineWidth = 0.5
-                platePath.stroke()
-            } else {
-                // 1-1. 라이트 모드: 은은한 라이트 그레이 칩 플레이트 및 외곽 림 (0.5px)
-                NSColor(white: 0.88, alpha: 0.96).setFill()
-                platePath.fill()
-
-                NSColor(white: 0.0, alpha: 0.12).setStroke()
-                platePath.lineWidth = 0.5
-                platePath.stroke()
-            }
-
-            // 1-2. 칩 플레이트 내부 캘린더 심볼 반전 렌더링 (다크: 순백색, 라이트: 진회색)
-            let symbolColor: NSColor = isDarkMenu ? .white : NSColor(white: 0.15, alpha: 1.0)
+            let symbolColor: NSColor = isDarkMenu ? .white : NSColor(white: 0.12, alpha: 1.0)
             let tintedConfig = baseConfig.applying(NSImage.SymbolConfiguration(paletteColors: [symbolColor]))
             let tintedSymbol = NSImage(systemSymbolName: "calendar.day.timeline.leading", accessibilityDescription: "NudgeLine")?.withSymbolConfiguration(tintedConfig) ?? baseSymbol
-            let symbolX = plateRect.minX + round((plateWidth - symbolSize.width) / 2.0)
-            let symbolY = plateRect.minY + round((plateHeight - symbolSize.height) / 2.0)
-            let symbolRect = NSRect(x: symbolX, y: symbolY, width: symbolSize.width, height: symbolSize.height)
+
+            let symbolRect = NSRect(
+                x: round((canvasSize.width - symbolSize.width) / 2.0),
+                y: round((canvasSize.height - symbolSize.height) / 2.0),
+                width: symbolSize.width,
+                height: symbolSize.height
+            )
             tintedSymbol.draw(in: symbolRect, from: .zero, operation: .sourceOver, fraction: 1.0)
 
-            // 2. 우상단 다이아몬드 뱃지 경로 (8.8px)
-            let diamondRadius: CGFloat = 4.4
-            let centerX = canvasWidth - diamondRadius - 0.8
-            let centerY = canvasHeight - diamondRadius - 0.8
+            if hasUpdate {
+                let diamondRadius: CGFloat = 4.0
+                let centerX = canvasSize.width - diamondRadius - 1.0
+                let centerY = canvasSize.height - diamondRadius - 1.0
 
-            let diamondPath = NSBezierPath()
-            diamondPath.move(to: NSPoint(x: centerX, y: centerY + diamondRadius))
-            diamondPath.line(to: NSPoint(x: centerX + diamondRadius, y: centerY))
-            diamondPath.line(to: NSPoint(x: centerX, y: centerY - diamondRadius))
-            diamondPath.line(to: NSPoint(x: centerX - diamondRadius, y: centerY))
-            diamondPath.close()
+                let diamondPath = NSBezierPath()
+                diamondPath.move(to: NSPoint(x: centerX, y: centerY + diamondRadius))
+                diamondPath.line(to: NSPoint(x: centerX + diamondRadius, y: centerY))
+                diamondPath.line(to: NSPoint(x: centerX, y: centerY - diamondRadius))
+                diamondPath.line(to: NSPoint(x: centerX - diamondRadius, y: centerY))
+                diamondPath.close()
 
-            // 3. 뱃지 외곽 클리어링 (3.6px)
-            if let ctx = NSGraphicsContext.current {
-                ctx.saveGraphicsState()
-                ctx.compositingOperation = .clear
-                diamondPath.lineWidth = 3.6
+                if let ctx = NSGraphicsContext.current {
+                    ctx.saveGraphicsState()
+                    ctx.compositingOperation = .clear
+                    diamondPath.lineWidth = 3.2
+                    diamondPath.stroke()
+                    ctx.restoreGraphicsState()
+                }
+
+                let vibrantBlue = NSColor(displayP3Red: 0.12, green: 0.68, blue: 1.0, alpha: 1.0)
+                vibrantBlue.setFill()
+                diamondPath.fill()
+
+                NSColor.white.setStroke()
+                diamondPath.lineWidth = 1.3
                 diamondPath.stroke()
-                ctx.restoreGraphicsState()
+            } else {
+                let ringDiameter: CGFloat = 7.4
+                let ringRect = NSRect(
+                    x: canvasSize.width - ringDiameter - 1.5,
+                    y: canvasSize.height - ringDiameter - 1.5,
+                    width: ringDiameter,
+                    height: ringDiameter
+                )
+                let ringPath = NSBezierPath(ovalIn: ringRect)
+
+                if let ctx = NSGraphicsContext.current {
+                    ctx.saveGraphicsState()
+                    ctx.compositingOperation = .clear
+                    ringPath.lineWidth = 3.4
+                    ringPath.stroke()
+                    ctx.restoreGraphicsState()
+                }
+
+                NSColor(displayP3Red: 0.56, green: 0.36, blue: 0.04, alpha: 0.95).setStroke()
+                ringPath.lineWidth = 2.6
+                ringPath.stroke()
+
+                NSColor(displayP3Red: 0.99, green: 0.80, blue: 0.20, alpha: 1.0).setStroke()
+                ringPath.lineWidth = 1.7
+                ringPath.stroke()
+
+                let highlightPath = NSBezierPath()
+                highlightPath.appendArc(
+                    withCenter: NSPoint(x: ringRect.midX, y: ringRect.midY),
+                    radius: ringDiameter / 2.0,
+                    startAngle: 40.0,
+                    endAngle: 145.0,
+                    clockwise: false
+                )
+                NSColor(displayP3Red: 1.0, green: 0.96, blue: 0.72, alpha: 0.92).setStroke()
+                highlightPath.lineWidth = 0.7
+                highlightPath.lineCapStyle = .round
+                highlightPath.stroke()
             }
-
-            // 4. 뱃지 본체 채우기 (스카이블루)
-            let vibrantBlue = NSColor(displayP3Red: 0.12, green: 0.68, blue: 1.0, alpha: 1.0)
-            vibrantBlue.setFill()
-            diamondPath.fill()
-
-            // 5. 외곽 테두리 스트로크 (1.5px)
-            NSColor.white.setStroke()
-            diamondPath.lineWidth = 1.5
-            diamondPath.stroke()
 
             return true
         }
@@ -445,7 +481,9 @@ extension AppDelegate {
         }
         overlayPanels.removeAll()
 
-        let allScreens = settings.showOnAllScreens ? NSScreen.screens : [NSScreen.main].compactMap { $0 }
+        let allScreens = settings.showOnAllScreens
+            ? NSScreen.screens
+            : [NSScreen.main ?? NSScreen.screens.first].compactMap { $0 }
         let validScreens = allScreens.filter { $0.frame.width > 100 && $0.frame.height > 100 }
 
         for screen in validScreens {
@@ -531,6 +569,18 @@ extension AppDelegate {
                 self?.setupStatusItem()
             }
             .store(in: &cancellables)
+
+        Publishers.Merge4(
+            settings.$hasSpecialCalendarKeyword.removeDuplicates().map { _ in () },
+            settings.$hasSpecialReminderKeyword.removeDuplicates().map { _ in () },
+            settings.$isSpecialSessionDismissedTonight.removeDuplicates().map { _ in () },
+            settings.$specialBoundaryTick.removeDuplicates().map { _ in () }
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] _ in
+            self?.setupStatusItem()
+        }
+        .store(in: &cancellables)
 
         // 액션 카드 테마 변경 시 미니 달력 팝오버 외관 즉시 반영
         settings.$eventCardTheme

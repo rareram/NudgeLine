@@ -461,8 +461,7 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
                     throw NSError(domain: "UpdateError", code: 4, userInfo: [NSLocalizedDescriptionKey: "Extracted update is missing executable binary."])
                 }
 
-                // 코드 서명 체인 및 Team ID 무결성 검증
-                // 현재 앱이 정식 Developer ID(UKK72XM6LB) 서명본이면 다운로드 패키지도 동일한 Team ID 서명을 강제한다.
+                // 코드 서명 체인 및 Team ID 무결성 검증 (정식 Developer ID 서명본은 동일 Team ID 강제, 로컬 ad-hoc 빌드는 기본 무결성만 확인)
                 if Self.isBundleSignedWithExpectedTeam(Bundle.main.bundleURL) {
                     try Self.verifyDownloadedAppSignature(at: extractedAppURL)
                 } else {
@@ -583,9 +582,18 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         // App Store 환경에서는 프로세스 자가 실행이 금지됨
         #else
         let bundleURL = Bundle.main.bundleURL
+        let currentPID = String(ProcessInfo.processInfo.processIdentifier)
+        let relaunchScript = """
+        i=0
+        while kill -0 "$2" 2>/dev/null && [ "$i" -lt 20 ]; do
+            sleep 0.1
+            i=$((i + 1))
+        done
+        /usr/bin/open "$1"
+        """
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/bin/sh")
-        task.arguments = ["-c", "sleep 0.3 && open \"$1\"", "--", bundleURL.path]
+        task.arguments = ["-c", relaunchScript, "sh", bundleURL.path, currentPID]
         try? task.run()
         NSApplication.shared.terminate(nil)
         #endif

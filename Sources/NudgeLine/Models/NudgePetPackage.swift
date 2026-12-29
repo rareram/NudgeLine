@@ -61,6 +61,7 @@ public enum NudgePetValidationError: Error, Equatable, Sendable {
     case invalidFrameCount(Int)
     case invalidFrameImage(Int)
     case frameResolutionTooLarge(Int)
+    case decodedMemoryLimitExceeded(Int)
     case encodingFailed
 }
 
@@ -84,16 +85,51 @@ public struct DecodedNudgePet {
     public let snackEmoji: String
     public let sound: String
     public let frames: [NSImage]
+    public let estimatedDecodedBytes: Int
+
+    public var exceedsRecommendedMemory: Bool {
+        estimatedDecodedBytes > NudgePetPackage.recommendedDecodedBytes
+    }
 }
 
 public struct NudgePetPackage: Codable, Sendable {
     public static let currentSchemaVersion: Int = 1
     public static let fileExtension: String = "nudgepet"
     public static let maxPackageBytes: Int = 10 * 1024 * 1024 // 10MB
-    public static let maxFrameCount: Int = 30
+    public static let maxFrameCount: Int = 120
     public static let maxFrameDimension: Int = 1024
+    public static let maxDecodedBytes: Int = 30 * 1024 * 1024 // 디코딩 메모리 상한 (30MB)
+    public static let recommendedDecodedBytes: Int = 8 * 1024 * 1024 // 권장 메모리 기준 (8MB)
     public static let guideURL = URL(string: "https://github.com/rareram/NudgePet-Maker")!
     public static let guideURLKorean = URL(string: "https://github.com/rareram/NudgePet-Maker/blob/main/README_KR.md")!
+
+    /// 프레임 배열의 예상 RGBA 디코딩 메모리(바이트) 계산
+    public static func estimateDecodedBytes(for frames: [NSImage]) -> Int {
+        frames.reduce(0) { total, image in
+            if let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+                return total + (cg.width * cg.height * 4)
+            }
+            if let rep = image.representations.first, rep.pixelsWide > 0, rep.pixelsHigh > 0 {
+                return total + (rep.pixelsWide * rep.pixelsHigh * 4)
+            }
+            return total + (Int(image.size.width.rounded()) * Int(image.size.height.rounded()) * 4)
+        }
+    }
+
+    /// PNG IHDR 헤더에서 픽셀 디코딩 전 해상도·비트심도 사전 파싱 (Decompression Bomb 방어)
+    private static func parsePNGHeader(from data: Data) -> (width: Int, height: Int, bitDepth: Int)? {
+        // 8B signature + 4B IHDR length + 4B "IHDR" + 4B width + 4B height + 1B bitDepth = 25B
+        guard data.count >= 25 else { return nil }
+        let bytes = [UInt8](data.prefix(25))
+        let ihdr: [UInt8] = [0x49, 0x48, 0x44, 0x52] // "IHDR"
+        guard Array(bytes[12..<16]) == ihdr else { return nil }
+
+        let width = (UInt32(bytes[16]) << 24) | (UInt32(bytes[17]) << 16) | (UInt32(bytes[18]) << 8) | UInt32(bytes[19])
+        let height = (UInt32(bytes[20]) << 24) | (UInt32(bytes[21]) << 16) | (UInt32(bytes[22]) << 8) | UInt32(bytes[23])
+        let bitDepth = Int(bytes[24])
+        guard width > 0, height > 0 else { return nil }
+        return (Int(width), Int(height), bitDepth)
+    }
 
     public static func guideURL(for language: AppLanguage) -> URL {
         language.isKorean ? guideURLKorean : guideURL
@@ -179,22 +215,39 @@ public struct NudgePetPackage: Codable, Sendable {
             throw NudgePetValidationError.unsupportedSchemaVersion(pkg.schemaVersion)
         }
 
-        // 3단계: 프레임 수 범위 검증 (1~30장)
+        // 3단계: 프레임 수 범위 검증 (1~120장, DoS 절대 상한)
         guard !pkg.framesBase64.isEmpty && pkg.framesBase64.count <= maxFrameCount else {
             throw NudgePetValidationError.invalidFrameCount(pkg.framesBase64.count)
         }
 
-        // 4단계: 각 프레임 PNG 매직바이트 + 픽셀 디코드 + 해상도 상한(1024px) + 재인코딩 정제
+        // 4단계: 각 프레임 PNG 매직바이트 + IHDR 사전 해상도/메모리 예산(30MB) 검증 + 픽셀 디코드 + 재인코딩 정제
         let pngSignature: [UInt8] = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]
         var validatedImages: [NSImage] = []
         validatedImages.reserveCapacity(pkg.framesBase64.count)
+        var totalDecodedBytes: Int = 0
 
         for (index, rawB64) in pkg.framesBase64.enumerated() {
             let cleanedB64 = stripDataURLPrefix(rawB64)
             guard let frameData = Data(base64Encoded: cleanedB64, options: .ignoreUnknownCharacters),
                   frameData.count >= pngSignature.count,
                   Array(frameData.prefix(pngSignature.count)) == pngSignature,
-                  let bitmap = NSBitmapImageRep(data: frameData) else {
+                  let header = parsePNGHeader(from: frameData) else {
+                throw NudgePetValidationError.invalidFrameImage(index)
+            }
+
+            // 디코딩 전 IHDR 헤더로 해상도 상한 검증 (Decompression Bomb 원천 차단)
+            guard header.width <= maxFrameDimension, header.height <= maxFrameDimension else {
+                throw NudgePetValidationError.frameResolutionTooLarge(index)
+            }
+
+            // 디코딩 전 누적 RGBA 메모리 예산 검증 (16-bit 채널은 8B/px로 보수적 산정)
+            let headerBytesPerPixel = (header.bitDepth == 16) ? 8 : 4
+            let headerFrameBytes = header.width * header.height * headerBytesPerPixel
+            if totalDecodedBytes + headerFrameBytes > maxDecodedBytes {
+                throw NudgePetValidationError.decodedMemoryLimitExceeded(totalDecodedBytes + headerFrameBytes)
+            }
+
+            guard let bitmap = NSBitmapImageRep(data: frameData) else {
                 throw NudgePetValidationError.invalidFrameImage(index)
             }
 
@@ -202,6 +255,12 @@ public struct NudgePetPackage: Codable, Sendable {
                   bitmap.pixelsWide <= maxFrameDimension,
                   bitmap.pixelsHigh <= maxFrameDimension else {
                 throw NudgePetValidationError.frameResolutionTooLarge(index)
+            }
+
+            let actualFrameBytes = bitmap.pixelsWide * bitmap.pixelsHigh * max(4, bitmap.bitsPerPixel / 8)
+            totalDecodedBytes += max(headerFrameBytes, actualFrameBytes)
+            if totalDecodedBytes > maxDecodedBytes {
+                throw NudgePetValidationError.decodedMemoryLimitExceeded(totalDecodedBytes)
             }
 
             // 깨끗한 PNG로 재인코딩해 숨겨진 메타데이터/트레일러 제거
@@ -274,7 +333,8 @@ public struct NudgePetPackage: Codable, Sendable {
             headTrack4x: safeTrack,
             snackEmoji: safeSnack,
             sound: safeSound,
-            frames: validatedImages
+            frames: validatedImages,
+            estimatedDecodedBytes: totalDecodedBytes
         )
     }
 
@@ -286,11 +346,23 @@ public struct NudgePetPackage: Codable, Sendable {
 
         var encodedFrames: [String] = []
         encodedFrames.reserveCapacity(frames.count)
+        var totalDecodedBytes: Int = 0
 
-        for img in frames {
+        for (index, img) in frames.enumerated() {
             guard let tiff = img.tiffRepresentation,
-                  let bitmap = NSBitmapImageRep(data: tiff),
-                  let pngData = bitmap.representation(using: .png, properties: [:]) else {
+                  let bitmap = NSBitmapImageRep(data: tiff) else {
+                throw NudgePetValidationError.encodingFailed
+            }
+            guard bitmap.pixelsWide > 0, bitmap.pixelsHigh > 0,
+                  bitmap.pixelsWide <= maxFrameDimension,
+                  bitmap.pixelsHigh <= maxFrameDimension else {
+                throw NudgePetValidationError.frameResolutionTooLarge(index)
+            }
+            totalDecodedBytes += bitmap.pixelsWide * bitmap.pixelsHigh * 4
+            if totalDecodedBytes > maxDecodedBytes {
+                throw NudgePetValidationError.decodedMemoryLimitExceeded(totalDecodedBytes)
+            }
+            guard let pngData = bitmap.representation(using: .png, properties: [:]) else {
                 throw NudgePetValidationError.encodingFailed
             }
             encodedFrames.append(pngData.base64EncodedString())

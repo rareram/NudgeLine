@@ -33,7 +33,7 @@ Es behält die ruhige Zeitleiste am Bildschirmrand bei und ergänzt sie um versp
 - **Ruhig und nie im Weg**: Eine schmale 1–10 px Leiste am Bildschirmrand zeigt dir den Verlauf deines Tages, ganz ohne Kalenderfenster. Klicks und Scrollen außerhalb der Leiste gehen direkt an deine offenen Apps durch.
 - **Mit einem Klick ins Meeting**: Tritt Anrufen auf 11 Plattformen (Google Meet, Zoom, Teams, FaceTime und mehr) direkt bei, löse Firmen-SafeLinks automatisch auf und öffne Aufgaben-Links (Notion, Slack, Things, Obsidian) über saubere Badges.
 - **Sanfte Hinweise & 5 Begleiter**: 5–20 Minuten vor einem Termin oder einer Erinnerung meldet sich dein Begleiter mit einer kleinen Sprechblase (oder einem dezenten Leisten-Puls). Blasen verschwinden nach 5 Sekunden oder lösen sich sofort auf, wenn du mit der Maus näher kommst. Fünf integrierte Begleiter (Glückskatze, Jindo-Hund, Weißer Tiger, Mondbär und Sapsali) leisten dir Gesellschaft und lassen sich jederzeit pausieren.
-- **100 % nativ & privat**: Rein mit SwiftUI, AppKit und EventKit gebaut — keine externen Abhängigkeiten, unter 25 MB Speicherbedarf und null Tracking. Deine Termine bleiben immer auf deinem Mac.
+- **100 % nativ & privat**: Rein mit SwiftUI, AppKit und EventKit gebaut — keine externen Abhängigkeiten, rund 50 MB Speicherbedarf und null Tracking. Deine Termine bleiben immer auf deinem Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Verstecken (Schwanzwedeln)" alt="Verstecken (Schwanzwedeln)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
@@ -110,7 +110,7 @@ NudgeLine ist mit einem Apple Developer ID-Zertifikat signiert und von Apple beg
   - `vortex`: Dreht sich wie ein kleiner Wirbel weg.
   - `squish`: Drückt sich flach gegen den Rand.
   - `smoke`: Löst sich sanft wie Rauch auf.
-- **Teilbare eigene Begleiter (`.nudgepet`)**: Importiere und exportiere kompakte `.nudgepet`-Pakete (bis zu 30 Frames, 5-stufig lokal geprüft) mit Drag-&-Stepper-Positionierung je Accessoire, eigenem Leckerli-Emoji, Laut und Versteck-Vorschau.
+- **Teilbare eigene Begleiter (`.nudgepet`)**: Importiere und exportiere kompakte `.nudgepet`-Pakete (bis zu 120 Frames innerhalb von 30 MB Speicherbudget, 5-stufig lokal geprüft) mit Drag-&-Stepper-Positionierung je Accessoire, eigenem Leckerli-Emoji, Laut und Versteck-Vorschau.
 - **Schlummermodus (Snooze)**: Ein Klick auf den Zeitindikator oder Tooltip lässt den Begleiter kurz pausieren — mit sanftem Leuchten und Countdown.
 
 > **Eigene Begleiter erstellen mit [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
@@ -188,7 +188,7 @@ open "build/NudgeLine.app"
 
 ### Automatische Tests ausführen
 
-Führe die gesamte Testsuite aus (80 Tests in 12 Suiten), die Lokalisierung, Erinnerungs-Parsing, Termin-Segmentierung, Sprechblasen, Vollbild-Erkennung und Sicherheitsfilter prüft:
+Führe die gesamte Testsuite aus (83 Tests in 12 Suiten), die Lokalisierung, Erinnerungs-Parsing, Termin-Segmentierung, Sprechblasen, Vollbild-Erkennung und Sicherheitsfilter prüft:
 
 ```bash
 ./scripts/run_tests.sh

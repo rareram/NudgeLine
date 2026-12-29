@@ -153,6 +153,7 @@ extension ReminderService {
                 if !self.reminders.isEmpty {
                     self.reminders = []
                 }
+                settings.hasSpecialReminderKeyword = false
             }
             return
         }
@@ -172,6 +173,7 @@ extension ReminderService {
                 DispatchQueue.main.async {
                     guard self.fetchGeneration == currentGeneration else { return }
                     self.reminders = []
+                    settings.hasSpecialReminderKeyword = false
                 }
                 return
             }
@@ -194,6 +196,8 @@ extension ReminderService {
                 DispatchQueue.main.async {
                     guard self.fetchGeneration == currentGeneration, settings.enableReminders else { return }
                     self.reminders = items
+                    let texts = items.flatMap { [$0.title, $0.notes ?? ""] }
+                    settings.hasSpecialReminderKeyword = SpecialEventManager.matchesSpecialScheduleKeyword(in: texts)
                 }
             }
         }

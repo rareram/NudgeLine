@@ -33,7 +33,7 @@ It keeps the same quiet screen-edge timeline, then adds playful mascots that duc
 - **Quiet & Out of Your Way**: A slim 1–10px bar sits along your screen edge so you always know how your day is pacing—without opening a calendar window. Clicks and scrolls pass right through outside the bar, leaving your browser, editor, or IDE untouched.
 - **One-Click Jump to Work**: Join calls across 11 platforms (Google Meet, Zoom, Teams, FaceTime, and more), automatically unwrap corporate SafeLinks, and open task links (Notion, Slack, Things, Obsidian) right from clean badges.
 - **Gentle Heads-Up**: Get a short comic speech bubble (or a subtle bar pulse) 5–20 minutes before a meeting or reminder. Bubbles fade after 5 seconds or puff away when your cursor gets close. Five built-in mascots (Calico Cat, Jindo Dog, White Tiger, Moon Bear, and Sapsali) peek around your screen edge, wear seasonal hats, and can be snoozed anytime.
-- **100% Native & Private**: Built purely with SwiftUI, AppKit, and EventKit—no third-party dependencies, under 25MB of memory, and zero tracking or telemetry. Your schedule never leaves your Mac.
+- **100% Native & Private**: Built purely with SwiftUI, AppKit, and EventKit—no third-party dependencies, ~50MB of memory, and zero tracking or telemetry. Your schedule never leaves your Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Hide - Tail Wag" alt="Hide - Tail Wag" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
@@ -110,7 +110,7 @@ NudgeLine is code-signed with an Apple Developer ID certificate and notarized by
   - `vortex`: Spins into a tiny vortex.
   - `squish`: Squishes flat against the bezel.
   - `smoke`: Softly fades away like a puff of smoke.
-- **Shareable Custom Pets (`.nudgepet`)**: Import and export single-file `.nudgepet` bundles (up to 30 frames, verified by a 5-stage local security check) with live drag/stepper accessory tuning, custom treat emojis, speech sounds, and hide-offset previews.
+- **Shareable Custom Pets (`.nudgepet`)**: Import and export single-file `.nudgepet` bundles (up to 120 frames within a 30 MB decoded budget, verified by a 5-stage local security check) with live drag/stepper accessory tuning, custom treat emojis, speech sounds, and hide-offset previews.
 - **Pet Snooze**: Click the current time indicator or tooltip to tuck the mascot away for a while, with a gentle breathing glow and countdown.
 
 > **Create Your Own Mascot with [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
@@ -188,7 +188,7 @@ open "build/NudgeLine.app"
 
 ### Running Unit Tests
 
-Run the full automated test suite (80 tests across 12 suites) covering localization, reminder parsing, event segmentation, speech-bubble evaluation, fullscreen detection, and security filters:
+Run the full automated test suite (83 tests across 12 suites) covering localization, reminder parsing, event segmentation, speech-bubble evaluation, fullscreen detection, and security filters:
 
 ```bash
 ./scripts/run_tests.sh

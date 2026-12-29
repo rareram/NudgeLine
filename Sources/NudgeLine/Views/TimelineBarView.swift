@@ -225,6 +225,23 @@ public struct TimelineBarView: View {
                 clearSpeechBubbleImmediately()
             }
         }
+        .onReceive(settings.$language.dropFirst().removeDuplicates()) { newLang in
+            guard settings.isPetEnabled,
+                  !settings.isPetSnoozed,
+                  !panelState.isOccludedByFullScreen,
+                  !previewStore.isPreviewingDate,
+                  let sound = PetSpeechBubbleEvaluator.resolvePetSound(petType: settings.selectedPetType, language: newLang),
+                  !sound.isEmpty else {
+                return
+            }
+            let msg = PetSpeechBubbleMessage(
+                triggerKey: "lang_\(newLang.rawValue)_\(Int(Date().timeIntervalSince1970))",
+                primaryText: sound,
+                soundText: nil,
+                kind: .goodMorning
+            )
+            presentSpeechBubble(msg, duration: 3.0)
+        }
         .onReceive(settings.$isPetEnabled) { enabled in
             if !enabled {
                 clearSpeechBubbleImmediately()
@@ -1070,7 +1087,7 @@ public struct TimelineBarView: View {
         }
     }
 
-    private func presentSpeechBubble(_ message: PetSpeechBubbleMessage) {
+    private func presentSpeechBubble(_ message: PetSpeechBubbleMessage, duration: TimeInterval = 5.0) {
         speechBubbleGeneration += 1
         let currentGen = speechBubbleGeneration
 
@@ -1079,8 +1096,9 @@ public struct TimelineBarView: View {
         activeSpeechBubble = message
         panelState.isSpeechBubbleActive = true
 
-        // 5초 표시 후 1회 자동 소멸
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4.72) {
+        // 지정 시간 표시 후 1회 자동 소멸
+        let fadeDelay = max(0.5, duration - 0.28)
+        DispatchQueue.main.asyncAfter(deadline: .now() + fadeDelay) {
             guard self.speechBubbleGeneration == currentGen,
                   self.activeSpeechBubble != nil,
                   !self.isSpeechBubblePuffDismissing else {
@@ -1089,7 +1107,7 @@ public struct TimelineBarView: View {
             self.isSpeechBubbleAutoFading = true
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
             guard self.speechBubbleGeneration == currentGen,
                   !self.isSpeechBubblePuffDismissing else {
                 return

@@ -4,6 +4,7 @@ import Combine
 import SwiftUI
 
 struct GeneralTab: View {
+    @Environment(\.colorScheme) private var colorScheme
     @ObservedObject var settings: AppSettings
     @ObservedObject private var launchHelper = LaunchAtLoginHelper.shared
     @State private var updateStatus: UpdateCheckStatus = .idle
@@ -12,8 +13,12 @@ struct GeneralTab: View {
     @State private var showPawPrints: Bool = false
     @State private var logoBounce: Bool = false
     @State private var pawPrints: [PawPrintItem] = []
-    @State private var sessionToast: String? = nil
+    @State private var isShowingDismissOverlay: Bool = false
+    @State private var isDismissAppeared: Bool = false
+    @State private var isDismissFalling: Bool = false
     @State private var isSpecialBadgeGlowing: Bool = false
+    @StateObject private var urlSchemePanelController = URLSchemeInfoPanelController()
+    @State private var urlSchemeAnchorView: NSView? = nil
     @State private var now: Date = Date()
     private static let periodicTimer = Timer.publish(every: 10, on: .main, in: .common).autoconnect()
 
@@ -61,17 +66,6 @@ struct GeneralTab: View {
                     .padding(.horizontal, 24)
                     .padding(.top, 2)
                     .padding(.bottom, 6)
-
-                if let toast = sessionToast {
-                    Text(toast)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(AppSettings.specialGoldText)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(AppSettings.specialGoldPrimary.opacity(0.15))
-                        .clipShape(Capsule())
-                        .transition(.scale.combined(with: .opacity))
-                }
             }
             .padding(.top, 4)
 
@@ -79,44 +73,84 @@ struct GeneralTab: View {
             Form {
                 Section(header: Text(L10n.tr(.systemPreferencesSection, lang: settings.language)).fontWeight(.semibold)) {
                     LabeledContent(L10n.tr(.languageLabel, lang: settings.language)) {
-                        HStack(spacing: 8) {
-                            Picker("", selection: $settings.language) {
-                                ForEach(settings.availableLanguages(on: now), id: \.self) { lang in
-                                    Text(lang.title).tag(lang)
-                                }
-                            }
-                            .labelsHidden()
-                            .pickerStyle(.menu)
-                            .fixedSize()
-
-                            if settings.language.isHidden {
-                                Button(action: handleSpecialBadgeClick) {
-                                    HStack(spacing: 4) {
-                                        Circle()
-                                            .strokeBorder(AppSettings.specialGoldPrimary, lineWidth: 2)
-                                            .frame(width: 10, height: 10)
-                                            .shadow(color: (isSpecialBadgeGlowing ? AppSettings.specialGlowOrange : AppSettings.specialGoldPrimary).opacity(isSpecialBadgeGlowing ? 1.0 : 0.35), radius: isSpecialBadgeGlowing ? 6 : 2)
-                                            .scaleEffect(isSpecialBadgeGlowing ? 1.2 : 0.95)
-                                        Text(L10n.tr(.oneRingBadgeTitle, lang: settings.language))
-                                            .font(.system(size: 10, weight: .semibold))
-                                            .foregroundStyle(AppSettings.specialGoldText)
-                                    }
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(AppSettings.specialGoldPrimary.opacity(isSpecialBadgeGlowing ? 0.22 : 0.08))
-                                    .clipShape(RoundedRectangle(cornerRadius: 4))
-                                }
-                                .buttonStyle(.plain)
-                                .help(L10n.tr(.oneRingBadgeHelp, lang: settings.language))
-                                .animation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true), value: isSpecialBadgeGlowing)
-                                .onAppear {
-                                    withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) {
-                                        isSpecialBadgeGlowing = true
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 8) {
+                                Picker("", selection: $settings.language) {
+                                    ForEach(settings.availableLanguages(on: now), id: \.self) { lang in
+                                        Text(lang.title).tag(lang)
                                     }
                                 }
+                                .labelsHidden()
+                                .pickerStyle(.menu)
+                                .fixedSize()
+
+                                if settings.isSpecialLanguageAvailable(on: now) {
+                                    let isNight = settings.isSpecialNightEffectActive(on: now)
+                                    let badgeLabel: String = {
+                                        if settings.language.isHidden {
+                                            return "Cast it into the fire"
+                                        }
+                                        return isNight ? "Mellon" : "When the moonlight shines..."
+                                    }()
+
+                                    Button(action: {
+                                        if settings.language.isHidden {
+                                            handleSpecialBadgeClick()
+                                        } else {
+                                            settings.language = .sindarin
+                                        }
+                                    }) {
+                                        HStack(spacing: 4) {
+                                            Circle()
+                                                .strokeBorder(
+                                                    AppSettings.specialGoldPrimary.opacity(isNight ? 1.0 : 0.75),
+                                                    lineWidth: isNight ? 2 : 1.7
+                                                )
+                                                .frame(width: 10, height: 10)
+                                                .shadow(
+                                                    color: isNight
+                                                        ? (isSpecialBadgeGlowing ? AppSettings.specialGlowOrange : AppSettings.specialGoldPrimary).opacity(isSpecialBadgeGlowing ? 1.0 : 0.35)
+                                                        : .clear,
+                                                    radius: isNight ? (isSpecialBadgeGlowing ? 6 : 2) : 0
+                                                )
+                                                .scaleEffect(isNight ? (isSpecialBadgeGlowing ? 1.2 : 0.95) : 1.0)
+                                            Text(badgeLabel)
+                                                .font(.system(size: 10, weight: .semibold))
+                                                .foregroundStyle(isNight ? AppSettings.specialGoldText : Color.secondary)
+                                                .lineLimit(1)
+                                        }
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(
+                                            AppSettings.specialGoldPrimary.opacity(
+                                                isNight ? (isSpecialBadgeGlowing ? 0.22 : 0.08) : 0.07
+                                            )
+                                        )
+                                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .help(settings.language.isHidden ? L10n.tr(.oneRingBadgeHelp, lang: settings.language) : "Ennyn Durin Aran Moria: pedo mellon a minno.")
+                                    .animation(isNight ? .easeInOut(duration: 0.6).repeatForever(autoreverses: true) : nil, value: isSpecialBadgeGlowing)
+                                    .onAppear {
+                                        if isNight {
+                                            withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) {
+                                                isSpecialBadgeGlowing = true
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Spacer()
                             }
 
-                            Spacer()
+                            if settings.isSpecialNightEffectActive(on: now) {
+                                Text("Ennyn Durin Aran Moria: pedo mellon a minno.")
+                                    .font(.system(size: 10, weight: .medium, design: .serif))
+                                    .italic()
+                                    .foregroundStyle(AppSettings.specialGoldText.opacity(0.9))
+                                    .lineLimit(1)
+                                    .fixedSize(horizontal: true, vertical: false)
+                            }
                         }
                     }
 
@@ -144,6 +178,33 @@ struct GeneralTab: View {
                     Toggle(L10n.tr(.hideOnScreenShareLabel, lang: settings.language), isOn: $settings.hideOnScreenShare)
 
                     Toggle(L10n.tr(.hideOnFullScreenLabel, lang: settings.language), isOn: $settings.hideOnFullScreen)
+
+                    Toggle(isOn: $settings.enableURLScheme) {
+                        HStack(spacing: 6) {
+                            Text(L10n.tr(.urlSchemeEnableLabel, lang: settings.language))
+                            Image(systemName: "info.circle")
+                                .font(.system(size: 12))
+                                .foregroundStyle(urlSchemePanelController.isVisible ? .primary : .secondary)
+                                .padding(.horizontal, 2)
+                                .contentShape(Rectangle())
+                                .background(URLSchemeAnchorReader(anchorView: $urlSchemeAnchorView))
+                                .onHover { hovering in
+                                    urlSchemePanelController.setTriggerHovering(
+                                        hovering,
+                                        anchorView: urlSchemeAnchorView,
+                                        language: settings.language,
+                                        isDarkTheme: colorScheme == .dark
+                                    )
+                                }
+                                .onTapGesture {
+                                    urlSchemePanelController.toggle(
+                                        anchorView: urlSchemeAnchorView,
+                                        language: settings.language,
+                                        isDarkTheme: colorScheme == .dark
+                                    )
+                                }
+                        }
+                    }
                 }
 
                 Divider().opacity(0.4).padding(.vertical, 4)
@@ -169,36 +230,6 @@ struct GeneralTab: View {
             .formStyle(.columns)
             .padding(.horizontal, 16)
             .padding(.vertical, 4)
-
-            // 특정 조건 만족 시 노출되는 상태 안내 카드
-            if settings.isSpecialNoticeVisible(on: now) {
-                VStack(spacing: 4) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "moon.stars.fill")
-                            .font(.system(size: 11))
-                            .foregroundStyle(Color.cyan)
-                        Text(L10n.tr(.specialNoticeRunes, lang: settings.language))
-                            .font(.system(size: 11, weight: .medium, design: .serif))
-                            .italic()
-                            .foregroundStyle(Color.primary.opacity(0.85))
-                    }
-                    Text(L10n.tr(.moriaGateDaytimeNotice, lang: settings.language))
-                        .font(.system(size: 10))
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color(nsColor: .controlBackgroundColor).opacity(0.6))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8)
-                                .stroke(Color.cyan.opacity(0.35), lineWidth: 1)
-                        )
-                )
-                .padding(.horizontal, 16)
-                .padding(.top, 2)
-            }
 
             // 하단 크레딧 및 종료
             VStack(spacing: 6) {
@@ -252,6 +283,47 @@ struct GeneralTab: View {
                 .transition(.opacity)
             }
         }
+        .overlay {
+            if isShowingDismissOverlay {
+                ZStack {
+                    RadialGradient(
+                        colors: [
+                            AppSettings.specialGlowOrange.opacity(isDismissFalling ? 0.0 : (isDismissAppeared ? 0.28 : 0.0)),
+                            AppSettings.specialGoldPrimary.opacity(isDismissFalling ? 0.0 : (isDismissAppeared ? 0.10 : 0.0)),
+                            Color.clear
+                        ],
+                        center: .bottom,
+                        startRadius: 10,
+                        endRadius: 210
+                    )
+
+                    VStack(spacing: 6) {
+                        Circle()
+                            .strokeBorder(AppSettings.specialGoldPrimary, lineWidth: 3)
+                            .frame(width: 26, height: 26)
+                            .shadow(color: AppSettings.specialGlowOrange.opacity(0.85), radius: 8)
+
+                        Text("My Precious! Oh my Precious!")
+                            .font(.system(size: 17, weight: .bold, design: .serif))
+                            .italic()
+                            .foregroundStyle(AppSettings.specialGoldText)
+                            .shadow(color: Color.black.opacity(0.45), radius: 4, y: 1)
+                            .shadow(color: AppSettings.specialGlowOrange.opacity(0.55), radius: 8)
+
+                        Text("Gollum...")
+                            .font(.system(size: 17, weight: .bold, design: .serif))
+                            .italic()
+                            .foregroundStyle(AppSettings.specialGoldText.opacity(0.85))
+                            .shadow(color: Color.black.opacity(0.40), radius: 3, y: 1)
+                    }
+                    .offset(y: isDismissFalling ? 115 : 0)
+                    .scaleEffect(isDismissFalling ? 0.42 : (isDismissAppeared ? 1.0 : 0.90))
+                    .opacity(isDismissFalling ? 0.0 : (isDismissAppeared ? 1.0 : 0.0))
+                    .blur(radius: isDismissFalling ? 5.0 : 0.0)
+                }
+                .allowsHitTesting(false)
+            }
+        }
         .onReceive(Self.periodicTimer) { input in
             self.now = input
             settings.checkSpecialExpiration(on: input)
@@ -266,10 +338,279 @@ struct GeneralTab: View {
                 }
             }
         }
+        .onDisappear {
+            urlSchemePanelController.hideImmediately()
+        }
     }
 }
 
-// MARK: - 2. 업데이트 확인 상태 모델 및 뷰 (Update Check Model & Views)
+// MARK: - 2. URL 스킴 정보 리퀴드 글래스 패널 (URL Scheme Info Glass Panel)
+private struct URLSchemeAnchorReader: NSViewRepresentable {
+    @Binding var anchorView: NSView?
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async {
+            if anchorView !== view {
+                anchorView = view
+            }
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        if anchorView !== nsView {
+            DispatchQueue.main.async {
+                anchorView = nsView
+            }
+        }
+    }
+}
+
+@MainActor
+private final class URLSchemeInfoPanelController: ObservableObject {
+    @Published private(set) var isVisible: Bool = false
+
+    private var panel: NSPanel?
+    private weak var attachedParentWindow: NSWindow?
+    private var isHoveringTrigger: Bool = false
+    private var isHoveringPanel: Bool = false
+    private var closeWorkItem: DispatchWorkItem?
+
+    func setTriggerHovering(_ hovering: Bool, anchorView: NSView?, language: AppLanguage, isDarkTheme: Bool) {
+        isHoveringTrigger = hovering
+        if hovering {
+            closeWorkItem?.cancel()
+            show(anchorView: anchorView, language: language, isDarkTheme: isDarkTheme)
+        } else {
+            scheduleCloseIfNeeded()
+        }
+    }
+
+    func toggle(anchorView: NSView?, language: AppLanguage, isDarkTheme: Bool) {
+        if isVisible {
+            hideImmediately()
+        } else {
+            closeWorkItem?.cancel()
+            show(anchorView: anchorView, language: language, isDarkTheme: isDarkTheme)
+        }
+    }
+
+    private func setPanelHovering(_ hovering: Bool) {
+        isHoveringPanel = hovering
+        if hovering {
+            closeWorkItem?.cancel()
+        } else {
+            scheduleCloseIfNeeded()
+        }
+    }
+
+    private func scheduleCloseIfNeeded() {
+        closeWorkItem?.cancel()
+        let workItem = DispatchWorkItem { [weak self] in
+            guard let self, !self.isHoveringTrigger, !self.isHoveringPanel else { return }
+            self.hideImmediately()
+        }
+        closeWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: workItem)
+    }
+
+    private func show(anchorView: NSView?, language: AppLanguage, isDarkTheme: Bool) {
+        guard let anchorView, let parentWindow = anchorView.window else { return }
+
+        let contentView = URLSchemeInfoPopoverView(
+            language: language,
+            isDarkTheme: isDarkTheme,
+            onHoverChange: { [weak self] hovering in
+                self?.setPanelHovering(hovering)
+            }
+        )
+        let hostingView = NSHostingView(rootView: contentView)
+        hostingView.layoutSubtreeIfNeeded()
+        let targetSize = hostingView.fittingSize
+
+        let panel = ensurePanel()
+        panel.appearance = parentWindow.effectiveAppearance
+        panel.contentView = hostingView
+        panel.setContentSize(targetSize)
+
+        let anchorInWindow = anchorView.convert(anchorView.bounds, to: nil)
+        let anchorOnScreen = parentWindow.convertToScreen(anchorInWindow)
+        let screenFrame = (parentWindow.screen ?? NSScreen.main)?.visibleFrame
+            ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+
+        var originX = anchorOnScreen.maxX + 10
+        if originX + targetSize.width > screenFrame.maxX - 12 {
+            originX = max(screenFrame.minX + 12, anchorOnScreen.minX - targetSize.width - 10)
+        }
+
+        var originY = anchorOnScreen.midY - targetSize.height / 2
+        originY = min(max(originY, screenFrame.minY + 12), screenFrame.maxY - targetSize.height - 12)
+
+        panel.setFrameOrigin(NSPoint(x: round(originX), y: round(originY)))
+
+        if attachedParentWindow !== parentWindow {
+            attachedParentWindow?.removeChildWindow(panel)
+            parentWindow.addChildWindow(panel, ordered: .above)
+            attachedParentWindow = parentWindow
+        }
+
+        panel.orderFront(nil)
+        isVisible = true
+    }
+
+    func hideImmediately() {
+        closeWorkItem?.cancel()
+        closeWorkItem = nil
+        isHoveringTrigger = false
+        isHoveringPanel = false
+        if let panel {
+            attachedParentWindow?.removeChildWindow(panel)
+            attachedParentWindow = nil
+            panel.orderOut(nil)
+        }
+        isVisible = false
+    }
+
+    private func ensurePanel() -> NSPanel {
+        if let panel {
+            return panel
+        }
+        let panel = NSPanel(
+            contentRect: .zero,
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        panel.becomesKeyOnlyIfNeeded = true
+        panel.level = .floating
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
+        panel.isReleasedWhenClosed = false
+        self.panel = panel
+        return panel
+    }
+}
+
+// MARK: - 3. URL 스킴 정보 카드 뷰 및 업데이트 확인 모델 (URL Scheme Info View & Update Check)
+private struct URLSchemeInfoPopoverView: View {
+    let language: AppLanguage
+    let isDarkTheme: Bool
+    let onHoverChange: (Bool) -> Void
+    @State private var copiedCommand: String? = nil
+    @State private var hoveredCommand: String? = nil
+
+    private var commands: [(url: String, description: String)] {
+        [
+            ("nudgeline://refresh", L10n.tr(.urlSchemeCmdRefresh, lang: language)),
+            ("nudgeline://toggle-pet", L10n.tr(.urlSchemeCmdTogglePet, lang: language)),
+            ("nudgeline://snooze", L10n.tr(.urlSchemeCmdSnooze, lang: language)),
+            ("nudgeline://calendar", L10n.tr(.urlSchemeCmdCalendar, lang: language)),
+            ("nudgeline://settings", L10n.tr(.urlSchemeCmdSettings, lang: language)),
+            ("nudgeline://pet?name=whiteTiger", L10n.tr(.urlSchemeCmdPet, lang: language))
+        ]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L10n.tr(.urlSchemePopoverTitle, lang: language))
+                    .font(.system(size: 12.5, weight: .semibold))
+                Text(L10n.tr(.urlSchemePopoverSubtitle, lang: language))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(commands, id: \.url) { item in
+                    let isCopied = copiedCommand == item.url
+                    let isHovered = hoveredCommand == item.url
+                    Button(action: { copyCommand(item.url) }) {
+                        HStack(spacing: 12) {
+                            Text(item.url)
+                                .font(.system(size: 11.5, weight: .medium, design: .monospaced))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                                .frame(width: 242, alignment: .leading)
+
+                            Text(isCopied ? L10n.tr(.urlSchemeCopiedFeedback, lang: language) : item.description)
+                                .font(.system(size: 11))
+                                .foregroundStyle(isCopied ? Color.green : Color.secondary)
+                                .lineLimit(1)
+
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3.5)
+                        .background(
+                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                .fill(
+                                    isCopied
+                                        ? Color.green.opacity(0.12)
+                                        : (isHovered ? Color.primary.opacity(0.08) : Color.clear)
+                                )
+                        )
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .onHover { hovering in
+                        if hovering {
+                            hoveredCommand = item.url
+                        } else if hoveredCommand == item.url {
+                            hoveredCommand = nil
+                        }
+                    }
+                }
+            }
+
+            Divider().opacity(0.45)
+
+            HStack(spacing: 8) {
+                Image(systemName: "squares.leading.rectangle")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                Text(L10n.tr(.urlSchemeShortcutsNotice, lang: language))
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                Button(L10n.tr(.urlSchemeOpenShortcutsButton, lang: language)) {
+                    if let url = URL(string: "shortcuts://") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+                .controlSize(.small)
+            }
+        }
+        .padding(14)
+        .frame(width: 484)
+        .modifier(LiquidGlassSurface(cornerRadius: 14, isDarkTheme: isDarkTheme))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(isDarkTheme ? Color.white.opacity(0.16) : Color.black.opacity(0.10), lineWidth: 0.5)
+                .allowsHitTesting(false)
+        )
+        .onHover { hovering in
+            onHoverChange(hovering)
+        }
+    }
+
+    private func copyCommand(_ command: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(command, forType: .string)
+        copiedCommand = command
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+            if copiedCommand == command {
+                copiedCommand = nil
+            }
+        }
+    }
+}
+
 enum UpdateCheckStatus: Equatable {
     case idle
     case checking
@@ -400,13 +741,22 @@ extension GeneralTab {
     // 세션 상태 초기화 및 기본 언어 복귀
     private func handleSpecialBadgeClick() {
         settings.resetSpecialSession()
-        withAnimation {
-            sessionToast = L10n.tr(.ringDestroyedToast, lang: settings.language)
+        isShowingDismissOverlay = true
+        isDismissAppeared = false
+        isDismissFalling = false
+
+        withAnimation(.easeOut(duration: 0.35)) {
+            isDismissAppeared = true
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
-            withAnimation {
-                sessionToast = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.40) {
+            withAnimation(.timingCurve(0.75, 0.0, 1.0, 0.25, duration: 2.2)) {
+                isDismissFalling = true
             }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.65) {
+            isShowingDismissOverlay = false
+            isDismissAppeared = false
+            isDismissFalling = false
         }
     }
 
@@ -455,6 +805,7 @@ extension GeneralTab {
 private struct HotkeyRecorderRow: View {
     let label: String
     let action: GlobalHotkeyAction
+    @Environment(\.colorScheme) private var colorScheme
     @ObservedObject var settings: AppSettings
 
     @State private var isRecording: Bool = false

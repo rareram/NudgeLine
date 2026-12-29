@@ -334,6 +334,22 @@ public struct L10n {
         case petPackageSupportsAccessories
         case petPackageEmojiPickerHelp
         case petPackageEditButton
+        case petPackageMemoryEstimate(String)
+        case petPackageMemoryWarning
+        case petPackageMemoryExceededError
+        case petPackageFrameCountExceededError
+        case urlSchemeEnableLabel
+        case urlSchemePopoverTitle
+        case urlSchemePopoverSubtitle
+        case urlSchemeCmdRefresh
+        case urlSchemeCmdTogglePet
+        case urlSchemeCmdSnooze
+        case urlSchemeCmdCalendar
+        case urlSchemeCmdSettings
+        case urlSchemeCmdPet
+        case urlSchemeCopiedFeedback
+        case urlSchemeShortcutsNotice
+        case urlSchemeOpenShortcutsButton
         case petAccessoryHelp
         case styleHangingCat
         case styleHangingDog
@@ -437,12 +453,8 @@ public struct L10n {
         case aboutFeedback
 
         // 18. 특정 상태 알림 및 안내 텍스트
-        case oneRingBadgeTitle
         case oneRingBadgeHelp
-        case moriaGateDaytimeNotice
         case specialSessionRevealedToast
-        case ringDestroyedToast
-        case specialNoticeRunes
     }
 }
 
@@ -656,6 +668,22 @@ extension L10n.Key {
         case .petPackageSupportsAccessories: return "시즌 소품 허용 (산타모자 등)"
         case .petPackageEmojiPickerHelp: return "macOS 이모지 선택기 열기"
         case .petPackageEditButton: return "편집"
+        case .petPackageMemoryEstimate(let mb): return "예상 메모리: \(mb)"
+        case .petPackageMemoryWarning: return "상주 앱 특성상 8 MB 이하를 권장합니다. 해상도나 프레임 수를 줄이면 더 가볍게 동작합니다."
+        case .petPackageMemoryExceededError: return "디코딩 메모리 한도(30 MB)를 초과해 불러올 수 없습니다. 해상도나 프레임 수를 줄여 주세요."
+        case .petPackageFrameCountExceededError: return "프레임 수가 허용 범위(1~120)를 초과해 불러올 수 없습니다."
+        case .urlSchemeEnableLabel: return "nudgeline:// URL 스킴 사용"
+        case .urlSchemePopoverTitle: return "지원되는 URL 스킴 명령"
+        case .urlSchemePopoverSubtitle: return "Raycast, Alfred, 단축어 등에서 사용할 명령을 클릭해 복사하세요."
+        case .urlSchemeCmdRefresh: return "오늘 일정 및 미리알림 새로고침"
+        case .urlSchemeCmdTogglePet: return "펫 표시 / 숨김 전환"
+        case .urlSchemeCmdSnooze: return "펫 잠시 숨김 (스누즈)"
+        case .urlSchemeCmdCalendar: return "미니 달력 열기 / 닫기"
+        case .urlSchemeCmdSettings: return "환경설정 창 열기"
+        case .urlSchemeCmdPet: return "지정한 이름의 펫으로 변경"
+        case .urlSchemeCopiedFeedback: return "복사됨"
+        case .urlSchemeShortcutsNotice: return "Apple 단축어(Shortcuts)에서도 NudgeLine 액션을 사용할 수 있습니다."
+        case .urlSchemeOpenShortcutsButton: return "단축어 앱 열기"
         case .petAccessoryHelp: return "펫 소품 (자동 선택 시 시즌에 맞춰 장착)"
         case .styleHangingCat: return "삼색고양이"
         case .styleHangingDog: return "진도백구"
@@ -742,12 +770,8 @@ extension L10n.Key {
         case .aboutFeedback: return "피드백 및 문의"
 
         // 18. 특정 상태 알림 및 안내 텍스트
-        case .oneRingBadgeTitle: return "절대반지"
         case .oneRingBadgeHelp: return "클릭하면 절대반지를 운명의 산 불길 속으로 던져 파괴합니다."
-        case .moriaGateDaytimeNotice: return "달빛이 사라져 문이 잠들었습니다. 저녁 7시가 되면 다시 빛납니다."
         case .specialSessionRevealedToast: return "Mellon! 신비로운 신다린(요정어)이 모습을 드러냅니다."
-        case .ringDestroyedToast: return "Cast it into the fire! 절대반지가 운명의 산 화염 속으로 사라졌습니다."
-        case .specialNoticeRunes: return "Ennyn Durin Aran Moria: pedo mellon a minno."
         }
     }
 }
@@ -962,6 +986,22 @@ extension L10n.Key {
         case .petPackageSupportsAccessories: return "Enable Seasonal Accessories"
         case .petPackageEmojiPickerHelp: return "Open macOS Emoji Picker"
         case .petPackageEditButton: return "Edit"
+        case .petPackageMemoryEstimate(let mb): return "Est. memory: \(mb)"
+        case .petPackageMemoryWarning: return "Under 8 MB is recommended for a resident app. Reducing resolution or frame count keeps it lighter."
+        case .petPackageMemoryExceededError: return "Cannot import: exceeds the 30 MB decoded memory limit. Reduce resolution or frame count."
+        case .petPackageFrameCountExceededError: return "Cannot import: frame count must be between 1 and 120."
+        case .urlSchemeEnableLabel: return "Enable nudgeline:// URL scheme"
+        case .urlSchemePopoverTitle: return "Supported URL Scheme Commands"
+        case .urlSchemePopoverSubtitle: return "Click any command to copy for Raycast, Alfred, Shortcuts, or scripts."
+        case .urlSchemeCmdRefresh: return "Refresh today's schedule & reminders"
+        case .urlSchemeCmdTogglePet: return "Toggle mascot pet visibility"
+        case .urlSchemeCmdSnooze: return "Snooze mascot pet temporarily"
+        case .urlSchemeCmdCalendar: return "Open or close mini calendar"
+        case .urlSchemeCmdSettings: return "Open Settings window"
+        case .urlSchemeCmdPet: return "Switch mascot by name or ID"
+        case .urlSchemeCopiedFeedback: return "Copied"
+        case .urlSchemeShortcutsNotice: return "You can also automate NudgeLine actions in Apple Shortcuts."
+        case .urlSchemeOpenShortcutsButton: return "Open Shortcuts"
         case .petAccessoryHelp: return "Pet accessory (Auto wears seasonal items automatically)"
         case .styleHangingCat: return "Calico Cat"
         case .styleHangingDog: return "Jindo Dog"
@@ -1048,12 +1088,8 @@ extension L10n.Key {
         case .aboutFeedback: return "Feedback & Support"
 
         // 18. 특정 상태 알림 및 안내 텍스트
-        case .oneRingBadgeTitle: return "The One Ring"
         case .oneRingBadgeHelp: return "Click to cast the One Ring into the fire and destroy it."
-        case .moriaGateDaytimeNotice: return "The moonlight has faded and the doors are shut. They will shine again at 7 PM."
         case .specialSessionRevealedToast: return "Mellon! The secret Sindarin tongue has revealed itself."
-        case .ringDestroyedToast: return "Cast it into the fire! The One Ring has been destroyed in Mount Doom."
-        case .specialNoticeRunes: return "Ennyn Durin Aran Moria: pedo mellon a minno."
         }
     }
 }
