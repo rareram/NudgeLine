@@ -818,6 +818,7 @@ struct MeetingIntegrationAndInactiveEventTests {
         #expect(teamsEvent.meetingInfo != nil)
         #expect(teamsEvent.meetingInfo?.platform == .teams)
         #expect(teamsEvent.meetingInfo?.url.host == "teams.microsoft.com")
+        #expect(teamsEvent.meetingInfo?.url.absoluteString.contains("19%3ameeting_xyz@thread.v2") == true)
 
         // 2. SafeLinks로 감싸진 악성 피싱 도메인 (피싱 방어 화이트리스트 차단 검증)
         let phishingUrl = URL(string: "https://nam01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fevil-phishing-site.com%2Flogin-teams&data=fake")!
@@ -848,6 +849,23 @@ struct MeetingIntegrationAndInactiveEventTests {
         )
         #expect(unverifiedEvent.meetingInfo != nil)
         #expect(unverifiedEvent.meetingInfo?.platform == .unverified)
+
+        // 5. Zoom pwd의 %/+ 문자 보존 및 Google 국가 도메인(google.co.kr) 리디렉터 언래핑 검증
+        let zoomPwdEvent = CalendarEvent(
+            id: "zoom-pwd-special",
+            rawTitle: "특수문자 비밀번호 Zoom",
+            notes: "Join: https://zoom.us/j/123456789?pwd=ab%2Bcd+ef"
+        )
+        #expect(zoomPwdEvent.meetingInfo?.platform == .zoom)
+        #expect(zoomPwdEvent.meetingInfo?.url.absoluteString.hasSuffix("pwd=ab%2Bcd+ef") == true)
+
+        let googleKrEvent = CalendarEvent(
+            id: "google-kr-redirect",
+            rawTitle: "구글 코리아 리디렉터",
+            notes: "https://www.google.co.kr/url?q=https%3A%2F%2Fmeet.google.com%2Fabc-defg-hij"
+        )
+        #expect(googleKrEvent.meetingInfo?.platform == .googleMeet)
+        #expect(googleKrEvent.meetingInfo?.url.host == "meet.google.com")
     }
 
     @Test("거절 및 취소 일정 모델 플래그 검증")
@@ -2182,7 +2200,15 @@ struct TimelineDatePreviewTests {
             carbonModifiers: GlobalHotkeyCombo.carbonModifiers(from: [.control, .option])
         )
         #expect(validCombo.hasValidModifier == true)
+        #expect(validCombo.isValidForGlobalRegistration == true)
         #expect(validCombo.displayString == "⌃⌥C")
+
+        let cmdQ = GlobalHotkeyCombo(keyCode: 12, carbonModifiers: GlobalHotkeyCombo.carbonModifiers(from: [.command]))
+        let cmdW = GlobalHotkeyCombo(keyCode: 13, carbonModifiers: GlobalHotkeyCombo.carbonModifiers(from: [.command]))
+        #expect(cmdQ.isSystemReserved == true)
+        #expect(cmdQ.isValidForGlobalRegistration == false)
+        #expect(cmdW.isSystemReserved == true)
+        #expect(cmdW.isValidForGlobalRegistration == false)
 
         // 3. 집중 모드 필터 적용/해제 시 사용자 원본 설정(isPetEnabled) 보존 검증
         let settings = AppSettings.shared

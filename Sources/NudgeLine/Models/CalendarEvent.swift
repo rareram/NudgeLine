@@ -572,19 +572,20 @@ extension CalendarEvent {
         let queryKey: String?
         if host == "safelinks.protection.outlook.com" || host.hasSuffix(".safelinks.protection.outlook.com") {
             queryKey = "url"
-        } else if (host == "google.com" || host.hasSuffix(".google.com")), comps.path == "/url" {
+        } else if host.range(of: #"^(?:[a-z0-9-]+\.)*google\.[a-z]{2,}(?:\.[a-z]{2,})?$"#, options: .regularExpression) != nil,
+                  comps.path == "/url" {
             queryKey = "q"
         } else {
             queryKey = nil
         }
 
+        // URLComponents.queryItems가 이미 1회 퍼센트 디코딩을 수행하므로 추가 디코딩 없이 원문 검증
         guard let key = queryKey,
               let target = comps.queryItems?.first(where: { $0.name.lowercased() == key })?.value,
-              let decoded = target.removingPercentEncoding,
-              decoded.hasPrefix("http://") || decoded.hasPrefix("https://") else {
+              target.hasPrefix("http://") || target.hasPrefix("https://") else {
             return nil
         }
-        return decoded
+        return target
     }
 
     // URL 끝단 특수문자 정제 및 프로토콜 스킴 유효성 검증 단일 헬퍼
@@ -616,8 +617,8 @@ extension CalendarEvent {
     // 화상회의 플랫폼별 사전 컴파일된 정규식 (성능 최적화: 1회 컴파일 캐싱)
     private enum MeetingRegex {
         static let meet = try? NSRegularExpression(pattern: #"https?://meet\.google\.com/[a-zA-Z0-9_.\-/?=&%]+"#, options: [.caseInsensitive])
-        static let zoom = try? NSRegularExpression(pattern: #"https?://[a-zA-Z0-9.\-_]*zoom\.(?:us|com|gov|de)/[a-zA-Z0-9_.\-/?=&]+"#, options: [.caseInsensitive])
-        static let teams = try? NSRegularExpression(pattern: #"https?://teams\.microsoft\.com/[a-zA-Z0-9_.\-/?=&%]+"#, options: [.caseInsensitive])
+        static let zoom = try? NSRegularExpression(pattern: #"https?://[a-zA-Z0-9.\-_]*zoom\.(?:us|com|gov|de)/[a-zA-Z0-9_.\-/?=&%+]+"#, options: [.caseInsensitive])
+        static let teams = try? NSRegularExpression(pattern: #"https?://teams\.microsoft\.com/[a-zA-Z0-9_.\-/?=&%:@]+"#, options: [.caseInsensitive])
         static let teamsLive = try? NSRegularExpression(pattern: #"https?://teams\.live\.com/[a-zA-Z0-9_.\-/?=&%]+"#, options: [.caseInsensitive])
         static let faceTime = try? NSRegularExpression(pattern: #"https?://facetime\.apple\.com/[a-zA-Z0-9_.\-/?=&%#]+"#, options: [.caseInsensitive])
         static let faceTimeScheme = try? NSRegularExpression(pattern: #"facetime(?:-audio)?://[a-zA-Z0-9_.\-/?=&%#+@]+"#, options: [.caseInsensitive])
@@ -630,7 +631,7 @@ extension CalendarEvent {
         static let jitsi8x8 = try? NSRegularExpression(pattern: #"https?://8x8\.vc/[a-zA-Z0-9_.\-/?=&%]+"#, options: [.caseInsensitive])
         static let whereby = try? NSRegularExpression(pattern: #"https?://[a-zA-Z0-9.\-_]*whereby\.com/[a-zA-Z0-9_.\-/?=&%]+"#, options: [.caseInsensitive])
         static let chime = try? NSRegularExpression(pattern: #"https?://app\.chime\.aws/[a-zA-Z0-9_.\-/?=&%]+"#, options: [.caseInsensitive])
-        static let genericMeeting = try? NSRegularExpression(pattern: #"https?://[a-zA-Z0-9.\-_]+/(?:meeting|join|call|conference|j|room|bridge)/[a-zA-Z0-9_.\-/?=&%]+"#, options: [.caseInsensitive])
+        static let genericMeeting = try? NSRegularExpression(pattern: #"https?://[a-zA-Z0-9.\-_]+/(?:meeting|join|call|conference|j|room|bridge)/[a-zA-Z0-9_.\-/?=&%+]+"#, options: [.caseInsensitive])
         static let anyUrl = try? NSRegularExpression(pattern: #"https?://[a-zA-Z0-9.\-_]+\.[a-zA-Z]{2,}[a-zA-Z0-9_.\-/?=&%:]*"#, options: [.caseInsensitive])
 
         // 기업 환경 URL 래퍼 (SafeLinks 및 Google 리디렉터)
@@ -820,7 +821,7 @@ public enum CalendarAppLauncher {
 
     public static func open(date: Date?) {
         #if !APP_STORE
-        // 대상 날짜가 있으면 Apple 캘린더를 해당 일자 뷰로 직접 이동 시도
+        // 대상 날짜가 있으면 로케일 무관 정수 대입 AppleScript를 백그라운드에서 실행해 UI 블로킹 방지
         if let targetDate = date {
             let cal = Calendar.current
             let y = cal.component(.year, from: targetDate)
@@ -828,22 +829,37 @@ public enum CalendarAppLauncher {
             let d = cal.component(.day, from: targetDate)
 
             let scriptSource = """
+            set targetDate to current date
+            set day of targetDate to 1
+            set year of targetDate to \(y)
+            set month of targetDate to \(m)
+            set day of targetDate to \(d)
             tell application "Calendar"
                 activate
-                view date (date ("\(m)/\(d)/\(y)"))
+                view date targetDate
             end tell
             """
-            if let script = NSAppleScript(source: scriptSource) {
-                var errorDict: NSDictionary?
-                script.executeAndReturnError(&errorDict)
-                if errorDict == nil {
-                    return
+            DispatchQueue.global(qos: .userInitiated).async {
+                var succeeded = false
+                if let script = NSAppleScript(source: scriptSource) {
+                    var errorDict: NSDictionary?
+                    script.executeAndReturnError(&errorDict)
+                    succeeded = (errorDict == nil)
+                }
+                if !succeeded {
+                    DispatchQueue.main.async {
+                        openCalendarAppFallback()
+                    }
                 }
             }
+            return
         }
         #endif
 
-        // 날짜 지정이 없거나 AppleScript 실행 실패 시 캘린더 앱 기본 실행 폴백
+        openCalendarAppFallback()
+    }
+
+    private static func openCalendarAppFallback() {
         if let appUrl = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") {
             NSWorkspace.shared.openApplication(at: appUrl, configuration: NSWorkspace.OpenConfiguration())
         } else {

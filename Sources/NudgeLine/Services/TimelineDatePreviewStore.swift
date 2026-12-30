@@ -29,8 +29,9 @@ public final class TimelineDatePreviewStore: ObservableObject {
     private let useLiveServices: Bool
     private var isBarHovered: Bool = false
     private var isCardHovered: Bool = false
-    // 연속 날짜·월 전환 시 지연 도착한 이전 비동기 응답 폐기용 세대 카운터
+    // 연속 날짜·월 전환 및 완료 리마인더 토글 시 지연 도착한 이전 비동기 응답 폐기용 세대 카운터
     private var previewGeneration: Int = 0
+    private var reminderPreviewGeneration: Int = 0
     private var busyKeysGeneration: Int = 0
     private var revertWorkItem: DispatchWorkItem?
     private var cancellables = Set<AnyCancellable>()
@@ -93,7 +94,9 @@ public final class TimelineDatePreviewStore: ObservableObject {
         }
         previewDate = normalized
         previewGeneration += 1
+        reminderPreviewGeneration += 1
         let currentGen = previewGeneration
+        let currentReminderGen = reminderPreviewGeneration
         let includeCompleted = includeCompletedReminders
 
         if useLiveServices {
@@ -106,7 +109,7 @@ public final class TimelineDatePreviewStore: ObservableObject {
                 includeCompleted: includeCompleted,
                 settings: settings
             ) { [weak self] reminders in
-                guard let self = self, self.previewGeneration == currentGen else { return }
+                guard let self = self, self.reminderPreviewGeneration == currentReminderGen else { return }
                 self.previewReminders = reminders
             }
         }
@@ -129,13 +132,14 @@ public final class TimelineDatePreviewStore: ObservableObject {
         }
 
         if let activeDate = previewDate, useLiveServices {
-            let currentGen = previewGeneration
+            reminderPreviewGeneration += 1
+            let currentReminderGen = reminderPreviewGeneration
             ReminderService.shared.fetchReminders(
                 on: activeDate,
                 includeCompleted: include,
                 settings: settings
             ) { [weak self] reminders in
-                guard let self = self, self.previewGeneration == currentGen else { return }
+                guard let self = self, self.reminderPreviewGeneration == currentReminderGen else { return }
                 self.previewReminders = reminders
             }
         }
@@ -224,6 +228,7 @@ public final class TimelineDatePreviewStore: ObservableObject {
     public func resetToToday() {
         cancelRevertTimer()
         previewGeneration += 1
+        reminderPreviewGeneration += 1
         if previewDate != nil {
             previewDate = nil
         }
