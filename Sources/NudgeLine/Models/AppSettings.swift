@@ -621,9 +621,13 @@ public final class AppSettings: ObservableObject {
     }
 
     public func setHotkey(_ combo: GlobalHotkeyCombo?, for action: GlobalHotkeyAction) {
-        if let combo, combo.hasValidModifier {
+        if let combo, combo.isValidForGlobalRegistration {
+            // 동일 단축키가 다른 액션에 이미 지정되어 있으면 충돌 방지를 위해 기존 바인딩 해제
+            for (existingAction, existingCombo) in globalHotkeys where existingAction != action && existingCombo == combo {
+                globalHotkeys.removeValue(forKey: existingAction)
+            }
             globalHotkeys[action] = combo
-        } else {
+        } else if combo == nil {
             globalHotkeys.removeValue(forKey: action)
         }
         GlobalHotkeyService.shared.registerAll(from: self)
@@ -1073,7 +1077,7 @@ public final class AppSettings: ObservableObject {
            let decoded = try? JSONDecoder().decode([String: GlobalHotkeyCombo].self, from: hotkeyData) {
             var loaded: [GlobalHotkeyAction: GlobalHotkeyCombo] = [:]
             for (rawKey, combo) in decoded {
-                if let action = GlobalHotkeyAction(rawValue: rawKey), combo.hasValidModifier {
+                if let action = GlobalHotkeyAction(rawValue: rawKey), combo.isValidForGlobalRegistration {
                     loaded[action] = combo
                 }
             }

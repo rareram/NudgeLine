@@ -38,6 +38,7 @@ public struct CustomPetEditorSheet: View {
     @State private var isDropTargeted: Bool = false
     @State private var statusMessage: String?
     @State private var isStatusError: Bool = false
+    @State private var isBusy: Bool = false
     @FocusState private var isSnackFocused: Bool
 
     public init(
@@ -51,7 +52,7 @@ public struct CustomPetEditorSheet: View {
     }
 
     private var canSave: Bool {
-        !petName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !frames.isEmpty
+        !isBusy && !petName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !frames.isEmpty
     }
 
     public var body: some View {
@@ -116,13 +117,14 @@ public struct CustomPetEditorSheet: View {
                     exportNudgePetFile()
                 }
                 .buttonStyle(.bordered)
-                .disabled(frames.isEmpty)
+                .disabled(isBusy || frames.isEmpty)
 
                 Spacer()
 
                 Button(L10n.tr(.cancelButton, lang: lang)) {
                     dismiss()
                 }
+                .disabled(isBusy)
                 .keyboardShortcut(.cancelAction)
 
                 Button(L10n.tr(editingPet != nil ? .okButton : .addButton, lang: lang)) {
@@ -604,11 +606,21 @@ public struct CustomPetEditorSheet: View {
     }
 
     private func importNudgePet(from url: URL) {
-        do {
-            let decoded = try NudgePetPackage.decodeAndValidate(fileURL: url)
-            applyDecodedPackage(decoded)
-        } catch {
-            showError(validationErrorMessage(for: error))
+        guard !isBusy else { return }
+        isBusy = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                let decoded = try NudgePetPackage.decodeAndValidate(fileURL: url)
+                DispatchQueue.main.async {
+                    applyDecodedPackage(decoded)
+                    isBusy = false
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    showError(validationErrorMessage(for: error))
+                    isBusy = false
+                }
+            }
         }
     }
 
@@ -679,8 +691,9 @@ public struct CustomPetEditorSheet: View {
     }
 
     private func exportNudgePetFile() {
-        guard !frames.isEmpty else { return }
+        guard !isBusy, !frames.isEmpty else { return }
         let draftPet = buildDraftPet()
+        let currentFrames = frames
 
         let panel = NSSavePanel()
         panel.allowedContentTypes = [NudgePetPackage.contentType]
@@ -688,53 +701,90 @@ public struct CustomPetEditorSheet: View {
         panel.nameFieldStringValue = "\(safeFileName).\(NudgePetPackage.fileExtension)"
 
         if panel.runModal() == .OK, let destURL = panel.url {
-            do {
-                let data = try NudgePetPackage.encode(pet: draftPet, frames: frames)
-                try data.write(to: destURL, options: .atomic)
-                statusMessage = L10n.tr(.petPackageExportSuccess, lang: settings.language)
-                isStatusError = false
-            } catch {
-                showError(validationErrorMessage(for: error))
+            isBusy = true
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    let data = try NudgePetPackage.encode(pet: draftPet, frames: currentFrames)
+                    try data.write(to: destURL, options: .atomic)
+                    DispatchQueue.main.async {
+                        statusMessage = L10n.tr(.petPackageExportSuccess, lang: settings.language)
+                        isStatusError = false
+                        isBusy = false
+                    }
+                } catch {
+                    DispatchQueue.main.async {
+                        showError(validationErrorMessage(for: error))
+                        isBusy = false
+                    }
+                }
             }
         }
     }
 
     private func saveCustomPet() {
         guard canSave else { return }
-        if let editingPet {
-            let updated = buildDraftPet(id: editingPet.id, createdAt: editingPet.createdAt)
-            if let saved = petService.updatePet(updated, replacingFrames: didReplaceFrames ? frames : nil) {
-                settings.isPetEnabled = true
-                settings.selectedPetType = .custom
-                settings.selectedCustomPetId = saved.id
-                dismiss()
+        isBusy = true
+        let editingSnapshot = editingPet
+        let shouldReplaceFrames = didReplaceFrames
+        let framesSnapshot = frames
+        let nameSnapshot = petName
+        let fpsSnapshot = fps
+        let leftHideSnapshot = leftHideOffset
+        let rightHideSnapshot = rightHideOffset
+        let supportsAccSnapshot = supportsAccessories
+        let headX = headSocketX4x
+        let headY = headSocketY4x
+        let headAngle = headSocketAngleDeg
+        let eyesX = eyesSocketX4x
+        let eyesY = eyesSocketY4x
+        let eyesAngle = eyesSocketAngleDeg
+        let pawX = pawSocketX4x
+        let pawY = pawSocketY4x
+        let pawAngle = pawSocketAngleDeg
+        let itemOffsets = accessoryItemOffsets4x
+        let track = headTrack4x
+        let snack = snackEmoji
+        let petSound = sound
+        let updatedDraft = editingSnapshot.map { buildDraftPet(id: $0.id, createdAt: $0.createdAt) }
+
+        DispatchQueue.global(qos: .userInitiated).async {
+            let saved: CustomPet?
+            if let updatedDraft {
+                saved = petService.updatePet(updatedDraft, replacingFrames: shouldReplaceFrames ? framesSnapshot : nil)
+            } else {
+                saved = petService.savePet(
+                    name: nameSnapshot,
+                    fps: fpsSnapshot,
+                    images: framesSnapshot,
+                    leftHideOffset: leftHideSnapshot,
+                    rightHideOffset: rightHideSnapshot,
+                    supportsAccessories: supportsAccSnapshot,
+                    headSocketOffsetX4x: headX,
+                    headSocketOffsetY4x: headY,
+                    headSocketAngleDeg: headAngle,
+                    eyesSocketOffsetX4x: eyesX,
+                    eyesSocketOffsetY4x: eyesY,
+                    eyesSocketAngleDeg: eyesAngle,
+                    pawSocketOffsetX4x: pawX,
+                    pawSocketOffsetY4x: pawY,
+                    pawSocketAngleDeg: pawAngle,
+                    accessoryItemOffsets4x: itemOffsets,
+                    headTrack4x: track,
+                    snackEmoji: snack,
+                    sound: petSound
+                )
             }
-        } else {
-            if let saved = petService.savePet(
-                name: petName,
-                fps: fps,
-                images: frames,
-                leftHideOffset: leftHideOffset,
-                rightHideOffset: rightHideOffset,
-                supportsAccessories: supportsAccessories,
-                headSocketOffsetX4x: headSocketX4x,
-                headSocketOffsetY4x: headSocketY4x,
-                headSocketAngleDeg: headSocketAngleDeg,
-                eyesSocketOffsetX4x: eyesSocketX4x,
-                eyesSocketOffsetY4x: eyesSocketY4x,
-                eyesSocketAngleDeg: eyesSocketAngleDeg,
-                pawSocketOffsetX4x: pawSocketX4x,
-                pawSocketOffsetY4x: pawSocketY4x,
-                pawSocketAngleDeg: pawSocketAngleDeg,
-                accessoryItemOffsets4x: accessoryItemOffsets4x,
-                headTrack4x: headTrack4x,
-                snackEmoji: snackEmoji,
-                sound: sound
-            ) {
-                settings.isPetEnabled = true
-                settings.selectedPetType = .custom
-                settings.selectedCustomPetId = saved.id
-                dismiss()
+
+            DispatchQueue.main.async {
+                isBusy = false
+                if let saved {
+                    settings.isPetEnabled = true
+                    settings.selectedPetType = .custom
+                    settings.selectedCustomPetId = saved.id
+                    dismiss()
+                } else {
+                    showError(L10n.tr(.petPackageInvalidError, lang: settings.language))
+                }
             }
         }
     }

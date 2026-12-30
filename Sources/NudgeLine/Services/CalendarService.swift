@@ -182,6 +182,14 @@ extension CalendarService {
             let activeCalendars = self.eventStore.calendars(for: .event).filter { cal in
                 visibilitySnapshot[cal.calendarIdentifier] ?? true
             }
+            // EventKit은 빈 배열을 전체 캘린더로 해석하므로 모두 숨김 시 조기 반환
+            guard !activeCalendars.isEmpty else {
+                DispatchQueue.main.async {
+                    self.events = []
+                    AppSettings.shared.hasSpecialCalendarKeyword = false
+                }
+                return
+            }
 
             let predicate = self.eventStore.predicateForEvents(withStart: startOfDay, end: endOfDay, calendars: activeCalendars)
             let rawEvents = self.eventStore.events(matching: predicate)

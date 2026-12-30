@@ -3,7 +3,7 @@ import AppKit
 import Security
 
 // GitHub 릴리스 확인, 인앱 백그라운드 다운로드 및 무손실 자가 교체 서비스
-public final class UpdateService: NSObject, ObservableObject, URLSessionDownloadDelegate, @unchecked Sendable {
+public final class UpdateService: NSObject, ObservableObject, URLSessionDownloadDelegate, NSWindowDelegate, @unchecked Sendable {
     public static let shared = UpdateService()
 
     public static let websiteURL = URL(string: "https://nudgeline.web.app/")!
@@ -21,8 +21,12 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
                host == "release-assets.githubusercontent.com"
     }
 
-    /// [Security Verification Guard] 다운로드된 앱 번들의 Apple 코드 서명 유효성 및 Team ID 검증
-    public static func verifyDownloadedAppSignature(at appURL: URL, expectedTeamID: String = expectedTeamIdentifier) throws {
+    /// [Security Verification Guard] 다운로드된 앱 번들의 Apple 코드 서명 유효성, Team ID 및 번들 ID 검증
+    public static func verifyDownloadedAppSignature(
+        at appURL: URL,
+        expectedTeamID: String = expectedTeamIdentifier,
+        expectedBundleID: String? = nil
+    ) throws {
         var staticCode: SecStaticCode?
         let createStatus = SecStaticCodeCreateWithPath(appURL as CFURL, SecCSFlags(), &staticCode)
         guard createStatus == errSecSuccess, let code = staticCode else {
@@ -33,7 +37,14 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
             )
         }
 
-        let requirementString = "anchor apple generic and certificate leaf[subject.OU] = \"\(expectedTeamID)\" and (identifier \"com.rareram.NudgeLine\" or identifier \"com.rareram.NudgeLine.dev\")"
+        let identifierClause: String
+        if let expectedBundleID,
+           expectedBundleID == "com.rareram.NudgeLine" || expectedBundleID == "com.rareram.NudgeLine.dev" {
+            identifierClause = "identifier \"\(expectedBundleID)\""
+        } else {
+            identifierClause = "(identifier \"com.rareram.NudgeLine\" or identifier \"com.rareram.NudgeLine.dev\")"
+        }
+        let requirementString = "anchor apple generic and certificate leaf[subject.OU] = \"\(expectedTeamID)\" and \(identifierClause)"
         var requirement: SecRequirement?
         let reqStatus = SecRequirementCreateWithString(requirementString as CFString, SecCSFlags(), &requirement)
         guard reqStatus == errSecSuccess, let validRequirement = requirement else {
@@ -127,16 +138,16 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
             let releaseUrl = (json["html_url"] as? String).flatMap { URL(string: $0) } ?? Self.releasesURL
             let releaseNotes = (json["body"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
 
-            // Release Assets 중 .zip 확장자를 가진 바이너리 다운로드 URL 추출 (신뢰할 수 있는 GitHub 호스트 검증 적용)
-            let zipDownloadURL = (json["assets"] as? [[String: Any]])?
-                .compactMap { asset -> URL? in
+            // Release Assets 중 NudgeLine.zip 우선(없으면 첫 .zip) 다운로드 URL 추출 및 신뢰 호스트 검증
+            let zipAssets = (json["assets"] as? [[String: Any]])?
+                .compactMap { asset -> (name: String, url: URL)? in
                     guard let name = asset["name"] as? String, name.hasSuffix(".zip"),
                           let downloadStr = asset["browser_download_url"] as? String,
                           let url = URL(string: downloadStr),
                           Self.isTrustedDownloadHost(url) else { return nil }
-                    return url
-                }
-                .first
+                    return (name, url)
+                } ?? []
+            let zipDownloadURL = (zipAssets.first(where: { $0.name == "NudgeLine.zip" }) ?? zipAssets.first)?.url
 
             let info = ReleaseInfo(version: version, url: releaseUrl, zipURL: zipDownloadURL, releaseNotes: releaseNotes)
             DispatchQueue.main.async {
@@ -273,6 +284,7 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         window.center()
         window.isReleasedWhenClosed = false
         window.level = .floating
+        window.delegate = self
 
         let contentView = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height))
         contentView.wantsLayer = true
@@ -317,6 +329,14 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         self.progressWindow = window
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+    }
+
+    public func windowShouldClose(_ sender: NSWindow) -> Bool {
+        if sender === progressWindow, currentJobId != nil, !isCancelled {
+            cancelDownload()
+            return false
+        }
+        return true
     }
 
     @objc private func cancelDownload() {
@@ -447,13 +467,17 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
                     throw NSError(domain: "UpdateError", code: 2, userInfo: [NSLocalizedDescriptionKey: "Extracted update is missing NudgeLine.app bundle."])
                 }
 
-                // 번들 ID 및 실행 파일 유효성 검증
+                // 번들 ID(Prod/Dev 교차 교체 차단) 및 실행 파일 유효성 검증
                 let infoPlistURL = extractedAppURL.appendingPathComponent("Contents/Info.plist")
+                let currentBundleId = Bundle.main.bundleIdentifier
+                let allowedBundleIds: Set<String> = (currentBundleId == "com.rareram.NudgeLine" || currentBundleId == "com.rareram.NudgeLine.dev")
+                    ? [currentBundleId!]
+                    : ["com.rareram.NudgeLine", "com.rareram.NudgeLine.dev"]
                 guard let data = try? Data(contentsOf: infoPlistURL),
                       let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
                       let bundleId = plist["CFBundleIdentifier"] as? String,
-                      bundleId == "com.rareram.NudgeLine" || bundleId == "com.rareram.NudgeLine.dev" else {
-                    throw NSError(domain: "UpdateError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Invalid bundle identifier in update package."])
+                      allowedBundleIds.contains(bundleId) else {
+                    throw NSError(domain: "UpdateError", code: 3, userInfo: [NSLocalizedDescriptionKey: "Invalid or mismatched bundle identifier in update package."])
                 }
 
                 let execURL = extractedAppURL.appendingPathComponent("Contents/MacOS/NudgeLine")
@@ -461,9 +485,9 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
                     throw NSError(domain: "UpdateError", code: 4, userInfo: [NSLocalizedDescriptionKey: "Extracted update is missing executable binary."])
                 }
 
-                // 코드 서명 체인 및 Team ID 무결성 검증 (정식 Developer ID 서명본은 동일 Team ID 강제, 로컬 ad-hoc 빌드는 기본 무결성만 확인)
+                // 코드 서명 체인 및 Team ID 무결성 검증 (정식 Developer ID 서명본은 동일 Team ID·번들 ID 강제, 로컬 ad-hoc 빌드는 기본 무결성만 확인)
                 if Self.isBundleSignedWithExpectedTeam(Bundle.main.bundleURL) {
-                    try Self.verifyDownloadedAppSignature(at: extractedAppURL)
+                    try Self.verifyDownloadedAppSignature(at: extractedAppURL, expectedBundleID: currentBundleId)
                 } else {
                     var staticCode: SecStaticCode?
                     guard SecStaticCodeCreateWithPath(extractedAppURL as CFURL, SecCSFlags(), &staticCode) == errSecSuccess,
@@ -479,20 +503,27 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
                     targetAppPath = "/Applications/NudgeLine.app"
                 }
 
-                // 백업 보존 및 롤백 지원 백그라운드 교체 스크립트 (위치 인자 전달로 셸 주입 방어)
+                // 백업 보존 및 롤백 지원 백그라운드 교체 스크립트 (구 PID 종료 대기 + 위치 인자 전달로 셸 주입 방어)
+                let currentPID = String(ProcessInfo.processInfo.processIdentifier)
                 let shellScript = """
                 TARGET="$1"
                 SOURCE="$2"
                 EXTRACT="$3"
                 TEMPZIP="$4"
+                OLDPID="$5"
                 BACKUP="${TARGET}.old"
 
-                sleep 0.6
+                i=0
+                while kill -0 "$OLDPID" 2>/dev/null && [ "$i" -lt 30 ]; do
+                    sleep 0.1
+                    i=$((i + 1))
+                done
 
                 rm -rf "$BACKUP"
                 if [ -d "$TARGET" ]; then
                     if ! mv "$TARGET" "$BACKUP"; then
                         rm -rf "$EXTRACT" "$TEMPZIP"
+                        /usr/bin/osascript -e 'display alert "NudgeLine" message "Update installation failed. Keeping the current version." as warning' 2>/dev/null || true
                         /usr/bin/open "$TARGET" 2>/dev/null || true
                         exit 1
                     fi
@@ -502,9 +533,11 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
                     rm -rf "$BACKUP"
                     /usr/bin/open "$TARGET"
                 else
-                    if [ -d "$BACKUP" ]; then
-                        mv "$BACKUP" "$TARGET"
-                        /usr/bin/open "$TARGET"
+                    if [ -d "$BACKUP" ] && mv "$BACKUP" "$TARGET"; then
+                        /usr/bin/osascript -e 'display alert "NudgeLine" message "Update installation failed. Previous version restored." as warning' 2>/dev/null || true
+                        /usr/bin/open "$TARGET" 2>/dev/null || true
+                    else
+                        /usr/bin/osascript -e 'display alert "NudgeLine" message "Update installation failed. Please reinstall NudgeLine from GitHub Releases." as critical' 2>/dev/null || true
                     fi
                 fi
 
@@ -523,7 +556,7 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
 
                     let relaunchProcess = Process()
                     relaunchProcess.executableURL = URL(fileURLWithPath: "/bin/sh")
-                    relaunchProcess.arguments = ["-c", shellScript, "sh", targetAppPath, extractedAppURL.path, extractDir.path, tempZipURL.path]
+                    relaunchProcess.arguments = ["-c", shellScript, "sh", targetAppPath, extractedAppURL.path, extractDir.path, tempZipURL.path, currentPID]
 
                     do {
                         try relaunchProcess.run()

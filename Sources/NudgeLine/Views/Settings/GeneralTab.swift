@@ -19,6 +19,7 @@ struct GeneralTab: View {
     @State private var isSpecialBadgeGlowing: Bool = false
     @StateObject private var urlSchemePanelController = URLSchemeInfoPanelController()
     @State private var urlSchemeAnchorView: NSView? = nil
+    @State private var activeRecordingAction: GlobalHotkeyAction? = nil
     @State private var now: Date = Date()
     private static let periodicTimer = Timer.publish(every: 10, on: .main, in: .common).autoconnect()
 
@@ -213,17 +214,20 @@ struct GeneralTab: View {
                     HotkeyRecorderRow(
                         label: L10n.tr(.hotkeyMiniCalendarLabel, lang: settings.language),
                         action: .toggleMiniCalendar,
-                        settings: settings
+                        settings: settings,
+                        activeRecordingAction: $activeRecordingAction
                     )
                     HotkeyRecorderRow(
                         label: L10n.tr(.hotkeyPetSnoozeLabel, lang: settings.language),
                         action: .togglePetSnooze,
-                        settings: settings
+                        settings: settings,
+                        activeRecordingAction: $activeRecordingAction
                     )
                     HotkeyRecorderRow(
                         label: L10n.tr(.hotkeyRefreshLabel, lang: settings.language),
                         action: .refreshSchedule,
-                        settings: settings
+                        settings: settings,
+                        activeRecordingAction: $activeRecordingAction
                     )
                 }
             }
@@ -807,9 +811,13 @@ private struct HotkeyRecorderRow: View {
     let action: GlobalHotkeyAction
     @Environment(\.colorScheme) private var colorScheme
     @ObservedObject var settings: AppSettings
+    @Binding var activeRecordingAction: GlobalHotkeyAction?
 
-    @State private var isRecording: Bool = false
     @State private var keyMonitor: Any?
+
+    private var isRecording: Bool {
+        activeRecordingAction == action
+    }
 
     var body: some View {
         let currentCombo = settings.hotkey(for: action)
@@ -856,6 +864,11 @@ private struct HotkeyRecorderRow: View {
                 Spacer()
             }
         }
+        .onChange(of: activeRecordingAction) { _, newAction in
+            if newAction != action {
+                removeKeyMonitor()
+            }
+        }
         .onDisappear {
             stopRecording()
         }
@@ -872,9 +885,10 @@ private struct HotkeyRecorderRow: View {
     }
 
     private func startRecording() {
-        stopRecording()
-        isRecording = true
+        removeKeyMonitor()
+        activeRecordingAction = action
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard activeRecordingAction == action else { return event }
             // Esc(keyCode 53) 누르면 녹음 취소
             if event.keyCode == 53 {
                 stopRecording()
@@ -882,17 +896,28 @@ private struct HotkeyRecorderRow: View {
             }
             let modifiers = GlobalHotkeyCombo.carbonModifiers(from: event.modifierFlags)
             let combo = GlobalHotkeyCombo(keyCode: UInt32(event.keyCode), carbonModifiers: modifiers)
-            if combo.hasValidModifier {
+            if combo.isValidForGlobalRegistration {
                 settings.setHotkey(combo, for: action)
                 stopRecording()
                 return nil
+            }
+            // 시스템 예약 단축키(⌘Q, ⌘W 등)는 저장하지 않고 녹음 종료 후 시스템에 전달
+            if combo.isSystemReserved {
+                stopRecording()
+                return event
             }
             return nil
         }
     }
 
     private func stopRecording() {
-        isRecording = false
+        if activeRecordingAction == action {
+            activeRecordingAction = nil
+        }
+        removeKeyMonitor()
+    }
+
+    private func removeKeyMonitor() {
         if let monitor = keyMonitor {
             NSEvent.removeMonitor(monitor)
             keyMonitor = nil

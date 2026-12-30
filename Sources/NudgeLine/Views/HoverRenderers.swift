@@ -188,9 +188,18 @@ public struct NativeGlassSurface<Content: View>: NSViewRepresentable {
         self.content = content()
     }
 
+    public final class Coordinator {
+        var hostingView: NSHostingView<Content>?
+    }
+
+    public func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
     public func makeNSView(context: Context) -> NSView {
         let hosting = NSHostingView(rootView: content)
         hosting.translatesAutoresizingMaskIntoConstraints = false
+        context.coordinator.hostingView = hosting
 
         guard let containerClass = NSClassFromString("NSGlassEffectContainerView") as? NSView.Type,
               let glassClass = NSClassFromString("NSGlassEffectView") as? NSView.Type else {
@@ -246,6 +255,8 @@ public struct NativeGlassSurface<Content: View>: NSViewRepresentable {
     }
 
     public func updateNSView(_ nsView: NSView, context: Context) {
+        context.coordinator.hostingView?.rootView = content
+
         // 테마 및 코너 반경 변경 사항을 하위 글래스 뷰에 반영
         let tintColor = isDarkTheme
             ? NSColor.black.withAlphaComponent(0.18)

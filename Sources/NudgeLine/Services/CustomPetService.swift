@@ -198,10 +198,13 @@ extension CustomPetService {
         }
 
         var loaded: [CustomPet] = []
+        var seenIds = Set<String>()
         for petDir in petDirs {
+            guard UUID(uuidString: petDir.lastPathComponent) != nil else { continue }
             let metaFile = petDir.appendingPathComponent("metadata.json")
             if let data = try? Data(contentsOf: metaFile),
-               let pet = try? JSONDecoder().decode(CustomPet.self, from: data) {
+               let pet = try? JSONDecoder().decode(CustomPet.self, from: data),
+               seenIds.insert(pet.id).inserted {
                 loaded.append(pet)
             }
         }
@@ -335,7 +338,7 @@ extension CustomPetService {
                       let pngData = bitmap.representation(using: .png, properties: [:]) else {
                     throw NSError(domain: "CustomPetError", code: 1, userInfo: [NSLocalizedDescriptionKey: "Failed to generate PNG data for frame \(index)"])
                 }
-                try pngData.write(to: frameURL)
+                try pngData.write(to: frameURL, options: .atomic)
             }
 
             let pet = CustomPet(
@@ -362,12 +365,12 @@ extension CustomPetService {
             )
             let metaURL = petDir.appendingPathComponent("metadata.json")
             let metaData = try JSONEncoder().encode(pet)
-            try metaData.write(to: metaURL)
+            try metaData.write(to: metaURL, options: .atomic)
 
             cacheLock.withLock {
                 storeInCacheLocked(clampedImages, for: petId)
             }
-            loadAllPets()
+            reloadPetsOnMainThread()
             return pet
         } catch {
             try? fileManager.removeItem(at: petDir)
@@ -375,7 +378,7 @@ extension CustomPetService {
         }
     }
 
-    // 기존 커스텀 펫 메타데이터 및 선택적 프레임 업데이트
+    // 기존 커스텀 펫 메타데이터 및 선택적 프레임 업데이트 (프레임 교체 시 임시 스테이징 디렉터리로 원자적 교체)
     @discardableResult
     public func updatePet(
         _ pet: CustomPet,
@@ -385,37 +388,59 @@ extension CustomPetService {
         let petDir = petsDirectoryURL.appendingPathComponent(pet.id)
         guard fileManager.fileExists(atPath: petDir.path) else { return nil }
 
+        var stagingDir: URL?
         do {
             var updated = pet
             if let newFrames, !newFrames.isEmpty {
                 let clamped = Array(newFrames.prefix(NudgePetPackage.maxFrameCount))
-                if let oldFiles = try? fileManager.contentsOfDirectory(at: petDir, includingPropertiesForKeys: nil) {
-                    for file in oldFiles where file.pathExtension.lowercased() == "png" {
-                        try? fileManager.removeItem(at: file)
-                    }
-                }
+                let tempDir = petsDirectoryURL.appendingPathComponent(".staging-\(pet.id)-\(UUID().uuidString)")
+                stagingDir = tempDir
+                try fileManager.createDirectory(at: tempDir, withIntermediateDirectories: true)
+
                 for (index, img) in clamped.enumerated() {
-                    let frameURL = petDir.appendingPathComponent(String(format: "frame_%03d.png", index))
+                    let frameURL = tempDir.appendingPathComponent(String(format: "frame_%03d.png", index))
                     guard let tiff = img.tiffRepresentation,
                           let bitmap = NSBitmapImageRep(data: tiff),
                           let pngData = bitmap.representation(using: .png, properties: [:]) else {
                         throw NSError(domain: "CustomPetError", code: 2)
                     }
-                    try pngData.write(to: frameURL)
+                    try pngData.write(to: frameURL, options: .atomic)
                 }
+
                 updated.frameCount = clamped.count
+                let stagedMetaURL = tempDir.appendingPathComponent("metadata.json")
+                let metaData = try JSONEncoder().encode(updated)
+                try metaData.write(to: stagedMetaURL, options: .atomic)
+
+                _ = try fileManager.replaceItemAt(petDir, withItemAt: tempDir)
+                stagingDir = nil
+
                 cacheLock.withLock {
                     storeInCacheLocked(clamped, for: pet.id)
                 }
+            } else {
+                let metaURL = petDir.appendingPathComponent("metadata.json")
+                let metaData = try JSONEncoder().encode(updated)
+                try metaData.write(to: metaURL, options: .atomic)
             }
 
-            let metaURL = petDir.appendingPathComponent("metadata.json")
-            let metaData = try JSONEncoder().encode(updated)
-            try metaData.write(to: metaURL)
-            loadAllPets()
+            reloadPetsOnMainThread()
             return updated
         } catch {
+            if let stagingDir {
+                try? fileManager.removeItem(at: stagingDir)
+            }
             return nil
+        }
+    }
+
+    private func reloadPetsOnMainThread() {
+        if Thread.isMainThread {
+            loadAllPets()
+        } else {
+            DispatchQueue.main.sync {
+                self.loadAllPets()
+            }
         }
     }
 

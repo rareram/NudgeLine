@@ -358,7 +358,8 @@ public struct NudgePetPackage: Codable, Sendable {
                   bitmap.pixelsHigh <= maxFrameDimension else {
                 throw NudgePetValidationError.frameResolutionTooLarge(index)
             }
-            totalDecodedBytes += bitmap.pixelsWide * bitmap.pixelsHigh * 4
+            let bytesPerPixel = max(bitmap.bitsPerSample == 16 ? 8 : 4, max(4, bitmap.bitsPerPixel / 8))
+            totalDecodedBytes += bitmap.pixelsWide * bitmap.pixelsHigh * bytesPerPixel
             if totalDecodedBytes > maxDecodedBytes {
                 throw NudgePetValidationError.decodedMemoryLimitExceeded(totalDecodedBytes)
             }

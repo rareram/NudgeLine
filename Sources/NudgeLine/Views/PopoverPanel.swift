@@ -228,6 +228,19 @@ extension PopoverPanel {
             }
         } else {
             self.setFrame(finalFrame, display: true, animate: false)
+            if self.alphaValue < 1.0 {
+                self.alphaValue = 1.0
+            }
+        }
+    }
+
+    // 진행 중인 숨김 페이드 및 타이머를 일괄 취소하고 불투명도 복원
+    private func cancelPendingHideAndRestoreOpacity() {
+        showGeneration += 1
+        hideTimer?.invalidate()
+        hideTimer = nil
+        if self.isVisible && self.alphaValue < 1.0 {
+            self.alphaValue = 1.0
         }
     }
 
@@ -275,8 +288,7 @@ extension PopoverPanel {
         TimelineDatePreviewStore.shared.setCardHovered(inside)
         if inside {
             self.hasEnteredPopover = true
-            hideTimer?.invalidate()
-            hideTimer = nil
+            cancelPendingHideAndRestoreOpacity()
 
             // 1. 미리알림 툴팁을 상세 카드로 펼침
             if let reminder = pendingReminder, let context = pendingReminderContext {
@@ -728,6 +740,8 @@ extension PopoverPanel {
                 self.animator().setFrame(frame, display: true)
                 self.animator().alphaValue = 1.0
             }
+        } else if self.alphaValue < 1.0 {
+            self.alphaValue = 1.0
         }
     }
 

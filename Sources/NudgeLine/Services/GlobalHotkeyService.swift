@@ -45,6 +45,26 @@ public struct GlobalHotkeyCombo: Codable, Equatable, Hashable, Sendable {
         return (carbonModifiers & allowedMask) != 0
     }
 
+    /// 단독 Command 기반 macOS 시스템 핵심 단축키(⌘Q, ⌘W, ⌘H, ⌘M, ⌘Tab, ⌘Space) 전역 탈취 방지
+    public var isSystemReserved: Bool {
+        let onlyCommand = carbonModifiers == UInt32(cmdKey)
+        guard onlyCommand else { return false }
+        let reservedKeyCodes: Set<UInt32> = [
+            UInt32(kVK_ANSI_Q),
+            UInt32(kVK_ANSI_W),
+            UInt32(kVK_ANSI_H),
+            UInt32(kVK_ANSI_M),
+            UInt32(kVK_Tab),
+            UInt32(kVK_Space)
+        ]
+        return reservedKeyCodes.contains(keyCode)
+    }
+
+    /// 전역 단축키로 안전하게 등록 가능한 조합인지 판정
+    public var isValidForGlobalRegistration: Bool {
+        hasValidModifier && !isSystemReserved
+    }
+
     /// NSEvent.ModifierFlags -> Carbon modifier mask 변환
     public static func carbonModifiers(from flags: NSEvent.ModifierFlags) -> UInt32 {
         var mask: UInt32 = 0
@@ -201,7 +221,7 @@ public final class GlobalHotkeyService {
         unregisterAll()
 
         for action in GlobalHotkeyAction.allCases {
-            if let combo = settings.hotkey(for: action), combo.hasValidModifier {
+            if let combo = settings.hotkey(for: action), combo.isValidForGlobalRegistration {
                 register(action: action, combo: combo)
             }
         }
