@@ -198,10 +198,13 @@ extension CustomPetService {
         }
 
         var loaded: [CustomPet] = []
+        var seenIds = Set<String>()
         for petDir in petDirs {
+            guard UUID(uuidString: petDir.lastPathComponent) != nil else { continue }
             let metaFile = petDir.appendingPathComponent("metadata.json")
             if let data = try? Data(contentsOf: metaFile),
-               let pet = try? JSONDecoder().decode(CustomPet.self, from: data) {
+               let pet = try? JSONDecoder().decode(CustomPet.self, from: data),
+               seenIds.insert(pet.id).inserted {
                 loaded.append(pet)
             }
         }
@@ -390,7 +393,7 @@ extension CustomPetService {
             var updated = pet
             if let newFrames, !newFrames.isEmpty {
                 let clamped = Array(newFrames.prefix(NudgePetPackage.maxFrameCount))
-                let tempDir = petsDirectoryURL.appendingPathComponent("\(pet.id).staging-\(UUID().uuidString)")
+                let tempDir = petsDirectoryURL.appendingPathComponent(".staging-\(pet.id)-\(UUID().uuidString)")
                 stagingDir = tempDir
                 try fileManager.createDirectory(at: tempDir, withIntermediateDirectories: true)
 

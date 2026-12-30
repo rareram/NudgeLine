@@ -523,6 +523,7 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
                 if [ -d "$TARGET" ]; then
                     if ! mv "$TARGET" "$BACKUP"; then
                         rm -rf "$EXTRACT" "$TEMPZIP"
+                        /usr/bin/osascript -e 'display alert "NudgeLine" message "Update installation failed. Keeping the current version." as warning' 2>/dev/null || true
                         /usr/bin/open "$TARGET" 2>/dev/null || true
                         exit 1
                     fi
@@ -532,9 +533,11 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
                     rm -rf "$BACKUP"
                     /usr/bin/open "$TARGET"
                 else
-                    if [ -d "$BACKUP" ]; then
-                        mv "$BACKUP" "$TARGET"
-                        /usr/bin/open "$TARGET"
+                    if [ -d "$BACKUP" ] && mv "$BACKUP" "$TARGET"; then
+                        /usr/bin/osascript -e 'display alert "NudgeLine" message "Update installation failed. Previous version restored." as warning' 2>/dev/null || true
+                        /usr/bin/open "$TARGET" 2>/dev/null || true
+                    else
+                        /usr/bin/osascript -e 'display alert "NudgeLine" message "Update installation failed. Please reinstall NudgeLine from GitHub Releases." as critical' 2>/dev/null || true
                     fi
                 fi
 

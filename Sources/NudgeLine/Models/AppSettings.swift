@@ -1077,7 +1077,7 @@ public final class AppSettings: ObservableObject {
            let decoded = try? JSONDecoder().decode([String: GlobalHotkeyCombo].self, from: hotkeyData) {
             var loaded: [GlobalHotkeyAction: GlobalHotkeyCombo] = [:]
             for (rawKey, combo) in decoded {
-                if let action = GlobalHotkeyAction(rawValue: rawKey), combo.hasValidModifier {
+                if let action = GlobalHotkeyAction(rawValue: rawKey), combo.isValidForGlobalRegistration {
                     loaded[action] = combo
                 }
             }

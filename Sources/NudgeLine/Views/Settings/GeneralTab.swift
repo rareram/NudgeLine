@@ -906,7 +906,7 @@ private struct HotkeyRecorderRow: View {
                 stopRecording()
                 return event
             }
-            return event
+            return nil
         }
     }
 

@@ -117,13 +117,14 @@ public struct CustomPetEditorSheet: View {
                     exportNudgePetFile()
                 }
                 .buttonStyle(.bordered)
-                .disabled(frames.isEmpty)
+                .disabled(isBusy || frames.isEmpty)
 
                 Spacer()
 
                 Button(L10n.tr(.cancelButton, lang: lang)) {
                     dismiss()
                 }
+                .disabled(isBusy)
                 .keyboardShortcut(.cancelAction)
 
                 Button(L10n.tr(editingPet != nil ? .okButton : .addButton, lang: lang)) {

@@ -221,7 +221,7 @@ public final class GlobalHotkeyService {
         unregisterAll()
 
         for action in GlobalHotkeyAction.allCases {
-            if let combo = settings.hotkey(for: action), combo.hasValidModifier {
+            if let combo = settings.hotkey(for: action), combo.isValidForGlobalRegistration {
                 register(action: action, combo: combo)
             }
         }
