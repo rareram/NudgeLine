@@ -5,11 +5,12 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <strong>简体中文</strong> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a>
+  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <strong>简体中文</strong> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_IT.md">Italiano</a> | <a href="README_PT.md">Português</a> | <a href="README_TR.md">Türkçe</a>
 </p>
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgePet-Maker"><img src="https://img.shields.io/badge/Custom%20Pets-NudgePet--Maker-FF9500.svg" alt="NudgePet-Maker" /></a>
   <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Platform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift Version" />
@@ -32,13 +33,13 @@
 - **安静贴边，不打扰工作**: 贴在屏幕边缘的 1–10px 细条，不用打开日历窗口也能一眼掌握今天的时间节奏。细条之外的点击和滚动会直接穿透到后面的应用，完全不影响你看网页或写代码。
 - **一键直达会议和任务**: 支持 Google Meet、Zoom、Microsoft Teams、FaceTime 等 11 个视频会议平台一键入会，还能自动还原企业安全跳转链接（SafeLinks、Google Redirects），并用专属标签直接打开 Notion、Slack、Things、Obsidian 等常用工具链接。
 - **温和提醒与 5 只小宠物**: 会议或提醒开始前 5–20 分钟，小宠物会用气泡（或时间线微光脉冲）轻轻提醒你。气泡 5 秒后自动淡出，鼠标靠近就会像云朵一样散开。内置三花猫、白色珍岛犬、白虎、月熊、萨普萨利犬 5 只宠物，陪你在屏幕边工作，随时也能点一下让它小憩。
-- **轻量原生，隐私放心**: 不依赖任何第三方库，纯 SwiftUI / AppKit / EventKit 编写，闲置内存不到 25MB。没有任何数据上传，所有日程都在你的 Mac 本地处理。
+- **轻量原生，隐私放心**: 不依赖任何第三方库，纯 SwiftUI / AppKit / EventKit 编写，内存占用约 50MB。没有任何数据上传，所有日程都在你的 Mac 本地处理。
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="隐藏 (摇尾巴)" alt="隐藏 (摇尾巴)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="隐藏 (探出头)" alt="隐藏 (探出头)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="消失 (压扁)" alt="消失 (压扁)" style="margin: 0 18px;" /><br>
-  <em>鼠标靠近时，小宠物会机灵地躲到屏幕边缘后面（支持 6 种躲避动作）。</em>
+  <em>鼠标靠近时，小宠物会机灵地躲到屏幕边缘后面（支持 6 种躲避动作）。<br>除了内置 5 只，还可以用 <a href="https://github.com/rareram/NudgePet-Maker">NudgePet-Maker</a> 打造你的专属宠物。</em>
 </p>
 
 ---
@@ -102,7 +103,7 @@ NudgeLine 已通过 Apple Developer ID 正式代码签名并完成 Apple 公证 
 
 ### 3. 桌面宠物与趣味互动
 - **5 款内置宠物**: 三花猫、白色珍岛犬、白虎、月熊、萨普萨利犬（16 帧 3D 风格动画）。
-- **分组多配饰与国庆国旗**: 支持同时搭配头饰（圣诞帽、小黄鸭、迷你雪人）与前爪配饰（11 国国旗）。在**自动**模式下，圣诞期间（12/20–12/26）自动戴上圣诞帽，并在系统地区的国庆节日自动挥舞国旗与简短祝福气泡。
+- **分组多配饰与国庆国旗**: 支持同时搭配头饰（圣诞帽、小黄鸭、迷你雪人）与前爪配饰（15 国国旗）。在**自动**模式下，圣诞期间（12/20–12/26）自动戴上圣诞帽，并在系统地区的国庆节日自动挥舞国旗与简短祝福气泡。
 - **宠物气泡与提前提醒**: 日程或提醒开始前 5–20 分钟，可选**气泡**（默认）或**时间轴**（微光脉冲）提醒。气泡会显示简短提示和可爱的拟声词 5 秒，鼠标靠近立刻化作云朵消散。开启**详细提醒**后，还会涵盖普通日程、普通提醒、每日首条概览和开始前 3 分钟的再次提醒。
 - **6 种躲避动作**:
   - `tailPeek`: 藏起身体，只留尾巴轻轻摇晃。
@@ -111,8 +112,11 @@ NudgeLine 已通过 Apple Developer ID 正式代码签名并完成 Apple 公证 
   - `vortex`: 像小漩涡一样转着圈消失。
   - `squish`: 像果冻一样贴边压扁躲起来。
   - `smoke`: 像一缕轻烟慢慢散开。
-- **可分享的自定义宠物（`.nudgepet`）**: 通过 5 重本地安全校验的单文件 `.nudgepet` 包（最多 30 帧）一键导入或导出分享，支持各配饰位置拖拽微调、专属零食表情、拟声词及躲藏位置实时预览（详见 [`.nudgepet` 格式指南](https://github.com/rareram/NudgePet-Maker)）。
+- **可分享的自定义宠物（`.nudgepet`）**: 通过 5 重本地安全校验的单文件 `.nudgepet` 包（最多 120 帧、30 MB 解码内存以内）一键导入或导出分享，支持各配饰位置拖拽微调、专属零食表情、拟声词及躲藏位置实时预览。
 - **宠物小憩 (Snooze)**: 点击时间指示器或悬浮提示即可让宠物暂时躲起来，并显示柔和的呼吸光晕与倒计时。
+
+> **使用 [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker) 制作你的专属宠物**
+> 不必局限于内置的 5 只宠物。官方开源配套仓库 **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)** 提供 AI Agent 技能与打包工具，任何人都能在几分钟内将自家宠物或原创角色制作成可直接导入并分享的 `.nudgepet` 文件。
 
 ### 4. 时间线里的 Apple“提醒事项”
 - **精准锚点**: 今天带时间的提醒事项会直接标在时间线上。
@@ -186,7 +190,7 @@ open "build/NudgeLine.app"
 
 ### 运行自动化单元测试
 
-可直接运行覆盖多语言词典、提醒解析、日程分段、气泡提醒、全屏检测及安全过滤器的自动化单元测试（11 个测试套件，共 69 项测试）：
+可直接运行覆盖多语言词典、提醒解析、日程分段、气泡提醒、全屏检测及安全过滤器的自动化单元测试（12 个测试套件，共 83 项测试）：
 
 ```bash
 ./scripts/run_tests.sh
@@ -210,7 +214,7 @@ NudgeLine/
 
 ## 多语言支持 (Localization)
 
-NudgeLine 严格遵循 Apple macOS HIG 官方标准术语，原生支持以下 10 种语言环境：
+NudgeLine 严格遵循 Apple macOS HIG 官方标准术语，原生支持以下 13 种语言环境：
 - **系统默认** (自动跟随 macOS 系统首选语言)
 - **简体中文**
 - **English** (英语)
@@ -222,6 +226,9 @@ NudgeLine 严格遵循 Apple macOS HIG 官方标准术语，原生支持以下 1
 - **法语** (Français)
 - **德语** (Deutsch)
 - **西班牙语** (Español)
+- **意大利语** (Italiano)
+- **葡萄牙语** (Português)
+- **土耳其语** (Türkçe)
 此外，还隐藏着一种神秘的隐藏语言，等待在特定时刻或通过探索被唤醒。
 
 您可以随时在 **设置 > 通用 > 语言** 中自由切换界面显示语言。
@@ -238,6 +245,9 @@ NudgeLine 严格遵循 Apple macOS HIG 官方标准术语，原生支持以下 1
 
 **我的日程数据会上传到外部服务器吗？**
 绝不会。所有日程与提醒事项均仅在您的 Mac 本地内存中处理，零追踪、零上传。详见 [PRIVACY.md](PRIVACY.md)。
+
+**可以用自家宠物或原创角色制作自定义宠物吗？**
+可以。使用官方开源配套工具包 [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)，借助其中的 AI Agent 技能和打包工具，无需手动拼装素材即可快速生成并分享单文件 `.nudgepet` 宠物。
 
 ---
 

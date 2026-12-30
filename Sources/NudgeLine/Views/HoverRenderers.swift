@@ -336,6 +336,16 @@ public enum BubbleArrowDirection: Sendable {
     case none
 }
 
+public extension BarPosition {
+    var bubbleArrowDirection: BubbleArrowDirection {
+        switch self {
+        case .left: return .left
+        case .right: return .right
+        case .bottom: return .bottom
+        }
+    }
+}
+
 public struct SpeechBubbleShape: Shape {
     public var direction: BubbleArrowDirection
     public var arrowWidth: CGFloat = 8

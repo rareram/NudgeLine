@@ -15,7 +15,9 @@ public struct TimelineBarView: View {
     @ObservedObject var calendarService: CalendarService
     @ObservedObject var reminderService: ReminderService
     @ObservedObject var panelState: OverlayPanelState
+    #if !APP_STORE
     @ObservedObject private var updateService = UpdateService.shared
+    #endif
     @ObservedObject private var previewStore = TimelineDatePreviewStore.shared
 
     @State private var currentTime = Date()
@@ -39,7 +41,9 @@ public struct TimelineBarView: View {
     @State private var consumedSpeechKeys: Set<String> = []
     @State private var lastSpeechDismissedAt: Date? = nil
     @State private var hasShownDailyBriefingForDay: String? = nil
+    #if !APP_STORE
     @State private var lastNotifiedUpdateVersion: String? = nil
+    #endif
     @State private var appearedAt: Date = Date()
     @State private var isPreviewingMarker: Bool = false
     @State private var previewMarkerPositions: [PreviewMarkerPoint] = []
@@ -140,12 +144,6 @@ public struct TimelineBarView: View {
                 )
             }
             .animation(.spring(response: 0.18, dampingFraction: 0.85), value: isBarHovered)
-            .onTapGesture(count: 2) {
-                openSettingsWindow()
-            }
-            .contextMenu {
-                barContextMenu
-            }
         }
         .onAppear {
             appearedAt = Date()
@@ -227,6 +225,23 @@ public struct TimelineBarView: View {
                 clearSpeechBubbleImmediately()
             }
         }
+        .onReceive(settings.$language.dropFirst().removeDuplicates()) { newLang in
+            guard settings.isPetEnabled,
+                  !settings.isPetSnoozed,
+                  !panelState.isOccludedByFullScreen,
+                  !previewStore.isPreviewingDate,
+                  let sound = PetSpeechBubbleEvaluator.resolvePetSound(petType: settings.selectedPetType, language: newLang),
+                  !sound.isEmpty else {
+                return
+            }
+            let msg = PetSpeechBubbleMessage(
+                triggerKey: "lang_\(newLang.rawValue)_\(Int(Date().timeIntervalSince1970))",
+                primaryText: sound,
+                soundText: nil,
+                kind: .goodMorning
+            )
+            presentSpeechBubble(msg, duration: 3.0)
+        }
         .onReceive(settings.$isPetEnabled) { enabled in
             if !enabled {
                 clearSpeechBubbleImmediately()
@@ -255,26 +270,6 @@ public struct TimelineBarView: View {
     }
 
     // MARK: - 1. 뷰 빌더 및 서브 레이어 렌더링 (View Body & Renderers)
-    // 타임라인 우클릭 컨텍스트 메뉴
-    @ViewBuilder
-    private var barContextMenu: some View {
-        Button(L10n.tr(.settings, lang: settings.language)) {
-            openSettingsWindow()
-        }
-
-        Button(L10n.tr(.refresh, lang: settings.language)) {
-            calendarService.refreshSources()
-            calendarService.loadCalendars()
-            calendarService.fetchEvents(settings: settings)
-        }
-
-        Divider()
-
-        Button(L10n.tr(.quit, lang: settings.language)) {
-            NSApplication.shared.terminate(nil)
-        }
-    }
-
     // 타임라인 레이어 렌더링 (배경, 세그먼트, 마커, 인디케이터)
     @ViewBuilder
     private func timelineLayers(
@@ -885,12 +880,6 @@ public struct TimelineBarView: View {
         }
     }
 
-    private func openSettingsWindow() {
-        if let appDelegate = NSApp.delegate as? AppDelegate {
-            appDelegate.openSettings()
-        }
-    }
-
     // MARK: - 3. 이벤트 트리거 및 시간 이펙트 (Event Triggers & Visual Effects)
     // 00초 정각 일정 시작 접점 및 매시간 정각 알림 감지 (1.0초 마이크로 이펙트 트리거)
     private func checkEventContactEffect(at time: Date) {
@@ -998,7 +987,7 @@ public struct TimelineBarView: View {
         }
     }
 
-    // 펫 말풍선 트리거 평가 (사전 알림 > 업데이트 > 당일 브리핑)
+    // 펫 말풍선 트리거 평가 (사전 알림 > 업데이트 > 국경일 > 당일 브리핑)
     private func checkPetSpeechBubble(at time: Date) {
         guard settings.effectiveIsPetVisible,
               !settings.isPetSnoozed,
@@ -1098,7 +1087,7 @@ public struct TimelineBarView: View {
         }
     }
 
-    private func presentSpeechBubble(_ message: PetSpeechBubbleMessage) {
+    private func presentSpeechBubble(_ message: PetSpeechBubbleMessage, duration: TimeInterval = 5.0) {
         speechBubbleGeneration += 1
         let currentGen = speechBubbleGeneration
 
@@ -1107,8 +1096,9 @@ public struct TimelineBarView: View {
         activeSpeechBubble = message
         panelState.isSpeechBubbleActive = true
 
-        // 5초 표시 후 1회 자동 소멸
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4.72) {
+        // 지정 시간 표시 후 1회 자동 소멸
+        let fadeDelay = max(0.5, duration - 0.28)
+        DispatchQueue.main.asyncAfter(deadline: .now() + fadeDelay) {
             guard self.speechBubbleGeneration == currentGen,
                   self.activeSpeechBubble != nil,
                   !self.isSpeechBubblePuffDismissing else {
@@ -1117,7 +1107,7 @@ public struct TimelineBarView: View {
             self.isSpeechBubbleAutoFading = true
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
             guard self.speechBubbleGeneration == currentGen,
                   !self.isSpeechBubblePuffDismissing else {
                 return

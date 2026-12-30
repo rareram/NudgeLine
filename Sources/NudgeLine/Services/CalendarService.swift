@@ -83,13 +83,10 @@ extension CalendarService {
         return st == .fullAccess || st.rawValue == 3
     }
 
-    // macOS 15+ Full Access 권한 요청
+    // macOS 14+ Full Access 권한 요청
     public func requestAccess() {
-        eventStore.requestFullAccessToEvents { [weak self] granted, error in
+        eventStore.requestFullAccessToEvents { [weak self] _, _ in
             DispatchQueue.main.async {
-                // if let error = error {
-                //     self?.errorMessage = L10n.tr(.permissionRequestFailed(error.localizedDescription))
-                // }
                 self?.checkAuthorizationStatus()
             }
         }
@@ -199,6 +196,8 @@ extension CalendarService {
 
             DispatchQueue.main.async {
                 self.events = filtered
+                let texts = filtered.flatMap { [$0.rawTitle, $0.notes ?? ""] }
+                AppSettings.shared.hasSpecialCalendarKeyword = SpecialEventManager.matchesSpecialScheduleKeyword(in: texts)
             }
         }
     }

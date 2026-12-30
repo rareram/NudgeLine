@@ -219,25 +219,7 @@ public enum PetSpeechBubbleEvaluator {
             primaryText = title
         }
 
-        let soundText: String?
-        switch petType {
-        case .whiteTiger:
-            soundText = L10n.tr(.petSoundTiger, lang: language)
-        case .jindoDog, .sapsaree:
-            soundText = L10n.tr(.petSoundDog, lang: language)
-        case .calicoCat:
-            soundText = L10n.tr(.petSoundCat, lang: language)
-        case .moonBear:
-            soundText = L10n.tr(.petSoundBear, lang: language)
-        case .custom:
-            if let petId = AppSettings.shared.selectedCustomPetId,
-               let customPet = CustomPetService.shared.customPets.first(where: { $0.id == petId }),
-               !customPet.sound.isEmpty {
-                soundText = customPet.sound
-            } else {
-                soundText = nil
-            }
-        }
+        let soundText = resolvePetSound(petType: petType, language: language)
 
         let tone: PetSpeechBubbleTone
         if case .datePreview = kind {
@@ -255,6 +237,27 @@ public enum PetSpeechBubbleEvaluator {
         )
     }
 
+    /// 선택된 펫 및 언어 기준 의성어 문자열 반환 (의성어가 없는 커스텀 펫은 nil)
+    public static func resolvePetSound(petType: HangingPetType, language: AppLanguage) -> String? {
+        switch petType {
+        case .whiteTiger:
+            return L10n.tr(.petSoundTiger, lang: language)
+        case .jindoDog, .sapsaree:
+            return L10n.tr(.petSoundDog, lang: language)
+        case .calicoCat:
+            return L10n.tr(.petSoundCat, lang: language)
+        case .moonBear:
+            return L10n.tr(.petSoundBear, lang: language)
+        case .custom:
+            if let petId = AppSettings.shared.selectedCustomPetId,
+               let customPet = CustomPetService.shared.customPets.first(where: { $0.id == petId }),
+               !customPet.sound.isEmpty {
+                return customPet.sound
+            }
+            return nil
+        }
+    }
+
     /// 날짜 프리뷰 말풍선 1줄 텍스트 포맷팅 (예: 한국어 12/10 (목), 일본어 12/10(木), 영문 Thu 12/10)
     public static func formatPreviewDateText(
         _ date: Date,
@@ -262,6 +265,7 @@ public enum PetSpeechBubbleEvaluator {
         calendar: Calendar = .current
     ) -> String {
         let code = language.resolvedCode
+        // [Thread-Safety] DateFormatter는 비스레드안전 타입이므로 병렬 테스트·멀티스레드 안전을 위해 의도적으로 호출별 생성 유지
         let formatter = DateFormatter()
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone

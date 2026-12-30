@@ -5,11 +5,12 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <strong>Deutsch</strong> | <a href="README_ES.md">Español</a>
+  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <strong>Deutsch</strong> | <a href="README_ES.md">Español</a> | <a href="README_IT.md">Italiano</a> | <a href="README_PT.md">Português</a> | <a href="README_TR.md">Türkçe</a>
 </p>
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgePet-Maker"><img src="https://img.shields.io/badge/Custom%20Pets-NudgePet--Maker-FF9500.svg" alt="NudgePet-Maker" /></a>
   <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Plattform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift-Version" />
@@ -32,13 +33,13 @@ Es behält die ruhige Zeitleiste am Bildschirmrand bei und ergänzt sie um versp
 - **Ruhig und nie im Weg**: Eine schmale 1–10 px Leiste am Bildschirmrand zeigt dir den Verlauf deines Tages, ganz ohne Kalenderfenster. Klicks und Scrollen außerhalb der Leiste gehen direkt an deine offenen Apps durch.
 - **Mit einem Klick ins Meeting**: Tritt Anrufen auf 11 Plattformen (Google Meet, Zoom, Teams, FaceTime und mehr) direkt bei, löse Firmen-SafeLinks automatisch auf und öffne Aufgaben-Links (Notion, Slack, Things, Obsidian) über saubere Badges.
 - **Sanfte Hinweise & 5 Begleiter**: 5–20 Minuten vor einem Termin oder einer Erinnerung meldet sich dein Begleiter mit einer kleinen Sprechblase (oder einem dezenten Leisten-Puls). Blasen verschwinden nach 5 Sekunden oder lösen sich sofort auf, wenn du mit der Maus näher kommst. Fünf integrierte Begleiter (Glückskatze, Jindo-Hund, Weißer Tiger, Mondbär und Sapsali) leisten dir Gesellschaft und lassen sich jederzeit pausieren.
-- **100 % nativ & privat**: Rein mit SwiftUI, AppKit und EventKit gebaut — keine externen Abhängigkeiten, unter 25 MB Speicherbedarf und null Tracking. Deine Termine bleiben immer auf deinem Mac.
+- **100 % nativ & privat**: Rein mit SwiftUI, AppKit und EventKit gebaut — keine externen Abhängigkeiten, rund 50 MB Speicherbedarf und null Tracking. Deine Termine bleiben immer auf deinem Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Verstecken (Schwanzwedeln)" alt="Verstecken (Schwanzwedeln)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Verstecken (Kopf hervorlugen)" alt="Verstecken (Kopf hervorlugen)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Verschwinden (Quetschen)" alt="Verschwinden (Quetschen)" style="margin: 0 18px;" /><br>
-  <em>Dein Begleiter taucht hinter dem Bildschirmrand ab, sobald der Mauszeiger näher kommt (6 Animationen).</em>
+  <em>Dein Begleiter taucht hinter dem Bildschirmrand ab, sobald der Mauszeiger näher kommt (6 Animationen).<br>Du möchtest deinen eigenen? Gestalte individuelle Begleiter mit <a href="https://github.com/rareram/NudgePet-Maker">NudgePet-Maker</a>.</em>
 </p>
 
 ---
@@ -100,7 +101,7 @@ NudgeLine ist mit einem Apple Developer ID-Zertifikat signiert und von Apple beg
 
 ### 3. Animierte Begleiter & Interaktionen
 - **5 integrierte Begleiter**: Glückskatze, Jindo-Hund, Weißer Tiger, Mondbär und Sapsali (3D-Stil-Animationen mit 16 Frames).
-- **Kombinierbare Accessoires & Feiertags-Flaggen**: Kombiniere Kopf-Accessoires (Weihnachtsmütze, Quietscheente, Mini-Schneemann) mit Pfoten-Accessoires (Nationalflaggen für 11 Länder). Im **Automatik**-Modus erscheinen Weihnachtsmütze (20.–26. Dez.) sowie die lokale Flagge samt kurzer Feier-Sprechblase an Nationalfeiertagen ganz von selbst.
+- **Kombinierbare Accessoires & Feiertags-Flaggen**: Kombiniere Kopf-Accessoires (Weihnachtsmütze, Quietscheente, Mini-Schneemann) mit Pfoten-Accessoires (Nationalflaggen für 15 Länder). Im **Automatik**-Modus erscheinen Weihnachtsmütze (20.–26. Dez.) sowie die lokale Flagge samt kurzer Feier-Sprechblase an Nationalfeiertagen ganz von selbst.
 - **Sprechblasen & Vorab-Hinweise**: Wähle **Blase** (Standard) oder **Zeitleiste** (sanftes Pulsieren) 5–20 Minuten vor Terminen und Erinnerungen. Blasen bleiben 5 Sekunden sichtbar und lösen sich bei Mausnähe auf. Mit **Erweitert** kommen alle Termine, reguläre Erinnerungen, eine Tagesübersicht und ein Zusatzhinweis 3 Minuten vorher hinzu.
 - **6 Versteck-Animationen**:
   - `tailPeek`: Körper versteckt, nur der Schwanz wedelt noch.
@@ -109,8 +110,11 @@ NudgeLine ist mit einem Apple Developer ID-Zertifikat signiert und von Apple beg
   - `vortex`: Dreht sich wie ein kleiner Wirbel weg.
   - `squish`: Drückt sich flach gegen den Rand.
   - `smoke`: Löst sich sanft wie Rauch auf.
-- **Teilbare eigene Begleiter (`.nudgepet`)**: Importiere und exportiere kompakte `.nudgepet`-Pakete (bis zu 30 Frames, 5-stufig lokal geprüft) mit Drag-&-Stepper-Positionierung je Accessoire, eigenem Leckerli-Emoji, Laut und Versteck-Vorschau ([`.nudgepet`-Spezifikation](https://github.com/rareram/NudgePet-Maker)).
+- **Teilbare eigene Begleiter (`.nudgepet`)**: Importiere und exportiere kompakte `.nudgepet`-Pakete (bis zu 120 Frames innerhalb von 30 MB Speicherbudget, 5-stufig lokal geprüft) mit Drag-&-Stepper-Positionierung je Accessoire, eigenem Leckerli-Emoji, Laut und Versteck-Vorschau.
 - **Schlummermodus (Snooze)**: Ein Klick auf den Zeitindikator oder Tooltip lässt den Begleiter kurz pausieren — mit sanftem Leuchten und Countdown.
+
+> **Eigene Begleiter erstellen mit [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
+> Du bist nicht auf die 5 integrierten Begleiter beschränkt. Das offizielle Open-Source-Begleitrepository **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)** enthält einen KI-Agenten-Skill und einen Packager, mit dem jeder sein Haustier oder eine eigene Figur in wenigen Minuten als direkt importierbares, teilbares `.nudgepet`-Paket erstellen kann.
 
 ### 4. Apple-Erinnerungen auf der Zeitleiste
 - **Genaue Markierungen**: Heutige Erinnerungen mit Uhrzeit erscheinen direkt an der passenden Stelle.
@@ -184,7 +188,7 @@ open "build/NudgeLine.app"
 
 ### Automatische Tests ausführen
 
-Führe die gesamte Testsuite aus (69 Tests in 11 Suiten), die Lokalisierung, Erinnerungs-Parsing, Termin-Segmentierung, Sprechblasen, Vollbild-Erkennung und Sicherheitsfilter prüft:
+Führe die gesamte Testsuite aus (83 Tests in 12 Suiten), die Lokalisierung, Erinnerungs-Parsing, Termin-Segmentierung, Sprechblasen, Vollbild-Erkennung und Sicherheitsfilter prüft:
 
 ```bash
 ./scripts/run_tests.sh
@@ -208,7 +212,7 @@ NudgeLine/
 
 ## Lokalisierung (Localization)
 
-NudgeLine unterstützt 10 Sprachen nativ gemäß den Apple macOS HIG-Richtlinien:
+NudgeLine unterstützt 13 Sprachen nativ gemäß den Apple macOS HIG-Richtlinien:
 - **Systemstandard** (folgt der Systemsprache Ihres macOS)
 - **Deutsch**
 - **English** (Englisch)
@@ -220,6 +224,9 @@ NudgeLine unterstützt 10 Sprachen nativ gemäß den Apple macOS HIG-Richtlinien
 - **Nederlands** (Niederländisch)
 - **Français** (Französisch)
 - **Español** (Spanisch)
+- **Italiano** (Italienisch)
+- **Português** (Portugiesisch)
+- **Türkçe** (Türkisch)
 
 Sowie eine geheime Sprache, die zu besonderen Anlässen oder durch feine Interaktionen entdeckt werden kann.
 
@@ -237,6 +244,9 @@ Nein. Klicks und Scrollen außerhalb der Leiste gehen direkt an deine Apps durch
 
 **Werden meine Kalenderdaten an externe Server gesendet?**
 Niemals. Alle Termine und Erinnerungen bleiben rein im lokalen Arbeitsspeicher deines Mac — ohne Tracking oder Telemetrie. Details findest du in [PRIVACY.md](PRIVACY.md).
+
+**Kann ich einen eigenen Begleiter nach meinem Haustier oder Charakter erstellen?**
+Ja. Mit dem offiziellen Open-Source-Toolkit [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker) — inklusive KI-Agenten-Skill und Packager — erstellst und teilst du ohne manuelle Asset-Montage direkt einsatzbereite `.nudgepet`-Dateien.
 
 ---
 

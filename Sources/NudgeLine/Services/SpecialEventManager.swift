@@ -117,6 +117,7 @@ public struct NudgeSeriesSharedEventState: Codable, Sendable, Equatable {
 }
 
 // MARK: - 4. 특수 이벤트 총괄 레지스트리 (SpecialEventManager)
+// [NudgeSeries-Contract] NudgeSaver 등 패밀리 앱 공유 상태 확장을 위해 ObservableObject 채택 유지
 public final class SpecialEventManager: ObservableObject, @unchecked Sendable {
     public static let shared = SpecialEventManager()
 
@@ -131,14 +132,45 @@ public final class SpecialEventManager: ObservableObject, @unchecked Sendable {
         SpecialEventDefinition(
             id: "special_event_1",
             schedules: [
-                .overnight(month: 3, day: 25, startHour: 19, endHour: 7), // 봄 야간 윈도우
-                .allDay(month: 9, day: 22),                                // 가을 종일 윈도우
-                .allDay(month: 1, day: 3)                                  // 겨울 종일 윈도우
+                .overnight(month: 3, day: 25, startHour: 7, endHour: 7),
+                .overnight(month: 9, day: 22, startHour: 7, endHour: 7),
+                .overnight(month: 1, day: 3, startHour: 7, endHour: 7)
             ],
             unlocksHiddenLanguage: true,
             customEffectKey: "special_badge_glow"
         )
     ]
+
+    private static let scheduleKeywordPatterns: [NSRegularExpression] = {
+        let patterns = [
+            "반지(?=$|[^가-힣]|(?:으로|에서|부터|까지|이랑|가|는|를|의|에|로|도|와|과|만|야|랑)(?=$|[^가-힣]))",
+            "\\brings?\\b"
+        ]
+        return patterns.compactMap { try? NSRegularExpression(pattern: $0, options: [.caseInsensitive]) }
+    }()
+
+    public static func matchesSpecialScheduleKeyword(in texts: [String]) -> Bool {
+        for text in texts where !text.isEmpty {
+            let range = NSRange(text.startIndex..<text.endIndex, in: text)
+            for regex in scheduleKeywordPatterns {
+                if regex.firstMatch(in: text, options: [], range: range) != nil {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    public static func isNightVisualWindow(at date: Date = Date(), calendar: Calendar = Calendar.current) -> Bool {
+        let hour = calendar.component(.hour, from: date)
+        return hour >= 19 || hour < 7
+    }
+
+    public static func nextMorningBoundary(from date: Date = Date(), calendar: Calendar = Calendar.current) -> Date {
+        let hour = calendar.component(.hour, from: date)
+        let baseDay = hour >= 7 ? (calendar.date(byAdding: .day, value: 1, to: date) ?? date) : date
+        return calendar.date(bySettingHour: 7, minute: 0, second: 0, of: baseDay) ?? date
+    }
 
     private init() {}
 

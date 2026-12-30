@@ -73,32 +73,53 @@ public struct OpenMiniCalendarIntent: AppIntent {
     }
 }
 
-// MARK: - 4-2. 펫 전환용 정적 AppEnum 및 단축어 인텐트
-// [Apple-Signed 전환 지점] Ad-hoc 서명 환경에서는 단축어 데몬의 XPC 동적 EntityQuery가 차단되므로
-// 정적 AppEnum + 커스텀 펫 이름 방식으로 제공한다. 정식 Apple Developer 서명 후 동적 EntityQuery로
-// 전환하려면 아래 NudgeLinePetOption과 SetNudgeLinePetIntent의 파라미터만 교체하면 된다.
-public enum NudgeLinePetOption: String, AppEnum, Sendable {
-    case calicoCat  = "calicoCat"
-    case jindoDog   = "jindoDog"
-    case whiteTiger = "whiteTiger"
-    case moonBear   = "moonBear"
-    case sapsaree   = "sapsaree"
-    case custom     = "custom"
+// MARK: - 4-2. 펫 전환용 동적 AppEntity, EntityQuery 및 단축어 인텐트
+public struct NudgeLinePetEntity: AppEntity, Identifiable, Sendable, Hashable {
+    public static let builtinPrefix = "builtin:"
+    public static let customPrefix = "custom:"
+
+    public let id: String
+    public let displayName: String
+    public let isCustom: Bool
+
+    public init(id: String, displayName: String, isCustom: Bool) {
+        self.id = id
+        self.displayName = displayName
+        self.isCustom = isCustom
+    }
+
+    public init(builtIn type: HangingPetType, language: AppLanguage = .en) {
+        self.id = Self.builtinPrefix + type.rawValue
+        self.displayName = type.title(lang: language)
+        self.isCustom = false
+    }
+
+    public init(custom pet: CustomPet) {
+        self.id = Self.customPrefix + pet.id
+        self.displayName = pet.name
+        self.isCustom = true
+    }
 
     public static var typeDisplayRepresentation: TypeDisplayRepresentation = "NudgeLine Pet"
+    public static var defaultQuery = NudgeLinePetQuery()
 
-    public static var caseDisplayRepresentations: [NudgeLinePetOption: DisplayRepresentation] = [
-        .calicoCat:  "Calico Cat",
-        .jindoDog:   "Jindo Dog",
-        .whiteTiger: "White Tiger",
-        .moonBear:   "Moon Bear",
-        .sapsaree:   "Sapsali",
-        .custom:     "Custom Pet"
-    ]
-}
+    public var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(displayName)")
+    }
 
-public enum NudgeLinePetEntity {
-    /// URL Scheme (`nudgeline://pet?name=...` / `id=...`) 및 단축어 커스텀 펫 매칭 공용 헬퍼
+    /// 현재 설치된 내장 5종 + 커스텀 펫 목록을 단축어 피커 엔티티로 구성
+    @MainActor
+    public static func allAvailableEntities(settings: AppSettings = .shared) -> [NudgeLinePetEntity] {
+        let lang = settings.language
+        let builtIns = HangingPetType.allCases
+            .filter { $0 != .custom }
+            .map { NudgeLinePetEntity(builtIn: $0, language: lang) }
+        let customs = CustomPetService.shared.customPets
+            .map { NudgeLinePetEntity(custom: $0) }
+        return builtIns + customs
+    }
+
+    /// URL Scheme (`nudgeline://pet?name=...` / `id=...`) 및 단축어 펫 매칭 공용 헬퍼
     @MainActor
     @discardableResult
     public static func selectPet(matching query: String, settings: AppSettings = .shared) -> Bool {
@@ -134,60 +155,65 @@ public enum NudgeLinePetEntity {
     }
 }
 
+public struct NudgeLinePetQuery: EntityStringQuery, Sendable {
+    public init() {}
+
+    public func entities(for identifiers: [String]) async throws -> [NudgeLinePetEntity] {
+        let all = await NudgeLinePetEntity.allAvailableEntities()
+        let idSet = Set(identifiers)
+        return all.filter { idSet.contains($0.id) }
+    }
+
+    public func entities(matching string: String) async throws -> [NudgeLinePetEntity] {
+        let all = await NudgeLinePetEntity.allAvailableEntities()
+        let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return all }
+        return all.filter { $0.displayName.localizedCaseInsensitiveContains(trimmed) }
+    }
+
+    public func suggestedEntities() async throws -> [NudgeLinePetEntity] {
+        return await NudgeLinePetEntity.allAvailableEntities()
+    }
+}
+
 public struct SetNudgeLinePetIntent: AppIntent {
     public static var title: LocalizedStringResource = "Set NudgeLine Pet"
     public static var description = IntentDescription("Switches the active mascot pet on the NudgeLine timeline bar to a built-in or custom pet.")
     public static var openAppWhenRun: Bool = false
 
-    @Parameter(title: "Pet", default: .whiteTiger)
-    public var pet: NudgeLinePetOption
-
-    @Parameter(title: "Custom Pet Name")
-    public var customPetName: String?
+    @Parameter(title: "Pet")
+    public var pet: NudgeLinePetEntity
 
     public static var parameterSummary: some ParameterSummary {
-        When(\SetNudgeLinePetIntent.$pet, .equalTo, .custom) {
-            Summary("Set NudgeLine pet to \(\.$pet) named \(\.$customPetName)")
-        } otherwise: {
-            Summary("Set NudgeLine pet to \(\.$pet)")
-        }
+        Summary("Set NudgeLine pet to \(\.$pet)")
     }
 
     public init() {}
 
-    public init(pet: NudgeLinePetOption, customPetName: String? = nil) {
+    public init(pet: NudgeLinePetEntity) {
         self.pet = pet
-        self.customPetName = customPetName
     }
 
     @MainActor
     public func perform() async throws -> some IntentResult {
         let settings = AppSettings.shared
-        switch pet {
-        case .calicoCat:
-            settings.selectedPetType = .calicoCat
-            settings.isPetEnabled = true
-        case .jindoDog:
-            settings.selectedPetType = .jindoDog
-            settings.isPetEnabled = true
-        case .whiteTiger:
-            settings.selectedPetType = .whiteTiger
-            settings.isPetEnabled = true
-        case .moonBear:
-            settings.selectedPetType = .moonBear
-            settings.isPetEnabled = true
-        case .sapsaree:
-            settings.selectedPetType = .sapsaree
-            settings.isPetEnabled = true
-        case .custom:
-            if let name = customPetName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
-                _ = NudgeLinePetEntity.selectPet(matching: name, settings: settings)
-            } else if let first = CustomPetService.shared.customPets.first {
-                settings.selectedCustomPetId = first.id
+        if pet.id.hasPrefix(NudgeLinePetEntity.customPrefix) {
+            let customId = String(pet.id.dropFirst(NudgeLinePetEntity.customPrefix.count))
+            if CustomPetService.shared.customPets.contains(where: { $0.id == customId }) {
+                settings.selectedCustomPetId = customId
                 settings.selectedPetType = .custom
                 settings.isPetEnabled = true
+                return .result()
+            }
+        } else if pet.id.hasPrefix(NudgeLinePetEntity.builtinPrefix) {
+            let raw = String(pet.id.dropFirst(NudgeLinePetEntity.builtinPrefix.count))
+            if let builtIn = HangingPetType(rawValue: raw), builtIn != .custom {
+                settings.selectedPetType = builtIn
+                settings.isPetEnabled = true
+                return .result()
             }
         }
+        _ = NudgeLinePetEntity.selectPet(matching: pet.displayName, settings: settings)
         return .result()
     }
 }

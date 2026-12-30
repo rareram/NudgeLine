@@ -380,7 +380,7 @@ extension CalendarEvent {
             return MeetingInfo(platform: .webex, url: validUrl)
         }
 
-        // 5. Naver Whale ON
+        // 6. Naver Whale ON
         if let match = firstMatch(in: workingText, regex: MeetingRegex.whaleOn),
            let validUrl = sanitizeUrl(match),
            matchesDomain(validUrl, validDomains: ["whaleon.naver.com"]) {
@@ -587,7 +587,7 @@ extension CalendarEvent {
         return decoded
     }
 
-    // ponytail: URL 끝단 특수문자 정제 및 프로토콜 스킴 유효성 검증 단일 헬퍼
+    // URL 끝단 특수문자 정제 및 프로토콜 스킴 유효성 검증 단일 헬퍼
     private static func sanitizeUrl(
         _ raw: String,
         allowedSchemes: Set<String> = ["http", "https", "zoommtg", "msteams", "facetime", "facetime-audio"]
@@ -781,12 +781,24 @@ extension CalendarEvent {
 }
 
 // MARK: - 6. HTML 태그 및 특수문자 엔티티 정제 확장
+private enum HTMLStripRegex {
+    // NSRegularExpression은 불변(immutable)이며 Foundation 공식 Thread-safe 타입
+    static let brTag = try? NSRegularExpression(pattern: "<br\\s*/?>")
+    static let anyTag = try? NSRegularExpression(pattern: "<[^>]+>")
+    static let excessNewlines = try? NSRegularExpression(pattern: "\n{3,}")
+
+    static func replace(_ regex: NSRegularExpression?, in text: String, with template: String) -> String {
+        guard let regex else { return text }
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        return regex.stringByReplacingMatches(in: text, options: [], range: range, withTemplate: template)
+    }
+}
+
 public extension String {
     func strippingHTMLTags() -> String {
-        var text = self
-            .replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
+        var text = HTMLStripRegex.replace(HTMLStripRegex.brTag, in: self, with: "\n")
             .replacingOccurrences(of: "</p>", with: "\n", options: .caseInsensitive)
-            .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+        text = HTMLStripRegex.replace(HTMLStripRegex.anyTag, in: text, with: "")
             .replacingOccurrences(of: "&nbsp;", with: " ")
             .replacingOccurrences(of: "&amp;", with: "&")
             .replacingOccurrences(of: "&lt;", with: "<")
@@ -795,7 +807,7 @@ public extension String {
             .replacingOccurrences(of: "&#39;", with: "'")
             .replacingOccurrences(of: "&#x27;", with: "'")
 
-        text = text.replacingOccurrences(of: "\n{3,}", with: "\n\n", options: .regularExpression)
+        text = HTMLStripRegex.replace(HTMLStripRegex.excessNewlines, in: text, with: "\n\n")
         return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

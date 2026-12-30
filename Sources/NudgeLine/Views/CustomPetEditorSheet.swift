@@ -235,9 +235,22 @@ public struct CustomPetEditorSheet: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text("\(frames.count) frames · \(Int(fps)) FPS")
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                    let decodedBytes = NudgePetPackage.estimateDecodedBytes(for: frames)
+                    let mbText = String(format: "%.1f MB", Double(decodedBytes) / (1024.0 * 1024.0))
+                    let isOverRecommended = decodedBytes > NudgePetPackage.recommendedDecodedBytes
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("\(frames.count) frames · \(Int(fps)) FPS · \(L10n.tr(.petPackageMemoryEstimate(mbText), lang: lang))")
+                            .font(.system(size: 11, weight: .medium, design: .monospaced))
+                            .foregroundStyle(isOverRecommended ? Color.orange : Color.secondary)
+
+                        if isOverRecommended {
+                            Text(L10n.tr(.petPackageMemoryWarning, lang: lang))
+                                .font(.system(size: 10.5))
+                                .foregroundStyle(Color.orange)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
 
                 Button(L10n.tr(.petPackageImportButton, lang: lang)) {
@@ -255,7 +268,7 @@ public struct CustomPetEditorSheet: View {
             Spacer(minLength: 0)
         }
         .padding(10)
-        .frame(height: 138)
+        .frame(minHeight: 138)
         .background(
             RoundedRectangle(cornerRadius: 10)
                 .fill(isDropTargeted ? Color.accentColor.opacity(0.08) : Color(nsColor: .controlBackgroundColor))
@@ -583,7 +596,7 @@ public struct CustomPetEditorSheet: View {
                 }
             } catch {
                 DispatchQueue.main.async {
-                    showError(L10n.tr(.petPackageInvalidError, lang: settings.language))
+                    showError(validationErrorMessage(for: error))
                 }
             }
         }
@@ -595,8 +608,23 @@ public struct CustomPetEditorSheet: View {
             let decoded = try NudgePetPackage.decodeAndValidate(fileURL: url)
             applyDecodedPackage(decoded)
         } catch {
-            showError(L10n.tr(.petPackageInvalidError, lang: settings.language))
+            showError(validationErrorMessage(for: error))
         }
+    }
+
+    private func validationErrorMessage(for error: Error) -> String {
+        let lang = settings.language
+        if let validationError = error as? NudgePetValidationError {
+            switch validationError {
+            case .decodedMemoryLimitExceeded:
+                return L10n.tr(.petPackageMemoryExceededError, lang: lang)
+            case .invalidFrameCount:
+                return L10n.tr(.petPackageFrameCountExceededError, lang: lang)
+            default:
+                break
+            }
+        }
+        return L10n.tr(.petPackageInvalidError, lang: lang)
     }
 
     private func applyDecodedPackage(_ decoded: DecodedNudgePet) {
@@ -666,7 +694,7 @@ public struct CustomPetEditorSheet: View {
                 statusMessage = L10n.tr(.petPackageExportSuccess, lang: settings.language)
                 isStatusError = false
             } catch {
-                showError(L10n.tr(.petPackageInvalidError, lang: settings.language))
+                showError(validationErrorMessage(for: error))
             }
         }
     }

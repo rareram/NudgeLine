@@ -52,9 +52,9 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
     ) {
         self.id = id
         self.name = name
-        // 비정상 입력 및 과도한 메모리 할당 방지를 위한 fps(1.0~60.0) 및 프레임 수(최대 30장) 범위 제한
+        // 비정상 입력 및 과도한 메모리 할당 방지를 위한 fps(1.0~60.0) 및 프레임 수(최대 120장) 범위 제한
         self.fps = (fps.isFinite && fps > 0) ? min(60.0, max(1.0, fps)) : 8.0
-        self.frameCount = max(0, min(30, frameCount))
+        self.frameCount = max(0, min(NudgePetPackage.maxFrameCount, frameCount))
         self.createdAt = createdAt
         self.leftHideOffset = leftHideOffset
         self.rightHideOffset = rightHideOffset
@@ -69,7 +69,7 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
         self.pawSocketOffsetY4x = pawSocketOffsetY4x.isFinite ? min(40.0, max(-40.0, pawSocketOffsetY4x)) : 0.0
         self.pawSocketAngleDeg = pawSocketAngleDeg.isFinite ? min(45.0, max(-45.0, pawSocketAngleDeg)) : 0.0
         self.accessoryItemOffsets4x = accessoryItemOffsets4x
-        self.headTrack4x = Array(headTrack4x.prefix(30))
+        self.headTrack4x = Array(headTrack4x.prefix(NudgePetPackage.maxFrameCount))
         self.snackEmoji = snackEmoji.isEmpty ? "🐾" : snackEmoji
         self.sound = sound
     }
@@ -88,11 +88,11 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.id = try container.decode(String.self, forKey: .id)
         self.name = try container.decode(String.self, forKey: .name)
-        // 외부 metadata.json 변조 대비 fps(1.0~60.0) 및 프레임 수(최대 30장) 안전 클램핑
+        // 외부 metadata.json 변조 대비 fps(1.0~60.0) 및 프레임 수(최대 120장) 안전 클램핑
         let rawFps = try container.decode(Double.self, forKey: .fps)
         self.fps = (rawFps.isFinite && rawFps > 0) ? min(60.0, max(1.0, rawFps)) : 8.0
         let rawFrameCount = try container.decode(Int.self, forKey: .frameCount)
-        self.frameCount = max(0, min(30, rawFrameCount))
+        self.frameCount = max(0, min(NudgePetPackage.maxFrameCount, rawFrameCount))
         self.createdAt = try container.decode(Date.self, forKey: .createdAt)
         self.leftHideOffset = try container.decodeIfPresent(Double.self, forKey: .leftHideOffset) ?? -23.0
         self.rightHideOffset = try container.decodeIfPresent(Double.self, forKey: .rightHideOffset) ?? 6.0
@@ -141,7 +141,7 @@ public struct CustomPet: Identifiable, Codable, Hashable, Sendable {
         )
     }
 
-    /// 슬롯 기준 좌표 + 소품별 개별 미세 오프셋을 합산한 최종 4x 소켓 오프셋 반환 (하위 호환)
+    /// [Backward-Compat] 슬롯 기준 좌표 + 소품별 개별 미세 오프셋을 합산한 최종 4x 소켓 오프셋 반환
     public func effectiveSocketOffset4x(for accessory: PetSeasonalAccessory) -> CGPoint {
         effectiveSocketTransform4x(for: accessory).offset
     }
@@ -152,11 +152,13 @@ public final class CustomPetService: ObservableObject {
     public static let shared = CustomPetService()
 
     public static let maxCachedPets: Int = 4
+    public static let maxTotalCachedDecodedBytes: Int = 40 * 1024 * 1024 // 40MB 캐시 총량 상한
 
     @Published public private(set) var customPets: [CustomPet] = []
     /// Finder .nudgepet 더블클릭 수신 후 AppearanceTab 마운트 시 안전하게 소비하는 대기 URL
     public var pendingImportFileURL: URL? = nil
     private var imageCache: [String: [NSImage]] = [:]
+    private var cacheDecodedBytes: [String: Int] = [:]
     private var cacheOrder: [String] = []
     private let cacheLock = NSLock()
     private let fileManager = FileManager.default
@@ -225,7 +227,7 @@ extension CustomPetService {
         }
     }
 
-    // 특정 펫 ID의 PNG 프레임 이미지 목록 반환 (LRU 메모리 캐시 우선, 최대 4종 유지)
+    // 특정 펫 ID의 PNG 프레임 이미지 목록 반환 (LRU 메모리 캐시 우선, 최대 4종·40MB 유지)
     public func getFrames(for petId: String) -> [NSImage] {
         guard UUID(uuidString: petId) != nil else { return [] }
 
@@ -246,8 +248,18 @@ extension CustomPetService {
         let pngFiles = files.filter { $0.pathExtension.lowercased() == "png" }
             .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
 
-        // 비정상적인 대량 파일 주입 시 메모리 고갈 방지를 위해 최대 30프레임으로 제한 로드
-        let images = pngFiles.prefix(30).compactMap { NSImage(contentsOf: $0) }
+        // 비정상적인 대량 파일 주입 및 디스크 변조 방지를 위해 최대 120프레임·30MB 예산 내로 제한 로드
+        var images: [NSImage] = []
+        var loadedDecodedBytes = 0
+        for fileURL in pngFiles.prefix(NudgePetPackage.maxFrameCount) {
+            guard let img = NSImage(contentsOf: fileURL) else { continue }
+            let frameBytes = NudgePetPackage.estimateDecodedBytes(for: [img])
+            if loadedDecodedBytes + frameBytes > NudgePetPackage.maxDecodedBytes && !images.isEmpty {
+                break
+            }
+            loadedDecodedBytes += frameBytes
+            images.append(img)
+        }
         cacheLock.withLock {
             storeInCacheLocked(images, for: petId)
         }
@@ -263,15 +275,19 @@ extension CustomPetService {
 
     private func storeInCacheLocked(_ images: [NSImage], for petId: String) {
         imageCache[petId] = images
+        cacheDecodedBytes[petId] = NudgePetPackage.estimateDecodedBytes(for: images)
         touchCacheOrderLocked(for: petId)
-        while cacheOrder.count > Self.maxCachedPets {
+        while cacheOrder.count > Self.maxCachedPets ||
+              (cacheOrder.count > 1 && cacheDecodedBytes.values.reduce(0, +) > Self.maxTotalCachedDecodedBytes) {
             let evictedId = cacheOrder.removeFirst()
             imageCache.removeValue(forKey: evictedId)
+            cacheDecodedBytes.removeValue(forKey: evictedId)
         }
     }
 
     private func removeFromCacheLocked(for petId: String) {
         imageCache.removeValue(forKey: petId)
+        cacheDecodedBytes.removeValue(forKey: petId)
         cacheOrder.removeAll { $0 == petId }
     }
 }
@@ -302,8 +318,8 @@ extension CustomPetService {
         sound: String = ""
     ) -> CustomPet? {
         guard !images.isEmpty else { return nil }
-        // 최대 30개 프레임으로 제한하여 메모리 및 디스크 과열 방어
-        let clampedImages = Array(images.prefix(30))
+        // 프레임 수를 최대 120개로 제한해 메모리·디스크 과다 점유 방지
+        let clampedImages = Array(images.prefix(NudgePetPackage.maxFrameCount))
 
         let petId = UUID().uuidString
         let petDir = petsDirectoryURL.appendingPathComponent(petId)
@@ -372,7 +388,7 @@ extension CustomPetService {
         do {
             var updated = pet
             if let newFrames, !newFrames.isEmpty {
-                let clamped = Array(newFrames.prefix(30))
+                let clamped = Array(newFrames.prefix(NudgePetPackage.maxFrameCount))
                 if let oldFiles = try? fileManager.contentsOfDirectory(at: petDir, includingPropertiesForKeys: nil) {
                     for file in oldFiles where file.pathExtension.lowercased() == "png" {
                         try? fileManager.removeItem(at: file)

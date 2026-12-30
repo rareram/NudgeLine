@@ -1,5 +1,6 @@
 import Foundation
 import AppKit
+import Security
 
 // GitHub 릴리스 확인, 인앱 백그라운드 다운로드 및 무손실 자가 교체 서비스
 public final class UpdateService: NSObject, ObservableObject, URLSessionDownloadDelegate, @unchecked Sendable {
@@ -10,12 +11,53 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
     public static let releasesURL = URL(string: "https://github.com/rareram/NudgeLine/releases")!
     public static let latestReleaseAPI = URL(string: "https://api.github.com/repos/rareram/NudgeLine/releases/latest")!
 
+    public static let expectedTeamIdentifier = "UKK72XM6LB"
+
     /// [Security Verification Guard] GitHub 공식 릴리스 및 에셋 다운로드 호스트 화이트리스트 검증 (사용자 콘텐츠 호스트 배제한 정확 호스트 매칭)
     public static func isTrustedDownloadHost(_ url: URL) -> Bool {
         guard let host = url.host?.lowercased() else { return false }
         return host == "github.com" ||
                host == "objects.githubusercontent.com" ||
                host == "release-assets.githubusercontent.com"
+    }
+
+    /// [Security Verification Guard] 다운로드된 앱 번들의 Apple 코드 서명 유효성 및 Team ID 검증
+    public static func verifyDownloadedAppSignature(at appURL: URL, expectedTeamID: String = expectedTeamIdentifier) throws {
+        var staticCode: SecStaticCode?
+        let createStatus = SecStaticCodeCreateWithPath(appURL as CFURL, SecCSFlags(), &staticCode)
+        guard createStatus == errSecSuccess, let code = staticCode else {
+            throw NSError(
+                domain: "UpdateError",
+                code: 5,
+                userInfo: [NSLocalizedDescriptionKey: "Failed to inspect code signature of downloaded update (status: \(createStatus))."]
+            )
+        }
+
+        let requirementString = "anchor apple generic and certificate leaf[subject.OU] = \"\(expectedTeamID)\" and (identifier \"com.rareram.NudgeLine\" or identifier \"com.rareram.NudgeLine.dev\")"
+        var requirement: SecRequirement?
+        let reqStatus = SecRequirementCreateWithString(requirementString as CFString, SecCSFlags(), &requirement)
+        guard reqStatus == errSecSuccess, let validRequirement = requirement else {
+            throw NSError(
+                domain: "UpdateError",
+                code: 5,
+                userInfo: [NSLocalizedDescriptionKey: "Failed to construct code signature requirement (status: \(reqStatus))."]
+            )
+        }
+
+        let flags = SecCSFlags(rawValue: kSecCSCheckAllArchitectures | kSecCSCheckNestedCode)
+        let verifyStatus = SecStaticCodeCheckValidity(code, flags, validRequirement)
+        guard verifyStatus == errSecSuccess else {
+            throw NSError(
+                domain: "UpdateError",
+                code: 5,
+                userInfo: [NSLocalizedDescriptionKey: "Code signature or Team ID verification failed for downloaded update (status: \(verifyStatus))."]
+            )
+        }
+    }
+
+    /// 현재 실행 중인 앱이 정식 Apple Developer ID(Team ID)로 서명되어 있는지 판별
+    public static func isBundleSignedWithExpectedTeam(_ appURL: URL, expectedTeamID: String = expectedTeamIdentifier) -> Bool {
+        return (try? verifyDownloadedAppSignature(at: appURL, expectedTeamID: expectedTeamID)) != nil
     }
 
     public enum UpdateState: Equatable, Sendable {
@@ -50,7 +92,6 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
     private var progressIndicator: NSProgressIndicator?
     private var statusLabel: NSTextField?
     private var percentLabel: NSTextField?
-    private var pendingRelease: ReleaseInfo?
 
     private override init() {
         super.init()
@@ -117,7 +158,6 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         let targetHeaders = isKorean
             ? ["주요 변경 사항", "[ko]"]
             : ["What's New", "Key Highlights", "[en]"]
-        let allHeaders = ["주요 변경 사항", "[ko]", "What's New", "Key Highlights", "[en]"]
 
         let lines = trimmed.components(separatedBy: .newlines)
         var capturing = false
@@ -142,8 +182,6 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
                     break
                 }
                 capturedLines.append(line)
-            } else if allHeaders.contains(where: { clean.hasPrefix("### \($0)") || clean.hasPrefix("## \($0)") }) {
-                continue
             }
         }
 
@@ -162,9 +200,13 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         return nil
     }
 
+    private static let conventionalCommitPrefixes: [String] = [
+        "feat:", "feat(", "fix:", "fix(", "refactor:", "refactor(",
+        "chore:", "chore(", "docs:", "docs(", "perf:", "perf("
+    ]
+
     private static func isConventionalCommitHeaderLine(_ trimmedLine: String) -> Bool {
-        let prefixes = ["feat:", "feat(", "fix:", "fix(", "refactor:", "refactor(", "chore:", "chore(", "docs:", "docs(", "perf:", "perf("]
-        return prefixes.contains { trimmedLine.hasPrefix($0) }
+        return conventionalCommitPrefixes.contains { trimmedLine.hasPrefix($0) }
     }
 
     public static func isNewerVersion(latest: String, current: String, currentBuild: String) -> Bool {
@@ -201,7 +243,6 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         self.currentJobId = jobId
         self.isCancelled = false
 
-        self.pendingRelease = release
         self.updateState = .downloading(version: release.version, progress: 0.0)
 
         showProgressUI(version: release.version)
@@ -420,6 +461,18 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
                     throw NSError(domain: "UpdateError", code: 4, userInfo: [NSLocalizedDescriptionKey: "Extracted update is missing executable binary."])
                 }
 
+                // 코드 서명 체인 및 Team ID 무결성 검증 (정식 Developer ID 서명본은 동일 Team ID 강제, 로컬 ad-hoc 빌드는 기본 무결성만 확인)
+                if Self.isBundleSignedWithExpectedTeam(Bundle.main.bundleURL) {
+                    try Self.verifyDownloadedAppSignature(at: extractedAppURL)
+                } else {
+                    var staticCode: SecStaticCode?
+                    guard SecStaticCodeCreateWithPath(extractedAppURL as CFURL, SecCSFlags(), &staticCode) == errSecSuccess,
+                          let code = staticCode,
+                          SecStaticCodeCheckValidity(code, SecCSFlags(), nil) == errSecSuccess else {
+                        throw NSError(domain: "UpdateError", code: 5, userInfo: [NSLocalizedDescriptionKey: "Downloaded update failed basic code signature integrity check."])
+                    }
+                }
+
                 // 타깃 설치 경로 확인
                 var targetAppPath = Bundle.main.bundleURL.path
                 if !targetAppPath.hasSuffix(".app") {
@@ -529,9 +582,18 @@ public final class UpdateService: NSObject, ObservableObject, URLSessionDownload
         // App Store 환경에서는 프로세스 자가 실행이 금지됨
         #else
         let bundleURL = Bundle.main.bundleURL
+        let currentPID = String(ProcessInfo.processInfo.processIdentifier)
+        let relaunchScript = """
+        i=0
+        while kill -0 "$2" 2>/dev/null && [ "$i" -lt 20 ]; do
+            sleep 0.1
+            i=$((i + 1))
+        done
+        /usr/bin/open "$1"
+        """
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/bin/sh")
-        task.arguments = ["-c", "sleep 0.3 && open \"$1\"", "--", bundleURL.path]
+        task.arguments = ["-c", relaunchScript, "sh", bundleURL.path, currentPID]
         try? task.run()
         NSApplication.shared.terminate(nil)
         #endif

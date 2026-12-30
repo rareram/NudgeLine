@@ -171,7 +171,7 @@ extension OverlayPanel {
         }
     }
 
-    /// [Zero-Interference AppKit Handler] 마우스가 최상단 에지 바를 벗어나면 즉시 이벤트를 통과시켜 타 앱 간섭 방지
+    /// [Zero-Interference AppKit Handler] 마우스가 화면 가장자리 에지 바를 벗어나면 즉시 이벤트를 통과시켜 타 앱 간섭 방지
     public func handleMouseMoved(at mouseLoc: NSPoint) {
         // 전체화면 또는 집중 모드 숨김 상태일 때는 마우스 이벤트를 완전히 통과시킵니다.
         if panelState.isOccludedByFullScreen || settings.focusFilterHideTimelineBar {

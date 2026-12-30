@@ -1,0 +1,38 @@
+/* NudgeLine AppIntents & Focus Filters Localization (Portuguese - Brazil) */
+"Refresh NudgeLine Schedule" = "Atualizar agenda do NudgeLine";
+"Refreshes today's calendar events and reminders on the NudgeLine timeline bar." = "Atualiza os eventos e lembretes de hoje na barra do NudgeLine.";
+"Toggle NudgeLine Pet Visibility" = "Alternar visibilidade do mascote NudgeLine";
+"Toggles the visibility of the pet companion on the timeline bar." = "Mostra ou oculta o mascote na barra da linha do tempo.";
+"Toggle NudgeLine Pet Snooze" = "Pausar/retomar mascote NudgeLine";
+"Temporarily snoozes or wakes the mascot pet on the timeline bar." = "Pausa ou retoma temporariamente o mascote na linha do tempo.";
+"Open NudgeLine Mini Calendar" = "Abrir minicalendário do NudgeLine";
+"Opens or closes the NudgeLine mini calendar popover from the menu bar." = "Abre ou fecha o minicalendário do NudgeLine pela barra de menus.";
+"Set NudgeLine Pet" = "Definir mascote do NudgeLine";
+"Switches the active mascot pet on the NudgeLine timeline bar to a built-in or custom pet." = "Troca o mascote ativo na barra do NudgeLine para um padrão ou personalizado.";
+"Set NudgeLine Focus Filter" = "Definir filtro de Foco do NudgeLine";
+"Automatically hide the timeline bar or mascot pet while this Focus is active." = "Oculta automaticamente a barra ou o mascote enquanto este Foco estiver ativo.";
+
+"Pet" = "Mascote";
+"Custom Pet Name" = "Nome do pet personalizado";
+"Set NudgeLine pet to ${pet}" = "Definir mascote do NudgeLine para ${pet}";
+"Set NudgeLine pet to ${pet} named ${customPetName}" = "Definir mascote do NudgeLine para ${pet} chamado ${customPetName}";
+"Hide Timeline Bar" = "Ocultar barra";
+"Hide Mascot Pet" = "Ocultar mascote";
+"Timeline bar and pet hidden during Focus" = "Barra e mascote ocultos durante o Foco";
+"Timeline bar visible, pet hidden during Focus" = "Barra visível, mascote oculto durante o Foco";
+"Show Timeline Bar & Pet" = "Mostrar barra e mascote";
+"Default NudgeLine visibility" = "Visibilidade padrão do NudgeLine";
+
+"NudgeLine Pet" = "Mascote NudgeLine";
+"Calico Cat" = "Gato tricolor";
+"Jindo Dog" = "Cão Jindo";
+"White Tiger" = "Tigre branco";
+"Moon Bear" = "Urso-negro";
+"Sapsali" = "Sapsali";
+"Custom Pet" = "Pet personalizado";
+
+"Refresh Schedule" = "Atualizar agenda";
+"Toggle Pet" = "Alternar mascote";
+"Snooze Pet" = "Pausar mascote";
+"Mini Calendar" = "Minicalendário";
+"Set Pet" = "Definir mascote";

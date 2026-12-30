@@ -42,6 +42,8 @@ public struct HangingPetIndicatorView: View {
         let frames = cachedFrames
         let frameSize = CGSize(width: isHorizontal ? 35 : 40, height: isHorizontal ? 50 : 58)
         let activeRegion = flagRegionCode ?? NationalHolidayCatalog.currentRegionCode
+        let activeFlagEmoji = NationalHolidayCatalog.flagEmoji(for: activeRegion)
+        let activePawRenderStyle = NationalHolidayCatalog.pawRenderStyle(for: activeRegion)
 
         if !frames.isEmpty {
             // 단일 16fps TimelineView에서 펫과 모든 활성 소품을 같은 프레임 인덱스로 0ms 동기화
@@ -67,7 +69,8 @@ public struct HangingPetIndicatorView: View {
                                         for: accessory,
                                         frameIndex: frameIndex,
                                         frameSize: frameSize,
-                                        regionCode: activeRegion
+                                        flagEmoji: activeFlagEmoji,
+                                        pawRenderStyle: activePawRenderStyle
                                     )
                                 }
                             }
@@ -84,7 +87,8 @@ public struct HangingPetIndicatorView: View {
         for accessory: PetSeasonalAccessory,
         frameIndex: Int,
         frameSize: CGSize,
-        regionCode: String?
+        flagEmoji: String,
+        pawRenderStyle: PawEmojiRenderStyle
     ) -> some View {
         switch accessory {
         case .santaHat, .gat, .sunglasses, .swirlGlasses:
@@ -114,11 +118,11 @@ public struct HangingPetIndicatorView: View {
                 petFrameSize: frameSize
             )
             NationalFlagAccessoryView(
-                flagEmoji: NationalHolidayCatalog.flagEmoji(for: regionCode),
+                flagEmoji: flagEmoji,
                 size: flagLayout.size,
                 waveAngle: flagLayout.waveAngle,
                 isMirrored: isRightEdge,
-                renderStyle: NationalHolidayCatalog.pawRenderStyle(for: regionCode)
+                renderStyle: pawRenderStyle
             )
             .offset(x: flagLayout.origin.x, y: flagLayout.origin.y)
         }

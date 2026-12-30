@@ -18,7 +18,10 @@ let package = Package(
         .executableTarget(
             name: "NudgeLine",
             dependencies: [],
-            path: "Sources/NudgeLine"
+            path: "Sources/NudgeLine",
+            resources: [
+                .copy("Resources/Assets")
+            ]
         ),
         .testTarget(
             name: "NudgeLineTests",

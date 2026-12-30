@@ -5,11 +5,12 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <strong>Nederlands</strong> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a>
+  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <strong>Nederlands</strong> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <a href="README_ES.md">Español</a> | <a href="README_IT.md">Italiano</a> | <a href="README_PT.md">Português</a> | <a href="README_TR.md">Türkçe</a>
 </p>
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgePet-Maker"><img src="https://img.shields.io/badge/Custom%20Pets-NudgePet--Maker-FF9500.svg" alt="NudgePet-Maker" /></a>
   <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Platform" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Swift Version" />
@@ -32,13 +33,13 @@ Het behoudt de rustige tijdlijn langs je schermrand en voegt speelse mascottes t
 - **Rustig en nooit in de weg**: Een smalle balk van 1–10 px langs je schermrand laat in één oogopslag zien hoe je dag verloopt, zonder een agendavenster te openen. Klikken en scrollen buiten de balk gaan gewoon door naar je browser of editor.
 - **In één klik naar je werk**: Stap direct in vergaderingen op 11 platforms (Google Meet, Zoom, Teams, FaceTime en meer), pak zakelijke SafeLinks automatisch uit en open taaklinks (Notion, Slack, Things, Obsidian) via nette badges.
 - **Zachte seintjes en 5 mascottes**: Krijg 5–20 minuten voor een afspraak of herinnering een kort tekstwolkje (of een subtiele puls op de balk). Wolkjes verdwijnen na 5 seconden of lossen direct op als je muis nadert. Vijf ingebouwde mascottes (Lapjeskat, Jindo-hond, Witte tijger, Maanbeer en Sapsali) houden je gezelschap en zijn op elk moment te pauzeren.
-- **100% native en privé**: Gebouwd met alleen SwiftUI, AppKit en EventKit—geen externe bibliotheken, minder dan 25 MB geheugen en nul tracking. Je agenda blijft altijd op je eigen Mac.
+- **100% native en privé**: Gebouwd met alleen SwiftUI, AppKit en EventKit—geen externe bibliotheken, ongeveer 50 MB geheugen en nul tracking. Je agenda blijft altijd op je eigen Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Verstoppen (Kwispelende staart)" alt="Verstoppen (Kwispelende staart)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Verstoppen (Glurend hoofd)" alt="Verstoppen (Glurend hoofd)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Verdwijnen (Pletten)" alt="Verdwijnen (Pletten)" style="margin: 0 18px;" /><br>
-  <em>Je mascotte duikt achter de schermrand weg zodra je cursor in de buurt komt (6 bewegingen).</em>
+  <em>Je mascotte duikt achter de schermrand weg zodra je cursor in de buurt komt (6 bewegingen).<br>Liever een eigen mascotte? Maak er een met <a href="https://github.com/rareram/NudgePet-Maker">NudgePet-Maker</a>.</em>
 </p>
 
 ---
@@ -100,7 +101,7 @@ NudgeLine is ondertekend met een Apple Developer ID-certificaat en genotariseerd
 
 ### 3. Geanimeerde mascottes en interacties
 - **5 ingebouwde mascottes**: Lapjeskat, Jindo-hond, Witte tijger, Maanbeer en Sapsali (3D-stijl animaties met 16 frames).
-- **Combineerbare accessoires & feestdagvlaggen**: Combineer hoofdaccessoires (Kerstmuts, Badeendje, Mini-sneeuwpop) met pootaccessoires (nationale vlaggen voor 11 landen). In de modus **Automatisch** verschijnen de kerstmuts (20–26 dec) en je lokale vlag met korte feestwolk vanzelf op nationale feestdagen.
+- **Combineerbare accessoires & feestdagvlaggen**: Combineer hoofdaccessoires (Kerstmuts, Badeendje, Mini-sneeuwpop) met pootaccessoires (nationale vlaggen voor 15 landen). In de modus **Automatisch** verschijnen de kerstmuts (20–26 dec) en je lokale vlag met korte feestwolk vanzelf op nationale feestdagen.
 - **Tekstwolkjes & meldingen vooraf**: Kies **Wolkje** (standaard) of **Tijdlijn** (subtiele puls) 5–20 minuten voor afspraken en herinneringen. Wolkjes blijven 5 seconden staan en lossen op zodra je cursor nadert. Met **Uitgebreid** krijg je ook gewone afspraken, herinneringen, een dagoverzicht en een extra seintje 3 minuten vooraf.
 - **6 verstopbewegingen**:
   - `tailPeek`: Lichaam weg, alleen een kwispelende staart blijft zichtbaar.
@@ -109,8 +110,11 @@ NudgeLine is ondertekend met een Apple Developer ID-certificaat en genotariseerd
   - `vortex`: Draait weg in een kleine draaikolk.
   - `squish`: Drukt zich plat tegen de schermrand.
   - `smoke`: Vervaagt zachtjes als een wolkje rook.
-- **Deelbare eigen mascottes (`.nudgepet`)**: Importeer en exporteer `.nudgepet`-bundels in één bestand (tot 30 frames, lokaal gecontroleerd in 5 beveiligingsstappen) met live slepen en fijninstelling per accessoire, eigen traktatie-emoji, geluid en verstopvoorbeeld ([`.nudgepet`-gids](https://github.com/rareram/NudgePet-Maker)).
+- **Deelbare eigen mascottes (`.nudgepet`)**: Importeer en exporteer `.nudgepet`-bundels in één bestand (tot 120 frames binnen 30 MB geheugenbudget, lokaal gecontroleerd in 5 beveiligingsstappen) met live slepen en fijninstelling per accessoire, eigen traktatie-emoji, geluid en verstopvoorbeeld.
 - **Snooze-modus**: Klik op de tijdmarkering of tooltip om je mascotte even te laten rusten, met een rustige gloed en afteller.
+
+> **Maak je eigen mascotte met [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
+> Je hoeft het niet bij de 5 ingebouwde mascottes te houden. De officiële open-source companion-repository **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)** bevat een AI-agent-skill en packager waarmee iedereen in enkele minuten een eigen huisdier of personage omzet in een kant-en-klare, deelbare `.nudgepet`-bundel.
 
 ### 4. Apple Herinneringen op de tijdlijn
 - **Tijdgebonden markeringen**: Herinneringen van vandaag met een vaste tijd staan precies op de juiste plek op de balk.
@@ -175,7 +179,7 @@ open "build/NudgeLine.app"
 
 ### Unittests uitvoeren
 
-Voer de volledige geautomatiseerde testsuite uit (69 tests verdeeld over 11 suites) voor lokalisatie, herinneringen, afspraaksegmentatie, wolkjes, fullscreen-detectie en beveiligingsfilters:
+Voer de volledige geautomatiseerde testsuite uit (83 tests verdeeld over 12 suites) voor lokalisatie, herinneringen, afspraaksegmentatie, wolkjes, fullscreen-detectie en beveiligingsfilters:
 
 ```bash
 ./scripts/run_tests.sh
@@ -199,7 +203,7 @@ NudgeLine/
 
 ## Lokalisatie (Localization)
 
-NudgeLine ondersteunt 10 officiële talen conform de Apple macOS HIG-standaarden:
+NudgeLine ondersteunt 13 officiële talen conform de Apple macOS HIG-standaarden:
 - **Systeemstandaard** (volgt de taal van uw macOS)
 - **Nederlands**
 - **English** (Engels)
@@ -211,6 +215,9 @@ NudgeLine ondersteunt 10 officiële talen conform de Apple macOS HIG-standaarden
 - **Français** (Frans)
 - **Deutsch** (Duits)
 - **Español** (Spaans)
+- **Italiano** (Italiaans)
+- **Português** (Portugees)
+- **Türkçe** (Turks)
 En een geheime verborgen taal die op speciale momenten of via verborgen interacties ontdekt kan worden.
 
 U kunt de weergavetaal op elk moment wijzigen via **Instellingen > Algemeen > Taal**.
@@ -227,6 +234,9 @@ Nee. Klikken en scrollen buiten de balk gaan gewoon door naar je apps, en bij fu
 
 **Verlaat mijn agenda ooit mijn Mac?**
 Nooit. Alle afspraken en herinneringen blijven strikt in het lokale geheugen van je Mac, zonder tracking of telemetrie. Zie [PRIVACY.md](PRIVACY.md) voor details.
+
+**Kan ik een eigen mascotte maken van mijn huisdier of personage?**
+Ja. Gebruik de officiële open-source toolkit [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker) met ingebouwde AI-agent-skill en packager om zonder handmatig knip- en plakwerk eigen `.nudgepet`-bestanden te maken en te delen.
 
 ---
 

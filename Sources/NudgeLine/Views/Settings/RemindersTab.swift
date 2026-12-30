@@ -1,6 +1,5 @@
 // 환경설정 탭 4: 미리알림 연동 설정 (연동 활성화, 마커 타이밍, 활성 목록 필터)
 import AppKit
-import EventKit
 import SwiftUI
 
 struct RemindersTab: View {

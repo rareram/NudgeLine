@@ -5,11 +5,12 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <strong>Español</strong>
+  <a href="README.md">English</a> | <a href="README_KR.md">한국어</a> | <a href="README_JP.md">日本語</a> | <a href="README_CN.md">简体中文</a> | <a href="README_TW.md">繁體中文</a> | <a href="README_RU.md">Русский</a> | <a href="README_NL.md">Nederlands</a> | <a href="README_FR.md">Français</a> | <a href="README_DE.md">Deutsch</a> | <strong>Español</strong> | <a href="README_IT.md">Italiano</a> | <a href="README_PT.md">Português</a> | <a href="README_TR.md">Türkçe</a>
 </p>
 
 <p align="center">
   <a href="https://nudgeline.web.app/"><img src="https://img.shields.io/badge/Website-nudgeline.web.app-0A84FF.svg" alt="Website" /></a>
+  <a href="https://github.com/rareram/NudgePet-Maker"><img src="https://img.shields.io/badge/Custom%20Pets-NudgePet--Maker-FF9500.svg" alt="NudgePet-Maker" /></a>
   <a href="https://github.com/rareram/NudgeLine/releases/latest"><img src="https://img.shields.io/github/v/release/rareram/NudgeLine?label=Release&color=34C759" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%2015.0%2B%20(Sequoia)-blue.svg" alt="Plataforma" />
   <img src="https://img.shields.io/badge/Swift-6.0-orange.svg" alt="Versión de Swift" />
@@ -32,13 +33,13 @@ Mantiene esa línea de tiempo discreta en el borde de la pantalla y le suma masc
 - **Discreto y sin estorbar**: Una fina barra de 1 a 10 px en el borde de tu pantalla te deja ver el ritmo del día sin abrir el calendario. Los clics y el desplazamiento fuera de la barra pasan directo a tus apps abiertas.
 - **Directo al grano en un clic**: Únete a llamadas en 11 plataformas (Google Meet, Zoom, Teams, FaceTime y más), limpia automáticamente los enlaces SafeLinks corporativos y abre tus tareas (Notion, Slack, Things, Obsidian) desde insignias limpias.
 - **Avisos suaves y 5 mascotas**: Entre 5 y 20 minutos antes de una reunión o recordatorio, tu mascota te avisa con un pequeño bocadillo (o un pulso sutil en la barra). El bocadillo desaparece en 5 segundos o al acercar el cursor. Cinco mascotas integradas (Gato calicó, Perro Jindo, Tigre blanco, Oso lunar y Sapsali) te acompañan y puedes pausarlas cuando quieras.
-- **100 % nativo y privado**: Hecho solo con SwiftUI, AppKit y EventKit — sin dependencias externas, menos de 25 MB de memoria y cero telemetría. Tu agenda nunca sale de tu Mac.
+- **100 % nativo y privado**: Hecho solo con SwiftUI, AppKit y EventKit — sin dependencias externas, unos 50 MB de memoria y cero telemetría. Tu agenda nunca sale de tu Mac.
 
 <p align="center">
   <img src="docs/images/pet_hide_tail_peek.gif" width="130" height="171" title="Ocultar (Mover cola)" alt="Ocultar (Mover cola)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_head_peek.gif" width="130" height="171" title="Ocultar (Asomar cabeza)" alt="Ocultar (Asomar cabeza)" style="margin: 0 18px;" />&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="docs/images/pet_hide_squish.gif" width="130" height="171" title="Desaparecer (Aplastado)" alt="Desaparecer (Aplastado)" style="margin: 0 18px;" /><br>
-  <em>Tu mascota se esconde tras el borde de la pantalla cuando acercas el cursor (6 animaciones).</em>
+  <em>Tu mascota se esconde tras el borde de la pantalla cuando acercas el cursor (6 animaciones).<br>¿Quieres la tuya? Crea mascotas personalizadas con <a href="https://github.com/rareram/NudgePet-Maker">NudgePet-Maker</a>.</em>
 </p>
 
 ---
@@ -100,7 +101,7 @@ NudgeLine está firmado con un certificado Apple Developer ID y notarizado por A
 
 ### 3. Mascotas animadas e interacciones
 - **5 mascotas integradas**: Gato calicó, Perro Jindo, Tigre blanco, Oso lunar y Sapsali (animaciones 3D de 16 fotogramas).
-- **Accesorios combinables y banderas festivas**: Combina accesorios de cabeza (Gorro de Papá Noel, Patito de goma, Mini muñeco de nieve) con accesorios de pata (banderas de 11 países). En modo **Automático**, el gorro navideño (20–26 dic.) y la bandera local con un breve mensaje festivo aparecen solos en los días nacionales.
+- **Accesorios combinables y banderas festivas**: Combina accesorios de cabeza (Gorro de Papá Noel, Patito de goma, Mini muñeco de nieve) con accesorios de pata (banderas de 15 países). En modo **Automático**, el gorro navideño (20–26 dic.) y la bandera local con un breve mensaje festivo aparecen solos en los días nacionales.
 - **Bocadillos y avisos previos**: Elige **Bocadillo** (predeterminado) o **Línea** (pulso suave) entre 5 y 20 minutos antes de tus citas y recordatorios. Los bocadillos duran 5 segundos y se disipan al acercar el cursor. Activa **Detallado** para añadir eventos normales, recordatorios habituales, un resumen diario y un aviso extra 3 minutos antes.
 - **6 formas de esconderse**:
   - `tailPeek`: Esconde el cuerpo y deja la cola moviéndose.
@@ -109,8 +110,11 @@ NudgeLine está firmado con un certificado Apple Developer ID y notarizado por A
   - `vortex`: Desaparece dando vueltas como un remolino.
   - `squish`: Se aplasta suavemente contra el borde.
   - `smoke`: Se esfuma como una nubecita de humo.
-- **Mascotas personalizadas compartibles (`.nudgepet`)**: Importa y exporta paquetes `.nudgepet` de un solo archivo (hasta 30 fotogramas, con validación de seguridad local en 5 pasos), ajuste fino de accesorios por arrastre/botones, emoji de premio, sonido y vista previa de ocultación ([guía `.nudgepet`](https://github.com/rareram/NudgePet-Maker)).
+- **Mascotas personalizadas compartibles (`.nudgepet`)**: Importa y exporta paquetes `.nudgepet` de un solo archivo (hasta 120 fotogramas dentro de 30 MB decodificados, con validación de seguridad local en 5 pasos), ajuste fino de accesorios por arrastre/botones, emoji de premio, sonido y vista previa de ocultación.
 - **Pausa (Snooze)**: Haz clic en el indicador de hora o en la ayuda para dejar descansar a la mascota, con un brillo suave y cuenta atrás.
+
+> **Crea tu propia mascota con [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)**
+> No tienes que limitarte a las 5 mascotas integradas. El repositorio oficial de código abierto **[NudgePet-Maker](https://github.com/rareram/NudgePet-Maker)** incluye una skill de agente IA y un empaquetador para que cualquiera convierta a su mascota o personaje original en un paquete `.nudgepet` listo para importar y compartir en minutos.
 
 ### 4. Recordatorios de Apple en la línea de tiempo
 - **Marcadores precisos**: Tus recordatorios de hoy con hora aparecen justo en su lugar en la barra.
@@ -184,7 +188,7 @@ open "build/NudgeLine.app"
 
 ### Ejecutar pruebas unitarias
 
-Ejecuta la suite completa de pruebas automatizadas (69 pruebas en 11 suites) que validan localización, recordatorios, segmentación de eventos, bocadillos, detección de pantalla completa y filtros de seguridad:
+Ejecuta la suite completa de pruebas automatizadas (83 pruebas en 12 suites) que validan localización, recordatorios, segmentación de eventos, bocadillos, detección de pantalla completa y filtros de seguridad:
 
 ```bash
 ./scripts/run_tests.sh
@@ -208,9 +212,12 @@ NudgeLine/
 
 ## Localización (Localization)
 
-NudgeLine es compatible de forma nativa con 10 idiomas siguiendo estrictamente las directrices macOS HIG de Apple:
+NudgeLine es compatible de forma nativa con 13 idiomas siguiendo estrictamente las directrices macOS HIG de Apple:
 - **Predeterminado del sistema** (sigue el idioma configurado en su macOS)
 - **Español**
+- **Italiano**
+- **Português**
+- **Türkçe**
 - **English** (Inglés)
 - **한국어** (Coreano)
 - **日本語** (Japonés)
@@ -237,6 +244,9 @@ No. Los clics y el desplazamiento fuera de la barra pasan directamente a tus app
 
 **¿Salen mis datos del calendario de mi Mac?**
 Nunca. Todos tus eventos y recordatorios se procesan únicamente en la memoria local de tu Mac, sin rastreo ni telemetría. Más detalles en [PRIVACY.md](PRIVACY.md).
+
+**¿Puedo crear una mascota personalizada de mi propio animal o personaje?**
+Sí. Usa el kit oficial de código abierto [NudgePet-Maker](https://github.com/rareram/NudgePet-Maker), que incluye una skill de agente IA y un empaquetador para crear y compartir archivos `.nudgepet` sin montaje manual.
 
 ---
 

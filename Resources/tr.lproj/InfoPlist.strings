@@ -1,0 +1,8 @@
+/* Localized versions of Info.plist keys for Turkish */
+"CFBundleDisplayName" = "NudgeLine";
+"CFBundleName" = "NudgeLine";
+"NSCalendarsFullAccessUsageDescription" = "NudgeLine, bugünün programını ekran kenarında göstermek için Takvim erişimine ihtiyaç duyar.";
+"NSCalendarsUsageDescription" = "NudgeLine, bugünün programını ekran kenarında göstermek için Takvim erişimine ihtiyaç duyar.";
+"NSRemindersFullAccessUsageDescription" = "NudgeLine, saatli görevlerinizi ekran kenarında göstermek için Anımsatıcılar erişimine ihtiyaç duyar.";
+"NSRemindersUsageDescription" = "NudgeLine, saatli görevlerinizi ekran kenarında göstermek için Anımsatıcılar erişimine ihtiyaç duyar.";
+"NSAppleEventsUsageDescription" = "NudgeLine, belirli tarihlerdeki etkinlikleri Takvim uygulamasında açmak için izin gerektirir.";

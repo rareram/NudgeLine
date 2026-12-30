@@ -201,6 +201,12 @@ for lproj in "${ROOT_DIR}/Resources/"*.lproj; do
     fi
 done
 
+# 내장 PNG 에셋(pets, effects, accessories) 번들 복사
+if [[ -d "${ROOT_DIR}/Sources/NudgeLine/Resources/Assets" ]]; then
+    rm -rf "${RESOURCES_DIR}/Assets"
+    cp -R "${ROOT_DIR}/Sources/NudgeLine/Resources/Assets" "${RESOURCES_DIR}/Assets"
+fi
+
 # AppIntents 메타데이터(Metadata.appintents) 생성 — macOS 단축어 및 집중 모드 필터 노출 필수
 APPINTENTS_PROCESSOR=""
 APPINTENTS_TOOLCHAIN=""

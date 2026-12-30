@@ -1,6 +1,6 @@
 // NudgeLine - 다국어 현지화(Localization) 코어 엔진 및 기본 언어셋(한국어, 영어)
 // CJK는 Localization+CJK.swift, 유럽권(ru, nl, fr, de, es)은 Localization+Europe.swift,
-// 히든 로케일은 Localization+Special.swift에 모듈화 분리되어 있습니다.
+// 확장 언어권(it, pt, tr)은 Localization+Extended.swift, 히든 로케일은 Localization+Special.swift에 모듈화 분리되어 있습니다.
 import Foundation
 
 // MARK: - 1. 지원 언어 모델
@@ -11,8 +11,11 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
     case en = "en"
     case es = "es"
     case fr = "fr"
+    case it = "it"
     case nl = "nl"
+    case pt = "pt"
     case ru = "ru"
+    case tr = "tr"
     case ja = "ja"
     case zhHans = "zh-Hans"
     case zhHant = "zh-Hant"
@@ -21,21 +24,21 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
     public var title: String {
         switch self {
         case .system:
-            // macOS 시스템의 선호 언어(Preferred Languages) 목록을 순차 탐색하여 지원 언어 중 최우선 언어 매칭
-            for preferred in Locale.preferredLanguages {
-                let lower = preferred.lowercased()
-                if lower.hasPrefix("ko") { return "시스템 기본값" }
-                if lower.hasPrefix("ja") { return "システムデフォルト" }
-                if lower.hasPrefix("zh-hans") || lower.hasPrefix("zh-cn") || lower.hasPrefix("zh-sg") { return "系统默认" }
-                if lower.hasPrefix("zh-hant") || lower.hasPrefix("zh-tw") || lower.hasPrefix("zh-hk") { return "系統預設" }
-                if lower.hasPrefix("ru") { return "По умолчанию" }
-                if lower.hasPrefix("nl") { return "Systeemstandaard" }
-                if lower.hasPrefix("fr") { return "Système par défaut" }
-                if lower.hasPrefix("de") { return "Systemstandard" }
-                if lower.hasPrefix("es") { return "Predeterminado del sistema" }
-                if lower.hasPrefix("en") { return "System Default" }
+            switch resolvedCode {
+            case "ko": return "시스템 기본값"
+            case "ja": return "システムデフォルト"
+            case "zh-Hans": return "系统默认"
+            case "zh-Hant": return "系統預設"
+            case "ru": return "По умолчанию"
+            case "nl": return "Systeemstandaard"
+            case "fr": return "Système par défaut"
+            case "de": return "Systemstandard"
+            case "es": return "Predeterminado del sistema"
+            case "it": return "Predefinito di sistema"
+            case "pt": return "Padrão do sistema"
+            case "tr": return "Sistem Varsayılanı"
+            default: return "System Default"
             }
-            return "System Default"
         case .en: return "English"
         case .ko: return "한국어"
         case .ja: return "日本語"
@@ -46,6 +49,9 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
         case .fr: return "Français"
         case .de: return "Deutsch"
         case .es: return "Español"
+        case .it: return "Italiano"
+        case .pt: return "Português"
+        case .tr: return "Türkçe"
         case .sindarin: return "Sindarin (Elvish)"
         }
     }
@@ -65,6 +71,9 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
                 if lower.hasPrefix("fr") { return "fr" }
                 if lower.hasPrefix("de") { return "de" }
                 if lower.hasPrefix("es") { return "es" }
+                if lower.hasPrefix("it") { return "it" }
+                if lower.hasPrefix("pt") { return "pt" }
+                if lower.hasPrefix("tr") { return "tr" }
                 if lower.hasPrefix("en") { return "en" }
             }
             return "en"
@@ -78,6 +87,9 @@ public enum AppLanguage: String, Codable, CaseIterable, Sendable {
         case .fr: return "fr"
         case .de: return "de"
         case .es: return "es"
+        case .it: return "it"
+        case .pt: return "pt"
+        case .tr: return "tr"
         case .sindarin: return "sindarin"
         }
     }
@@ -104,6 +116,9 @@ public struct L10n {
         case "fr": return key.fr
         case "de": return key.de
         case "es": return key.es
+        case "it": return key.it
+        case "pt": return key.pt
+        case "tr": return key.tr
         case "sindarin": return key.sindarin
         default: return key.en
         }
@@ -163,7 +178,6 @@ public struct L10n {
         case reminderRange4Hours
         case reminderRange12Hours
         case reminderRangeAllDay
-        case reminderMarkerStyleSection
         case reminderMarkerStyleLabel
         case reminderStyleFlag
         case reminderStyleDiamond
@@ -188,7 +202,6 @@ public struct L10n {
         // 캘린더 권한 및 연동
         case permissionNeeded
         case requestPermission
-        case permissionRequestFailed(String)
         case openSystemPrivacy
         case noCalendars
         case noCalendarsWithSettings
@@ -321,6 +334,22 @@ public struct L10n {
         case petPackageSupportsAccessories
         case petPackageEmojiPickerHelp
         case petPackageEditButton
+        case petPackageMemoryEstimate(String)
+        case petPackageMemoryWarning
+        case petPackageMemoryExceededError
+        case petPackageFrameCountExceededError
+        case urlSchemeEnableLabel
+        case urlSchemePopoverTitle
+        case urlSchemePopoverSubtitle
+        case urlSchemeCmdRefresh
+        case urlSchemeCmdTogglePet
+        case urlSchemeCmdSnooze
+        case urlSchemeCmdCalendar
+        case urlSchemeCmdSettings
+        case urlSchemeCmdPet
+        case urlSchemeCopiedFeedback
+        case urlSchemeShortcutsNotice
+        case urlSchemeOpenShortcutsButton
         case petAccessoryHelp
         case styleHangingCat
         case styleHangingDog
@@ -335,7 +364,6 @@ public struct L10n {
         case preEventAlertLabel
         case preEventAlertStyleTimeline
         case preEventAlertStyleBubble
-        case preEventAlertLevelLabel
         case preEventAlertLevelBasic
         case preEventAlertLevelDetailed
         case preEventAlertDetailedLabel
@@ -379,15 +407,10 @@ public struct L10n {
         case customPetEditorTitle
         case petNameLabel
         case petNamePlaceholder
-        case framesLabel
-        case framesGuide
         case petFramesCount(Int)
         case noFramePlaceholder
-        case dragDropGuide
         case previewLabel
         case speedLabel
-        case speedSlow
-        case speedFast
         case leftHideOffsetLabel
         case rightHideOffsetLabel
         case cancelButton
@@ -411,7 +434,6 @@ public struct L10n {
         case eventStatusDeclined
         case declinedMeeting
         case canceledMeeting
-        case showDeclinedEventsLabel
 
         // 일반 설정
         case preferredMapServiceLabel
@@ -431,13 +453,8 @@ public struct L10n {
         case aboutFeedback
 
         // 18. 특정 상태 알림 및 안내 텍스트
-        case oneRingBadgeTitle
         case oneRingBadgeHelp
-        case moriaGateDaytimeNotice
         case specialSessionRevealedToast
-        case moriaGateLockedToast
-        case ringDestroyedToast
-        case specialNoticeRunes
     }
 }
 
@@ -489,7 +506,6 @@ extension L10n.Key {
         case .reminderRange4Hours: return "4시간"
         case .reminderRange12Hours: return "12시간"
         case .reminderRangeAllDay: return "하루 전체"
-        case .reminderMarkerStyleSection: return "마커 설정"
         case .reminderMarkerStyleLabel: return "스타일:"
         case .reminderStyleFlag: return "기본 깃발 심볼"
         case .reminderStyleDiamond: return "다이아몬드 심볼"
@@ -524,7 +540,6 @@ extension L10n.Key {
 
         case .permissionNeeded: return "macOS 캘린더 접근 권한이 필요합니다."
         case .requestPermission: return "권한 요청"
-        case .permissionRequestFailed(let err): return "캘린더 권한 요청 실패: \(err)"
         case .openSystemPrivacy: return "시스템 설정 열기"
         case .noCalendars: return "등록된 캘린더가 없습니다."
         case .noCalendarsWithSettings: return "연동된 캘린더가 없습니다 (설정 ⌘,)"
@@ -653,6 +668,22 @@ extension L10n.Key {
         case .petPackageSupportsAccessories: return "시즌 소품 허용 (산타모자 등)"
         case .petPackageEmojiPickerHelp: return "macOS 이모지 선택기 열기"
         case .petPackageEditButton: return "편집"
+        case .petPackageMemoryEstimate(let mb): return "예상 메모리: \(mb)"
+        case .petPackageMemoryWarning: return "상주 앱 특성상 8 MB 이하를 권장합니다. 해상도나 프레임 수를 줄이면 더 가볍게 동작합니다."
+        case .petPackageMemoryExceededError: return "디코딩 메모리 한도(30 MB)를 초과해 불러올 수 없습니다. 해상도나 프레임 수를 줄여 주세요."
+        case .petPackageFrameCountExceededError: return "프레임 수가 허용 범위(1~120)를 초과해 불러올 수 없습니다."
+        case .urlSchemeEnableLabel: return "nudgeline:// URL 스킴 사용"
+        case .urlSchemePopoverTitle: return "지원되는 URL 스킴 명령"
+        case .urlSchemePopoverSubtitle: return "Raycast, Alfred, 단축어 등에서 사용할 명령을 클릭해 복사하세요."
+        case .urlSchemeCmdRefresh: return "오늘 일정 및 미리알림 새로고침"
+        case .urlSchemeCmdTogglePet: return "펫 표시 / 숨김 전환"
+        case .urlSchemeCmdSnooze: return "펫 잠시 숨김 (스누즈)"
+        case .urlSchemeCmdCalendar: return "미니 달력 열기 / 닫기"
+        case .urlSchemeCmdSettings: return "환경설정 창 열기"
+        case .urlSchemeCmdPet: return "지정한 이름의 펫으로 변경"
+        case .urlSchemeCopiedFeedback: return "복사됨"
+        case .urlSchemeShortcutsNotice: return "Apple 단축어(Shortcuts)에서도 NudgeLine 액션을 사용할 수 있습니다."
+        case .urlSchemeOpenShortcutsButton: return "단축어 앱 열기"
         case .petAccessoryHelp: return "펫 소품 (자동 선택 시 시즌에 맞춰 장착)"
         case .styleHangingCat: return "삼색고양이"
         case .styleHangingDog: return "진도백구"
@@ -666,7 +697,6 @@ extension L10n.Key {
         case .preEventAlertLabel: return "일정 시작 전 알림:"
         case .preEventAlertStyleTimeline: return "타임라인"
         case .preEventAlertStyleBubble: return "말풍선"
-        case .preEventAlertLevelLabel: return "알림 레벨:"
         case .preEventAlertLevelBasic: return "기본"
         case .preEventAlertLevelDetailed: return "상세"
         case .preEventAlertDetailedLabel: return "상세 알림"
@@ -708,15 +738,10 @@ extension L10n.Key {
         case .customPetEditorTitle: return "사용자 설정 펫 편집기"
         case .petNameLabel: return "펫 이름"
         case .petNamePlaceholder: return "예: 삼색이, 백구"
-        case .framesLabel: return "프레임"
-        case .framesGuide: return "1. 포맷: PNG (투명)\n2. 기본: 80 × 116 px\n   (=레티나: 40 × 58 pt)\n3. 권장: 10장 미만"
         case .petFramesCount(let count): return "\(count)개 프레임"
         case .noFramePlaceholder: return "프레임 없음"
-        case .dragDropGuide: return "PNG 파일들을 여기에 드래그하거나\n아래 '+' 버튼을 눌러 추가하세요"
         case .previewLabel: return "미리보기"
         case .speedLabel: return "애니메이션 속도"
-        case .speedSlow: return "느리게"
-        case .speedFast: return "빠르게"
         case .leftHideOffsetLabel: return "왼쪽 숨기 오프셋"
         case .rightHideOffsetLabel: return "오른쪽 숨기 오프셋"
         case .cancelButton: return "취소"
@@ -739,20 +764,14 @@ extension L10n.Key {
         case .eventStatusDeclined: return "참석 거절됨"
         case .declinedMeeting: return "참석 거절된 회의"
         case .canceledMeeting: return "취소된 회의"
-        case .showDeclinedEventsLabel: return "거절/취소된 일정 로그 표시"
 
         case .officialWebsite: return "공식 웹사이트"
         case .aboutReleaseNotes: return "릴리스 노트"
         case .aboutFeedback: return "피드백 및 문의"
 
         // 18. 특정 상태 알림 및 안내 텍스트
-        case .oneRingBadgeTitle: return "절대반지"
         case .oneRingBadgeHelp: return "클릭하면 절대반지를 운명의 산 불길 속으로 던져 파괴합니다."
-        case .moriaGateDaytimeNotice: return "달빛이 사라져 문이 잠들었습니다. 저녁 7시가 되면 다시 빛납니다."
         case .specialSessionRevealedToast: return "Mellon! 신비로운 신다린(요정어)이 모습을 드러냅니다."
-        case .moriaGateLockedToast: return "Mellon! 달빛이 비추지 않는 낮에는 문이 굳게 닫혀 있습니다."
-        case .ringDestroyedToast: return "Cast it into the fire! 절대반지가 운명의 산 화염 속으로 사라졌습니다."
-        case .specialNoticeRunes: return "Ennyn Durin Aran Moria: pedo mellon a minno."
         }
     }
 }
@@ -805,7 +824,6 @@ extension L10n.Key {
         case .reminderRange4Hours: return "4 hours"
         case .reminderRange12Hours: return "12 hours"
         case .reminderRangeAllDay: return "All Day"
-        case .reminderMarkerStyleSection: return "Markers"
         case .reminderMarkerStyleLabel: return "Style:"
         case .reminderStyleFlag: return "Flag Symbol (Default)"
         case .reminderStyleDiamond: return "Diamond Symbol"
@@ -840,7 +858,6 @@ extension L10n.Key {
 
         case .permissionNeeded: return "Calendar access permission is required."
         case .requestPermission: return "Request Access"
-        case .permissionRequestFailed(let err): return "Calendar permission request failed: \(err)"
         case .openSystemPrivacy: return "Open System Settings"
         case .noCalendars: return "No calendars found."
         case .noCalendarsWithSettings: return "No calendars connected (Settings ⌘,)"
@@ -969,6 +986,22 @@ extension L10n.Key {
         case .petPackageSupportsAccessories: return "Enable Seasonal Accessories"
         case .petPackageEmojiPickerHelp: return "Open macOS Emoji Picker"
         case .petPackageEditButton: return "Edit"
+        case .petPackageMemoryEstimate(let mb): return "Est. memory: \(mb)"
+        case .petPackageMemoryWarning: return "Under 8 MB is recommended for a resident app. Reducing resolution or frame count keeps it lighter."
+        case .petPackageMemoryExceededError: return "Cannot import: exceeds the 30 MB decoded memory limit. Reduce resolution or frame count."
+        case .petPackageFrameCountExceededError: return "Cannot import: frame count must be between 1 and 120."
+        case .urlSchemeEnableLabel: return "Enable nudgeline:// URL scheme"
+        case .urlSchemePopoverTitle: return "Supported URL Scheme Commands"
+        case .urlSchemePopoverSubtitle: return "Click any command to copy for Raycast, Alfred, Shortcuts, or scripts."
+        case .urlSchemeCmdRefresh: return "Refresh today's schedule & reminders"
+        case .urlSchemeCmdTogglePet: return "Toggle mascot pet visibility"
+        case .urlSchemeCmdSnooze: return "Snooze mascot pet temporarily"
+        case .urlSchemeCmdCalendar: return "Open or close mini calendar"
+        case .urlSchemeCmdSettings: return "Open Settings window"
+        case .urlSchemeCmdPet: return "Switch mascot by name or ID"
+        case .urlSchemeCopiedFeedback: return "Copied"
+        case .urlSchemeShortcutsNotice: return "You can also automate NudgeLine actions in Apple Shortcuts."
+        case .urlSchemeOpenShortcutsButton: return "Open Shortcuts"
         case .petAccessoryHelp: return "Pet accessory (Auto wears seasonal items automatically)"
         case .styleHangingCat: return "Calico Cat"
         case .styleHangingDog: return "Jindo Dog"
@@ -982,7 +1015,6 @@ extension L10n.Key {
         case .preEventAlertLabel: return "Pre-event Alert:"
         case .preEventAlertStyleTimeline: return "Timeline"
         case .preEventAlertStyleBubble: return "Bubble"
-        case .preEventAlertLevelLabel: return "Alert Level:"
         case .preEventAlertLevelBasic: return "Basic"
         case .preEventAlertLevelDetailed: return "Detailed"
         case .preEventAlertDetailedLabel: return "Detailed Alerts"
@@ -1024,15 +1056,10 @@ extension L10n.Key {
         case .customPetEditorTitle: return "Custom Pet Editor"
         case .petNameLabel: return "Pet Name"
         case .petNamePlaceholder: return "e.g., Patches, Snowy"
-        case .framesLabel: return "Frames"
-        case .framesGuide: return "1. Format: PNG (Alpha)\n2. Size: 80 × 116 px\n   (=Retina: 40 × 58 pt)\n3. Frames: < 10 frames"
         case .petFramesCount(let count): return "\(count) Frames"
         case .noFramePlaceholder: return "No Frame"
-        case .dragDropGuide: return "Drag & drop PNG files here\nor click '+' below to add"
         case .previewLabel: return "Preview"
         case .speedLabel: return "Animation Speed"
-        case .speedSlow: return "Slow"
-        case .speedFast: return "Fast"
         case .leftHideOffsetLabel: return "Left Hide Offset"
         case .rightHideOffsetLabel: return "Right Hide Offset"
         case .cancelButton: return "Cancel"
@@ -1055,20 +1082,14 @@ extension L10n.Key {
         case .eventStatusDeclined: return "Declined"
         case .declinedMeeting: return "Declined Meeting"
         case .canceledMeeting: return "Canceled Meeting"
-        case .showDeclinedEventsLabel: return "Show Declined/Canceled Events"
 
         case .officialWebsite: return "Website"
         case .aboutReleaseNotes: return "Release Notes"
         case .aboutFeedback: return "Feedback & Support"
 
         // 18. 특정 상태 알림 및 안내 텍스트
-        case .oneRingBadgeTitle: return "The One Ring"
         case .oneRingBadgeHelp: return "Click to cast the One Ring into the fire and destroy it."
-        case .moriaGateDaytimeNotice: return "The moonlight has faded and the doors are shut. They will shine again at 7 PM."
         case .specialSessionRevealedToast: return "Mellon! The secret Sindarin tongue has revealed itself."
-        case .moriaGateLockedToast: return "Mellon! The doors remain shut in the absence of moonlight."
-        case .ringDestroyedToast: return "Cast it into the fire! The One Ring has been destroyed in Mount Doom."
-        case .specialNoticeRunes: return "Ennyn Durin Aran Moria: pedo mellon a minno."
         }
     }
 }

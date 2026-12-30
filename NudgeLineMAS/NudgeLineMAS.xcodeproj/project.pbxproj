@@ -12,12 +12,14 @@
 		7F1D76AE51EE98BB7DAF53F4 /* CalendarEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F829C093979A934B5453D91 /* CalendarEvent.swift */; };
 		67FBED05D71A67DC520B0682 /* NudgePetPackage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFE4281F5AE53B9CC532925D /* NudgePetPackage.swift */; };
 		629FF77A02929553CFDFD821 /* ReminderItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504341100BCB34BB8DC84ADB /* ReminderItem.swift */; };
+		036526E0DF1215E9D92DB0D9 /* AssetBundleLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66E281876A39A7E2308E45E1 /* AssetBundleLoader.swift */; };
 		73506680089A11685466E7C0 /* CalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FBDF3BC89E6704439E1BB89 /* CalendarService.swift */; };
 		86F1DE49B640B10D639EFFFA /* CustomPetService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 687859DD737C256CB2CDD1B4 /* CustomPetService.swift */; };
 		7331AF1204833F9D287580E7 /* GlobalHotkeyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF03D4F613233A5D2DE2FE0 /* GlobalHotkeyService.swift */; };
 		3FEE831C79B1DC410D36BC21 /* LaunchAtLoginHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C98EF7C68A5899B58A8BC09 /* LaunchAtLoginHelper.swift */; };
 		D06988C03C4CC94ACD2D0C5F /* Localization+CJK.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F7C62B35E357857AA0602A /* Localization+CJK.swift */; };
 		4741439264540B62198C382B /* Localization+Europe.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7436C1EB44E35A5305531EA /* Localization+Europe.swift */; };
+		4E49EE346A2469FBD8C7620C /* Localization+Extended.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1EBD1845E58002059B1828 /* Localization+Extended.swift */; };
 		EA362F95EA32A622A597356D /* Localization+Special.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37CA9D511C204C61D3336D28 /* Localization+Special.swift */; };
 		2CE71561CF013C32F02EDBBF /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 720F87F07039CDA8CC78AACB /* Localization.swift */; };
 		51DB45834CEA387309CF8806 /* NudgeLineShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D4906A8D5C3CE5D9FE6B3F6 /* NudgeLineShortcuts.swift */; };
@@ -71,12 +73,14 @@
 		6F829C093979A934B5453D91 /* CalendarEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CalendarEvent.swift"; path = "../Sources/NudgeLine/Models/CalendarEvent.swift"; sourceTree = "<group>"; };
 		AFE4281F5AE53B9CC532925D /* NudgePetPackage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NudgePetPackage.swift"; path = "../Sources/NudgeLine/Models/NudgePetPackage.swift"; sourceTree = "<group>"; };
 		504341100BCB34BB8DC84ADB /* ReminderItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ReminderItem.swift"; path = "../Sources/NudgeLine/Models/ReminderItem.swift"; sourceTree = "<group>"; };
+		66E281876A39A7E2308E45E1 /* AssetBundleLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AssetBundleLoader.swift"; path = "../Sources/NudgeLine/Services/AssetBundleLoader.swift"; sourceTree = "<group>"; };
 		5FBDF3BC89E6704439E1BB89 /* CalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CalendarService.swift"; path = "../Sources/NudgeLine/Services/CalendarService.swift"; sourceTree = "<group>"; };
 		687859DD737C256CB2CDD1B4 /* CustomPetService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CustomPetService.swift"; path = "../Sources/NudgeLine/Services/CustomPetService.swift"; sourceTree = "<group>"; };
 		CEF03D4F613233A5D2DE2FE0 /* GlobalHotkeyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GlobalHotkeyService.swift"; path = "../Sources/NudgeLine/Services/GlobalHotkeyService.swift"; sourceTree = "<group>"; };
 		0C98EF7C68A5899B58A8BC09 /* LaunchAtLoginHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LaunchAtLoginHelper.swift"; path = "../Sources/NudgeLine/Services/LaunchAtLoginHelper.swift"; sourceTree = "<group>"; };
 		81F7C62B35E357857AA0602A /* Localization+CJK.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Localization+CJK.swift"; path = "../Sources/NudgeLine/Services/Localization+CJK.swift"; sourceTree = "<group>"; };
 		A7436C1EB44E35A5305531EA /* Localization+Europe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Localization+Europe.swift"; path = "../Sources/NudgeLine/Services/Localization+Europe.swift"; sourceTree = "<group>"; };
+		1C1EBD1845E58002059B1828 /* Localization+Extended.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Localization+Extended.swift"; path = "../Sources/NudgeLine/Services/Localization+Extended.swift"; sourceTree = "<group>"; };
 		37CA9D511C204C61D3336D28 /* Localization+Special.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Localization+Special.swift"; path = "../Sources/NudgeLine/Services/Localization+Special.swift"; sourceTree = "<group>"; };
 		720F87F07039CDA8CC78AACB /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Localization.swift"; path = "../Sources/NudgeLine/Services/Localization.swift"; sourceTree = "<group>"; };
 		7D4906A8D5C3CE5D9FE6B3F6 /* NudgeLineShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NudgeLineShortcuts.swift"; path = "../Sources/NudgeLine/Services/NudgeLineShortcuts.swift"; sourceTree = "<group>"; };
@@ -155,12 +159,14 @@
 				6F829C093979A934B5453D91 /* CalendarEvent.swift */,
 				AFE4281F5AE53B9CC532925D /* NudgePetPackage.swift */,
 				504341100BCB34BB8DC84ADB /* ReminderItem.swift */,
+				66E281876A39A7E2308E45E1 /* AssetBundleLoader.swift */,
 				5FBDF3BC89E6704439E1BB89 /* CalendarService.swift */,
 				687859DD737C256CB2CDD1B4 /* CustomPetService.swift */,
 				CEF03D4F613233A5D2DE2FE0 /* GlobalHotkeyService.swift */,
 				0C98EF7C68A5899B58A8BC09 /* LaunchAtLoginHelper.swift */,
 				81F7C62B35E357857AA0602A /* Localization+CJK.swift */,
 				A7436C1EB44E35A5305531EA /* Localization+Europe.swift */,
+				1C1EBD1845E58002059B1828 /* Localization+Extended.swift */,
 				37CA9D511C204C61D3336D28 /* Localization+Special.swift */,
 				720F87F07039CDA8CC78AACB /* Localization.swift */,
 				7D4906A8D5C3CE5D9FE6B3F6 /* NudgeLineShortcuts.swift */,
@@ -319,7 +325,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nSRC_RES=\"${PROJECT_DIR}/../Resources\"\nDST_RES=\"${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor lproj in \"${SRC_RES}/\"*.lproj; do\n  if [ -d \"${lproj}\" ]; then\n    base=\"$(basename \"${lproj}\")\"\n    rm -rf \"${DST_RES}/${base}\"\n    cp -R \"${lproj}\" \"${DST_RES}/${base}\"\n    if [ -f \"${DST_RES}/${base}/InfoPlist.strings\" ]; then\n      grep -v NSAppleEventsUsageDescription \"${DST_RES}/${base}/InfoPlist.strings\" > \"${DST_RES}/${base}/InfoPlist.strings.tmp\" || true\n      mv \"${DST_RES}/${base}/InfoPlist.strings.tmp\" \"${DST_RES}/${base}/InfoPlist.strings\"\n    fi\n  fi\ndone\n";
+			shellScript = "set -e\nSRC_RES=\"${PROJECT_DIR}/../Resources\"\nDST_RES=\"${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nfor lproj in \"${SRC_RES}/\"*.lproj; do\n  if [ -d \"${lproj}\" ]; then\n    base=\"$(basename \"${lproj}\")\"\n    rm -rf \"${DST_RES}/${base}\"\n    cp -R \"${lproj}\" \"${DST_RES}/${base}\"\n    if [ -f \"${DST_RES}/${base}/InfoPlist.strings\" ]; then\n      grep -v NSAppleEventsUsageDescription \"${DST_RES}/${base}/InfoPlist.strings\" > \"${DST_RES}/${base}/InfoPlist.strings.tmp\" || true\n      mv \"${DST_RES}/${base}/InfoPlist.strings.tmp\" \"${DST_RES}/${base}/InfoPlist.strings\"\n    fi\n  fi\ndone\nSRC_ASSETS=\"${PROJECT_DIR}/../Sources/NudgeLine/Resources/Assets\"\nif [ -d \"${SRC_ASSETS}\" ]; then\n  rm -rf \"${DST_RES}/Assets\"\n  cp -R \"${SRC_ASSETS}\" \"${DST_RES}/Assets\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -333,12 +339,14 @@
 				7F1D76AE51EE98BB7DAF53F4 /* CalendarEvent.swift in Sources */,
 				67FBED05D71A67DC520B0682 /* NudgePetPackage.swift in Sources */,
 				629FF77A02929553CFDFD821 /* ReminderItem.swift in Sources */,
+				036526E0DF1215E9D92DB0D9 /* AssetBundleLoader.swift in Sources */,
 				73506680089A11685466E7C0 /* CalendarService.swift in Sources */,
 				86F1DE49B640B10D639EFFFA /* CustomPetService.swift in Sources */,
 				7331AF1204833F9D287580E7 /* GlobalHotkeyService.swift in Sources */,
 				3FEE831C79B1DC410D36BC21 /* LaunchAtLoginHelper.swift in Sources */,
 				D06988C03C4CC94ACD2D0C5F /* Localization+CJK.swift in Sources */,
 				4741439264540B62198C382B /* Localization+Europe.swift in Sources */,
+				4E49EE346A2469FBD8C7620C /* Localization+Extended.swift in Sources */,
 				EA362F95EA32A622A597356D /* Localization+Special.swift in Sources */,
 				2CE71561CF013C32F02EDBBF /* Localization.swift in Sources */,
 				51DB45834CEA387309CF8806 /* NudgeLineShortcuts.swift in Sources */,
@@ -428,7 +436,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 514;
+				CURRENT_PROJECT_VERSION = 516;
 				DEVELOPMENT_TEAM = UKK72XM6LB;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -448,7 +456,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 514;
+				CURRENT_PROJECT_VERSION = 516;
 				DEVELOPMENT_TEAM = UKK72XM6LB;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;

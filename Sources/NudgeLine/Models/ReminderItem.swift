@@ -144,7 +144,7 @@ extension Notification.Name {
     public static let previewReminderMarker = Notification.Name("NudgeLine.previewReminderMarker")
 }
 
-// MARK: - 4. 미리알림 링크 정보 모델 및 3단계 안전 판별 파서
+// MARK: - 4. 미리알림 링크 정보 모델 및 4단계 안전 판별 파서
 public struct ReminderLinkInfo: Equatable, Sendable {
     public let url: URL
     public let displayText: String
@@ -162,6 +162,7 @@ public struct ReminderLinkInfo: Equatable, Sendable {
 public enum ReminderLinkParser {
     public static func parse(reminder: ReminderItem, language: AppLanguage) -> ReminderLinkInfo? {
         let candidate: URL? = reminder.url ?? {
+            // [Thread-Safety] NSDataDetector는 비스레드안전 타입이므로 의도적으로 정적 공유 캐싱을 하지 않음
             guard let notes = reminder.notes, !notes.isEmpty,
                   let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue),
                   let match = detector.firstMatch(in: notes, options: [], range: NSRange(location: 0, length: (notes as NSString).length)) else {

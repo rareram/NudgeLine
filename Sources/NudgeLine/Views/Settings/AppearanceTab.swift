@@ -281,13 +281,24 @@ struct AppearanceTab: View {
 
                     LabeledContent {
                         HStack(spacing: 6) {
+                            let uiLocale = Locale(identifier: settings.language.resolvedCode == "sindarin" ? "en" : settings.language.resolvedCode)
+                            let sortedBuiltInPets = HangingPetType.allCases
+                                .filter { $0 != .custom }
+                                .sorted { lhs, rhs in
+                                    let cmp = lhs.title(lang: settings.language).compare(rhs.title(lang: settings.language), options: [.caseInsensitive, .numeric], locale: uiLocale)
+                                    return cmp == .orderedSame ? (lhs.rawValue < rhs.rawValue) : (cmp == .orderedAscending)
+                                }
+                            let sortedCustomPets = petService.customPets.sorted { lhs, rhs in
+                                let cmp = lhs.name.compare(rhs.name, options: [.caseInsensitive, .numeric], locale: uiLocale)
+                                return cmp == .orderedSame ? (lhs.id < rhs.id) : (cmp == .orderedAscending)
+                            }
                             Picker("", selection: petSelectionBinding) {
-                                ForEach(HangingPetType.allCases.filter { $0 != .custom }, id: \.self) { pet in
+                                ForEach(sortedBuiltInPets, id: \.self) { pet in
                                     Text(pet.title(lang: settings.language)).tag(pet.rawValue)
                                 }
-                                if !petService.customPets.isEmpty {
+                                if !sortedCustomPets.isEmpty {
                                     Divider()
-                                    ForEach(petService.customPets) { pet in
+                                    ForEach(sortedCustomPets) { pet in
                                         Text(pet.name).tag("custom_\(pet.id)")
                                     }
                                 }
@@ -460,8 +471,24 @@ struct AppearanceTab: View {
 
             Divider()
 
+            let uiLocale = Locale(identifier: lang.resolvedCode == "sindarin" ? "en" : lang.resolvedCode)
+            let sortedHats = PetSeasonalAccessory.hatAccessories.sorted { lhs, rhs in
+                let cmp = lhs.title(lang: lang).compare(rhs.title(lang: lang), options: [.caseInsensitive, .numeric], locale: uiLocale)
+                return cmp == .orderedSame ? (lhs.rawValue < rhs.rawValue) : (cmp == .orderedAscending)
+            }
+            let sortedEyes = PetSeasonalAccessory.eyesAccessories.sorted { lhs, rhs in
+                let cmp = lhs.title(lang: lang).compare(rhs.title(lang: lang), options: [.caseInsensitive, .numeric], locale: uiLocale)
+                return cmp == .orderedSame ? (lhs.rawValue < rhs.rawValue) : (cmp == .orderedAscending)
+            }
+            let sortedSpecialPaws = NationalHolidayCatalog.specialPawCodes.sorted { lhs, rhs in
+                let lName = NationalHolidayCatalog.localizedSpecialPawName(for: lhs, language: lang)
+                let rName = NationalHolidayCatalog.localizedSpecialPawName(for: rhs, language: lang)
+                let cmp = lName.compare(rName, options: [.caseInsensitive, .numeric], locale: uiLocale)
+                return cmp == .orderedSame ? (lhs < rhs) : (cmp == .orderedAscending)
+            }
+
             Menu(L10n.tr(.petAccessoryGroupHat, lang: lang)) {
-                ForEach(PetSeasonalAccessory.hatAccessories) { accessory in
+                ForEach(sortedHats) { accessory in
                     let isSelected = (settings.petAccessoryOption == .custom && settings.manualHatAccessory == accessory)
                         || (settings.petAccessoryOption == .santaHat && accessory == .santaHat)
                     Toggle(isOn: Binding(
@@ -474,7 +501,7 @@ struct AppearanceTab: View {
             }
 
             Menu(L10n.tr(.petAccessoryGroupEyes, lang: lang)) {
-                ForEach(PetSeasonalAccessory.eyesAccessories) { accessory in
+                ForEach(sortedEyes) { accessory in
                     let isSelected = (settings.petAccessoryOption == .custom && settings.manualEyesAccessory == accessory)
                     Toggle(isOn: Binding(
                         get: { isSelected },
@@ -496,7 +523,7 @@ struct AppearanceTab: View {
 
                 Divider()
 
-                ForEach(NationalHolidayCatalog.specialPawCodes, id: \.self) { code in
+                ForEach(sortedSpecialPaws, id: \.self) { code in
                     let isCodeSelected = isFlagActive && settings.selectedFlagRegionCode == code
                     Toggle(isOn: Binding(
                         get: { isCodeSelected },

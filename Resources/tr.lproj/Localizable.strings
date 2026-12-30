@@ -1,0 +1,38 @@
+/* NudgeLine AppIntents & Focus Filters Localization (Turkish) */
+"Refresh NudgeLine Schedule" = "NudgeLine Programını Yenile";
+"Refreshes today's calendar events and reminders on the NudgeLine timeline bar." = "NudgeLine zaman çizgisindeki bugünün takvim etkinliklerini ve anımsatıcılarını yeniler.";
+"Toggle NudgeLine Pet Visibility" = "NudgeLine Maskot Görünürlüğünü Değiştir";
+"Toggles the visibility of the pet companion on the timeline bar." = "Zaman çizgisindeki maskotun görünürlüğünü açar veya kapatır.";
+"Toggle NudgeLine Pet Snooze" = "NudgeLine Maskotu Geçici Gizle";
+"Temporarily snoozes or wakes the mascot pet on the timeline bar." = "Zaman çizgisindeki maskotu geçici olarak gizler veya geri getirir.";
+"Open NudgeLine Mini Calendar" = "NudgeLine Mini Takvimi Aç";
+"Opens or closes the NudgeLine mini calendar popover from the menu bar." = "Menü çubuğundan NudgeLine mini takvimini açar veya kapatır.";
+"Set NudgeLine Pet" = "NudgeLine Maskotunu Ayarla";
+"Switches the active mascot pet on the NudgeLine timeline bar to a built-in or custom pet." = "NudgeLine zaman çizgisindeki aktif maskotu yerleşik veya özel bir maskotla değiştirir.";
+"Set NudgeLine Focus Filter" = "NudgeLine Odak Filtresini Ayarla";
+"Automatically hide the timeline bar or mascot pet while this Focus is active." = "Bu Odak etkinken zaman çizgisini veya maskotu otomatik olarak gizler.";
+
+"Pet" = "Maskot";
+"Custom Pet Name" = "Özel Maskot Adı";
+"Set NudgeLine pet to ${pet}" = "NudgeLine maskotunu ${pet} olarak ayarla";
+"Set NudgeLine pet to ${pet} named ${customPetName}" = "NudgeLine maskotunu ${customPetName} adlı ${pet} olarak ayarla";
+"Hide Timeline Bar" = "Zaman Çizgisini Gizle";
+"Hide Mascot Pet" = "Maskotu Gizle";
+"Timeline bar and pet hidden during Focus" = "Odak sırasında zaman çizgisi ve maskot gizli";
+"Timeline bar visible, pet hidden during Focus" = "Zaman çizgisi görünür, maskot gizli";
+"Show Timeline Bar & Pet" = "Zaman Çizgisi ve Maskotu Göster";
+"Default NudgeLine visibility" = "Varsayılan NudgeLine görünürlüğü";
+
+"NudgeLine Pet" = "NudgeLine Maskot";
+"Calico Cat" = "Üç Renkli Kedi";
+"Jindo Dog" = "Jindo Köpeği";
+"White Tiger" = "Beyaz Kaplan";
+"Moon Bear" = "Ay Ayısı";
+"Sapsali" = "Sapsali";
+"Custom Pet" = "Özel Maskot";
+
+"Refresh Schedule" = "Programı Yenile";
+"Toggle Pet" = "Maskotu Aç/Kapat";
+"Snooze Pet" = "Maskotu Gizle";
+"Mini Calendar" = "Mini Takvim";
+"Set Pet" = "Maskot Ayarla";

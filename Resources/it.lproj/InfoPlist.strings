@@ -1,0 +1,8 @@
+/* Localized versions of Info.plist keys for Italian */
+"CFBundleDisplayName" = "NudgeLine";
+"CFBundleName" = "NudgeLine";
+"NSCalendarsFullAccessUsageDescription" = "NudgeLine richiede l'accesso al calendario per visualizzare gli eventi di oggi lungo il bordo dello schermo.";
+"NSCalendarsUsageDescription" = "NudgeLine richiede l'accesso al calendario per visualizzare gli eventi di oggi lungo il bordo dello schermo.";
+"NSRemindersFullAccessUsageDescription" = "NudgeLine richiede l'accesso ai promemoria per visualizzare le attività programmate lungo il bordo dello schermo.";
+"NSRemindersUsageDescription" = "NudgeLine richiede l'accesso ai promemoria per visualizzare le attività programmate lungo il bordo dello schermo.";
+"NSAppleEventsUsageDescription" = "NudgeLine richiede l'autorizzazione per controllare Calendario e aprire gli eventi in date specifiche.";
